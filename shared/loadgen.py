@@ -7,7 +7,7 @@
   25 virtual users for 5 minutes:
     ... --prompts prompts.jsonl --users 25 --duration 300
 
-  Several stages, one after the other (AT-19.2):
+  Several stages, one after the other (API-02.2):
     ... --prompts prompts.jsonl --stages stages.json
 
 Each line of the prompts file is {"messages": [...], "max_tokens": n}. Every

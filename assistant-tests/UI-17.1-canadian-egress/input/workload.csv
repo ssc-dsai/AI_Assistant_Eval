@@ -1,0 +1,10 @@
+step,phase,action,file_or_prompt,started_at,finished_at
+1,auth,Sign out and sign in again,,,
+2,upload,Upload a document,../UI-02.1-pdf-reasoning/input/a-operations-report.pdf,,
+3,chunking and embedding,Wait until indexing has finished,,,
+4,inference,Ask a question about the document,What network availability did the Kivalliq region report?,,
+5,inference,Ask in French,Résume le chapitre sur la formation en trois phrases.,,
+6,packages,Run code that needs a library,Draw a bar chart of the numbers 3 5 and 8 with Python.,,
+7,web search,Ask a question that needs the web,What is the weather in Iqaluit today?,,
+8,telemetry,Cause an error,Upload an empty file,,
+9,idle,Leave the session open for 10 minutes,,,

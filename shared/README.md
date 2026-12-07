@@ -7,7 +7,7 @@ Several tests need a tool that behaves in a set way: one that is slow, returns b
 Run this from the project root, with the step you want to test:
 
 ```bash
-python3 shared/mock_tools.py --test AT-10.1
+python3 shared/mock_tools.py --test UI-10.1
 ```
 
 Only the tools of that step are offered. Stop the server with Ctrl+C.
@@ -17,7 +17,7 @@ Only the tools of that step are offered. Stop the server with Ctrl+C.
 | Your platform accepts | Use |
 |---|---|
 | MCP over HTTP | `http://127.0.0.1:8900/mcp` |
-| MCP over stdio | Command `python3`, arguments `/full/path/shared/mock_tools.py --test AT-10.1 --stdio` |
+| MCP over stdio | Command `python3`, arguments `/full/path/shared/mock_tools.py --test UI-10.1 --stdio` |
 | OpenAPI or custom actions | `http://127.0.0.1:8900/openapi.json` |
 | Function definitions in your own code | `http://127.0.0.1:8900/tools`, then call `POST /tools/<name>` |
 
@@ -56,6 +56,6 @@ Some faults cannot be produced reliably by asking a real model, such as a tool c
 
 | Script | Use |
 |---|---|
-| `loadgen.py` | Measures latency and throughput of a model endpoint (AT-18 to AT-22) |
-| `converse.py` | Sends the messages of a conversation automatically and times each turn (AT-09, AT-20.3) |
-| `haystack.py` | Builds long documents with hidden facts (AT-09, AT-20, AT-21) |
+| `loadgen.py` | Measures latency and throughput of a model endpoint (Part B, API-01 to API-05) |
+| `converse.py` | Sends the messages of a conversation automatically and times each turn (UI-09) |
+| `haystack.py` | Builds long documents with hidden facts (UI-09, API-03, API-04) |

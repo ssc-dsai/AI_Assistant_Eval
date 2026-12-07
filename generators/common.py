@@ -9,13 +9,13 @@ sys.path.insert(0, str(ROOT / "shared"))
 sys.dont_write_bytecode = True
 from filler import Filler, SITES, TOPICS  # noqa: E402,F401
 
-TESTS = ROOT / "tests"
+UI, API = ROOT / "assistant-tests", ROOT / "api-tests"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
 def test_dir(step):
-    """Return the directory of a step, for example test_dir('AT-02.1')."""
-    hits = [p for p in TESTS.glob(step + "-*") if p.is_dir()]
+    """Return the directory of a step, for example test_dir('UI-02.1') or test_dir('API-03.1')."""
+    hits = [p for p in (API if step.startswith("API") else UI).glob(step + "-*") if p.is_dir()]
     if len(hits) != 1:
         raise SystemExit(f"{step}: expected one directory, found {hits}")
     return hits[0]

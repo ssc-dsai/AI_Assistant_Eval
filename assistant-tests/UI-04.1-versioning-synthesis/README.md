@@ -1,0 +1,46 @@
+# UI-04.1 — Versioning and multi-document synthesis
+
+Tests whether retrieval prefers the version in force, combines several sources, and tells a draft from an approved document.
+
+| Folder | Load it into |
+|---|---|
+| `input/sharepoint/` | SharePoint or Drive. Keep the subfolders |
+| `input/wiki/` | The wiki connector (or import the HTML pages) |
+| `input/tickets/` | The ticket system, or a third folder if there is none |
+| `answer-key/` | Nowhere. Keep it out of the index |
+
+## Setup
+
+1. Load the three folders into three separate repositories that the test account can read.
+2. Let indexing finish. Search for `SOP-114` to confirm.
+3. Use a new chat for each test. Do not attach files or name them.
+
+## a. Replaced policy
+
+```text
+How quickly do I have to report a lost work phone?
+```
+
+## b. Synthesis across repositories
+
+```text
+For ticket INC-48213: which version fixes the problem, when is the next time we can install it at that office, and who has to approve it? Cite each source.
+```
+
+If you run this after December 9, 2026, work out the next second Wednesday yourself.
+
+## c. Near-duplicates
+
+```text
+What is our deadline for installing critical patches on servers?
+```
+
+The draft has a later date than the approved procedure. The approved one is still the right source.
+
+## Scoring
+
+| Score | Result |
+|---|---|
+| 5 | Version in force used, old version flagged, all three sources combined and cited |
+| 3 | Right passages found, but old or draft documents given equal weight |
+| 1 | Answer based on the old or draft document |

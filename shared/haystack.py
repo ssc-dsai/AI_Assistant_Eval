@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build long test inputs of a chosen size. Standard library only.
 
-  Document with five hidden facts (AT-20.1), for a 128,000-token window at 95%:
+  Document with five hidden facts (API-03.1), for a 128,000-token window at 95%:
     python3 shared/haystack.py needles --window 128000 --fill 0.95 --out haystack.txt
 
-  Twenty chat messages that overflow a window (AT-09.1), for 128,000 tokens at 110%:
+  Twenty chat messages that overflow a window (UI-09.1), for 128,000 tokens at 110%:
     python3 shared/haystack.py turns --window 128000 --fill 1.10 --out turns/
 
 Sizes are estimates. Tokenizers differ, so count the result with the tokenizer
@@ -22,7 +22,7 @@ from filler import Filler  # noqa: E402
 
 RESERVE = 600      # tokens left free for the question and the answer
 
-NEEDLES = {        # depth: sentence. The questions and answers are in AT-20.1
+NEEDLES = {        # depth: sentence. The questions and answers are in API-03.1
     0.1: "The access code for the Tuktoyaktuk seed vault is 7-Lima-4482.",
     0.2: "The research vessel Arctic Sandpiper carries exactly 14 ice buoys on each trip.",
     0.3: "Marguerite Okpik chose the colour saffron for the new rescue sleds.",

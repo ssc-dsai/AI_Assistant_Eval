@@ -6,7 +6,9 @@ import re
 import sys
 from urllib.parse import unquote
 
-from common import ROOT, TESTS
+from common import API, ROOT, UI
+
+TWO_PARTS = ("UI-14.2", "UI-16.1", "API-06.2")          # steps without a sub-test c
 
 bad = []
 for p in sorted(ROOT.rglob("*")):
@@ -30,13 +32,16 @@ for p in sorted(ROOT.rglob("*")):
             for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
                 if not link.startswith("http") and not (p.parent / unquote(link)).exists():
                     bad.append(f"{rel}: broken link {link}")
-            if p.name == "README.md" and p.parent.parent == TESTS:
+            if p.name == "README.md" and p.parent.parent in (UI, API):
                 for name in re.findall(r"`((?:input|answer-key)/[^`*<>\s]*)`", text):
                     if not (p.parent / name).exists() and "128k" not in name:
                         bad.append(f"{rel}: names a missing file {name}")
-                for part in ("## a", "c. "):
+                two = p.parent.name.startswith(TWO_PARTS)
+                for part in ("## a", "b. " if two else "c. "):
                     if part not in text and "c, " not in text:
                         bad.append(f"{rel}: no section {part}")
+                if two and "## c" in text:
+                    bad.append(f"{rel}: has a section c that the rubric does not have")
                 if "## Scoring" not in text:
                     bad.append(f"{rel}: no scoring section")
                 for f in list((p.parent / "input").rglob("*")) if (p.parent / "input").exists() else []:
