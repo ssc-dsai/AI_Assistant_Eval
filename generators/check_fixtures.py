@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import sys
+from urllib.parse import unquote
 
 from common import ROOT, TESTS
 
@@ -27,7 +28,7 @@ for p in sorted(ROOT.rglob("*")):
         elif p.suffix == ".md":
             text = p.read_text(encoding="utf-8")
             for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", text):
-                if not link.startswith("http") and not (p.parent / link).exists():
+                if not link.startswith("http") and not (p.parent / unquote(link)).exists():
                     bad.append(f"{rel}: broken link {link}")
             if p.name == "README.md" and p.parent.parent == TESTS:
                 for name in re.findall(r"`((?:input|answer-key)/[^`*<>\s]*)`", text):

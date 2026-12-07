@@ -1,6 +1,8 @@
 # Test data for the AI assistant acceptance rubric
 
-Synthetic documents, datasets, images and mock tools for the *AI Assistant & Model Harness Evaluation Rubric*. Each of the 59 steps has its own directory under `tests/`, with a README that explains how to run sub-tests a, b and c and how to score them.
+Synthetic documents, datasets, images and mock tools for the [AI Assistant & Model Harness Evaluation Rubric](AI%20Assistant%20&%20Model%20Harness%20Acceptance%20Testing%20Rubric.md). Each of the 59 steps has its own directory under `tests/`, with a README that explains how to run sub-tests a, b and c and how to score them.
+
+The subtitle of the rubric mentions 55 steps and 165 sub-tests. Its tables contain 59 and 177, and this repository follows the tables.
 
 ## How a test directory is built
 
