@@ -4,6 +4,11 @@
 body { margin: 0; padding-bottom: 40px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
 header { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--soft); border-bottom: 1px solid var(--line); }
 header .buttons { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
+header { flex-wrap: wrap; } header .gauge { flex: 0 0 100%; min-width: 0; }
+.gauge { display: flex; gap: 8px; align-items: center; } .gauge svg { flex: 1 1 0; width: 0; min-width: 40px; height: 8px; border-radius: 4px; background: var(--line); } .gauge span { white-space: nowrap; font-size: 12px; }
+.gauge .done { fill: var(--good); } .gauge .busy { fill: light-dark(#d98e04, #e0b04c); }
+.domain { border-bottom: 1px solid var(--line); padding: 8px 0; } .domain > summary { cursor: pointer; } .domain > summary .gauge { margin: 4px 0 0 14px; }
+.set { margin: 8px 0; } .messages li { margin: 8px 0; overflow-wrap: anywhere; }
 header:empty { display: none; }
 main { padding: 12px; }
 h1 { font-size: 18px; margin: 4px 0 8px; } h2 { font-size: 15px; margin: 18px 0 6px; } h3 { font-size: 15px; margin: 14px 0 4px; } h4 { font-size: 14px; margin: 14px 0 4px; }

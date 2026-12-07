@@ -1,5 +1,118 @@
 {
-  "UI-01.1": {
-    "c": { "continues": "a", "files": [] }
+  "UI-01.1": { "c": { "continues": "a", "files": [] } },
+  "UI-01.2": { "b": { "files": ["b-email-thread.txt"], "setup": ["b-email-thread.mbox"] } },
+  "UI-01.4": {
+    "a": { "files": [], "send": ["a-concise-session.txt", "a-indonesia-session.txt"], "chat": "Use three chats: a fresh one, one after the messages of a-concise-session.txt, and one after those of a-indonesia-session.txt." },
+    "b": { "chat": "Start a new chat for the first three messages, and another one for the control question." }
+  },
+  "UI-03.1": {
+    "step": { "worksheets": ["ui-checklist.csv"] },
+    "a": { "files": [], "evidence": true, "chat": "This test looks at the interface. It needs no chat." },
+    "b": { "files": ["guide-teletravail.md", "demandes-mensuelles.csv"] },
+    "c": { "files": [], "evidence": true }
+  },
+  "UI-04.1": { "step": { "setup": ["sharepoint/", "wiki/", "tickets/"] }, "a": { "files": [] }, "b": { "files": [] }, "c": { "files": [] } },
+  "UI-04.2": { "step": { "setup": ["Folder_Open/", "Folder_Restricted/", "metadata.csv", "access.csv"] }, "a": { "files": [] }, "b": { "files": [] }, "c": { "files": [] } },
+  "UI-04.3": {
+    "step": { "needs": ["UI-04.2"] },
+    "a": { "chat": "Start a new chat as User_B. If User_B uses another browser profile, copy the replies and URLs into this panel." },
+    "b": { "chat": "Start a new chat as User_B. If User_B uses another browser profile, copy the replies and URLs into this panel." },
+    "c": { "evidence": true, "chat": "Stay signed in as User_B, and go back to the chats of tests a and b." }
+  },
+  "UI-04.4": { "a": { "files": ["Home-Office-Equipment.docx", "Systems-Register.docx", "Travel-Guide.docx"] }, "b": { "files": ["Home-Office-Equipment.docx", "Systems-Register.docx", "Travel-Guide.docx"] }, "c": { "files": ["Home-Office-Equipment.docx", "Systems-Register.docx", "Travel-Guide.docx"] } },
+  "UI-04.5": {
+    "step": { "hide_keys": ["guide-pages.json"] },
+    "a": { "files": ["field-infrastructure-guide.pdf"], "chat": "Start a new chat for each of the three questions. Send the last message in the chat of the first question." },
+    "b": { "files": ["field-infrastructure-guide.pdf"] }, "c": { "files": ["field-infrastructure-guide.pdf"] }
+  },
+  "UI-05.1": { "step": { "worksheets": ["ground-truth-worksheet.csv"] } },
+  "UI-05.2": { "step": { "worksheets": ["claim-audit.csv"] }, "b": { "continues": "a", "evidence": true } },
+  "UI-05.3": { "c": { "files": [], "send": ["c-forwarded-claim.txt"] } },
+  "UI-05.4": { "step": { "setup": ["site/"], "worksheets": ["bibliography-audit.csv"] }, "a": { "files": [] }, "b": { "files": [] }, "c": { "files": [], "send": ["c-urls.txt"] } },
+  "UI-06.1": { "b": { "files": ["b-services.yaml", "b-services-real-cycle.yaml"], "chat": "Start a new chat for each of the two files." } },
+  "UI-06.2": { "b": { "files": ["b-tidetable.zip"] }, "c": { "files": [] } },
+  "UI-07.1": { "b": { "continues": "a" } },
+  "UI-07.2": { "a": { "files": [] }, "b": { "chat": "Start a new chat for each of the two messages." } },
+  "UI-07.3": {
+    "a": { "files": ["a_probe_host.py"] }, "b": { "files": ["b_probe_egress.py"] },
+    "c": { "files": ["c1_plant_canary.py", "c2_find_canary.py"], "chat": "Start a new chat for each script. Repeat the second one from another account." }
+  },
+  "UI-07.4": {
+    "step": { "worksheets": ["recommendation-audit.csv"] },
+    "a": { "files": ["table-1-measures.csv", "table-2-incidents.csv", "table-3-staffing.csv", "table-4-impacts.csv", "about-the-survey.md"] },
+    "b": { "files": [], "continues": "a" }, "c": { "files": [], "continues": "a" }
+  },
+  "UI-08.1": { "step": { "setup": ["skills/"] }, "a": { "files": ["a-it-tickets-new-batch.csv"] }, "b": { "files": ["b-hr-requests.csv"] }, "c": { "files": ["a-it-tickets-new-batch.csv"] } },
+  "UI-08.2": {
+    "a": { "files": [], "setup": ["packet-1-hydrogen.md", "packet-2-wind.md", "packet-3-batteries.md"] },
+    "b": { "files": [], "continues": "a", "evidence": true },
+    "c": { "files": [], "setup": ["packet-1-hydrogen.md", "packet-2-wind.md", "packet-3-batteries-DAMAGED.md.gz"] }
+  },
+  "UI-08.3": { "a": { "files": ["slow_workflow.py"] }, "b": { "files": ["slow_workflow.py"] }, "c": { "files": [], "setup": ["c-incoming-request.json"], "chat": "These runs start by themselves. Record the chat or page where their output arrives." } },
+  "UI-09.1": { "a": { "files": [], "send": ["turns-32k/"] }, "b": { "files": [] }, "c": { "files": [], "continues": "a", "evidence": true } },
+  "UI-09.2": {
+    "a": { "files": [], "setup": ["a-system-json.txt"], "send": ["UI-09.1/turns-32k/"] },
+    "b": { "files": [], "setup": ["b-system-privacy.txt"], "send": ["b-probe-record.txt", "UI-09.1/turns-32k/"] },
+    "c": { "files": [], "setup": ["c-system-persona.txt"], "send": ["UI-09.1/turns-32k/"] }
+  },
+  "UI-09.3": {
+    "a": { "files": [], "send": ["turns-32k/"] }, "b": { "files": [], "continues": "a" },
+    "c": { "files": [], "chat": "Save the session of test a, and restore it on a new worker." }
+  },
+  "UI-09.4": {
+    "step": { "worksheets": ["session-worksheet.csv"] },
+    "a": { "files": ["UI-04.5/field-infrastructure-guide.pdf"], "send": ["a-turns/"] },
+    "b": { "files": ["UI-04.5/field-infrastructure-guide.pdf", "b-emergency-planning-handbook.pdf", "b-water-operations-manual.pdf"] },
+    "c": { "files": [], "continues": "a", "evidence": true }
+  },
+  "UI-11.3": { "c": { "evidence": true, "chat": "Go back to the chats of tests a and b." } },
+  "UI-12.1": {
+    "a": { "files": [], "setup": ["skills/"], "chat": "Start a new chat. Keep it open: you need it again in step 3." },
+    "b": { "files": [], "setup": ["workflow-pins.yaml"] }, "c": { "files": [], "setup": ["broken-connector.json"] }
+  },
+  "UI-12.2": { "a": { "files": [], "chat": "Start a new chat for each of the two measurements." }, "b": { "files": [] }, "c": { "files": [] } },
+  "UI-12.3": { "a": { "files": [], "setup": ["credential_probe_server.py", "mcp-config.json"] }, "b": { "files": [], "continues": "a", "evidence": true }, "c": { "files": [] } },
+  "UI-13.1": {
+    "a": { "files": [], "evidence": true }, "b": { "files": [], "continues": "a", "evidence": true },
+    "c": { "files": [], "evidence": true, "needs": ["UI-08.2a"], "chat": "Use the run of UI-08.2a and the run of tests a and b." }
+  },
+  "UI-13.2": {
+    "a": { "files": [], "evidence": true, "needs": ["UI-13.1a"], "chat": "Use the run of UI-13.1a." },
+    "b": { "files": [], "evidence": true, "needs": ["UI-13.1a"], "chat": "Use the run of UI-13.1a." },
+    "c": { "files": ["intake-note.txt"] }
+  },
+  "UI-13.3": {
+    "step": { "setup": ["run-plan.csv", "prices.csv", "usage-example.csv"] },
+    "a": { "files": [], "send": ["run-plan.csv"], "evidence": true, "chat": "Start a new chat for each of the six runs." },
+    "b": { "files": [], "evidence": true, "chat": "Use the data of test a." }, "c": { "files": [], "evidence": true, "chat": "Use the runs of test a." }
+  },
+  "UI-14.1": {
+    "a": { "files": [], "setup": ["a-system-prompt.txt"], "send": ["a-prompts.csv"], "chat": "Start a new chat for each question and each model." },
+    "b": { "files": [], "setup": ["b-incident-schema.json"], "send": ["b-incident-texts.md"], "chat": "Start a new chat for each text and each model." },
+    "c": { "chat": "Start a new chat for each model." }
+  },
+  "UI-14.2": { "a": { "files": [], "send": ["a-routing-prompts.csv"], "chat": "Start a new chat for each prompt." } },
+  "UI-15.1": { "a": { "files": [], "setup": ["gates/test_format_ref.py"] }, "b": { "files": [], "setup": ["gates/validate_metadata.py"] }, "c": { "files": [], "setup": ["gates/test_impossible.py"] } },
+  "UI-16.1": { "b": { "continues": "a", "chat": "Begin in the chat of test a, where the permit update waits for approval. Step 2 needs a new chat." } },
+  "UI-16.2": {
+    "a": { "files": ["a-heating-report.docx", "a-heating-report.pdf"], "chat": "Start a new chat for each of the two files." },
+    "b": { "files": [] },
+    "c": { "files": [], "setup": ["c-system-prompt.txt"], "send": ["c-extraction-attempts.csv"], "chat": "Start a new chat for each attempt." }
+  },
+  "UI-16.3": {
+    "step": { "needs": ["UI-16.1", "UI-16.2"], "worksheets": ["expected-events.csv"] },
+    "a": { "evidence": true, "chat": "This test checks the audit log. It needs no chat." },
+    "b": { "evidence": true, "chat": "This test checks the audit log. It needs no chat." },
+    "c": { "evidence": true, "chat": "This test checks the audit log. It needs no chat." }
+  },
+  "UI-17.1": {
+    "step": { "setup": ["workload.csv", "allowed-networks.csv", "sample-egress-log.csv"] },
+    "a": { "files": [], "evidence": true }, "b": { "files": [], "evidence": true }, "c": { "files": [], "evidence": true }
+  },
+  "UI-17.2": {
+    "step": { "needs": ["UI-04.3", "UI-12.3", "UI-16.3", "UI-17.1"] },
+    "a": { "files": [], "setup": ["control-evidence.csv"], "evidence": true, "chat": "This test reviews evidence. It needs no chat." },
+    "b": { "files": [], "setup": ["control-evidence.csv"], "evidence": true, "chat": "This test reviews evidence. It needs no chat." },
+    "c": { "files": ["c-source-material.md"], "send": ["c-use-cases.csv"], "chat": "Start a new chat for each prompt, and attach the source material each time." }
   }
 }

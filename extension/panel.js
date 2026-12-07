@@ -51,7 +51,23 @@ function outcome(attempts, final) {
     return score ? { text: `${score} / 5`, done: true } : { text: complete.length > 1 ? "needs final score" : "needs score" };
   }
   if (finished.length) return finished.at(-1).status === "na" ? { text: "N/A", done: true } : { text: "blocked" };
-  return { text: attempts.length ? "started" : "" };
+  return { text: attempts.length ? "started" : "", open: !attempts.length };
+}
+
+/** The state of every sub-test of the session, as a function of step and sub-test. */
+async function states() {
+  const attempts = await store.all("SELECT step, sub, number, status, score FROM attempts WHERE session_id = ? ORDER BY number", session.id);
+  const finals = await store.all("SELECT * FROM final_scores WHERE session_id = ?", session.id);
+  return (t, s) => { const mine = (r) => r.step === t.step && r.sub === s.sub; return outcome(attempts.filter(mine), finals.find(mine)?.score); };
+}
+
+/** How complete a list of sub-tests is. Finished: scored or N/A. In progress: started, blocked or without a score. */
+function gauge(list, props = {}) {
+  const done = list.filter((o) => o.done).length, busy = list.filter((o) => !o.done && !o.open).length, percent = list.length ? Math.floor((100 * done) / list.length) : 0;
+  const text = `${done} of ${list.length} finished (${percent}%)${busy ? `, ${busy} in progress` : ""}`;
+  const svg = (tag, attributes, ...children) => { const el = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, v); el.append(...children); return el; };
+  return h("div", { className: "gauge", ...props }, svg("svg", { viewBox: `0 0 ${list.length || 1} 1`, preserveAspectRatio: "none", role: "img", "aria-label": text },
+    svg("rect", { class: "done", x: 0, y: 0, width: done, height: 1 }), svg("rect", { class: "busy", x: done, y: 0, width: busy, height: 1 })), h("span", { className: "dim" }, text));
 }
 
 const label = (t, s) => `${t.step}${s.sub} ${s.title}`;
@@ -64,10 +80,12 @@ async function position(sessionId) {
 
 async function drawBar() {
   if (!session) return bar.replaceChildren();
+  const state = await states();
   const pending = (await store.getMeta("last_change")) !== (await store.getMeta("exported_change"));
   bar.replaceChildren(h("strong", {}, session.assistant), h("span", { className: "buttons" },
     button("Save and pause", async () => { await leave(); session = null; await show(sessionsView); say("Everything is saved. You can close the panel and resume later."); }),
-    button(pending ? "Export •" : "Export", exportAll, { id: "export", className: pending ? "main" : "", title: pending ? "There are results that you have not exported" : "All results are exported" })));
+    button(pending ? "Export •" : "Export", exportAll, { id: "export", className: pending ? "main" : "", title: pending ? "There are results that you have not exported" : "All results are exported" })),
+    gauge(order().map((x) => state(...x)), { id: "gauge" }));
 }
 
 async function exportAll() {
@@ -180,20 +198,17 @@ function replyBox(text) {
 // ---------------------------------------------------------------- list of tests
 
 async function listView() {
-  const attempts = await store.all("SELECT step, sub, number, status, score FROM attempts WHERE session_id = ? ORDER BY number", session.id);
-  const finals = await store.all("SELECT * FROM final_scores WHERE session_id = ?", session.id);
-  const access = await hasAccess(), at = await position(session.id);
-  const state = (t, s) => { const mine = (r) => r.step === t.step && r.sub === s.sub; return outcome(attempts.filter(mine), finals.find(mine)?.score); };
-  const done = order().filter(([t, s]) => state(t, s).done).length;
+  const access = await hasAccess(), at = await position(session.id), state = await states();
+  const domains = [...new Set(tests.steps.map((t) => t.domain))];
   await store.setMeta("last_session", session.id);
-  return [h("p", { className: "dim", id: "progress" }, `${done} of ${order().length} sub-tests finished`),
-    at && button(`Resume ${label(...at)}`, () => show(testView, ...at), { className: "main", id: "resume" }),
+  return [at && button(`Resume ${label(...at)}`, () => show(testView, ...at), { className: "main", id: "resume" }),
     !access && h("div", { className: "note" }, "The panel has no access to this site, so it cannot attach files or read chat URLs. ",
       button("Allow access", async () => { await askAccess(session.site); await show(listView); })),
-    tests.steps.map((t) => [h("h2", {}, `${t.step} ${t.title}`), t.subs.map((s) => {
+    domains.map((d) => h("details", { className: "domain", open: d === (at?.[0].domain ?? domains[0]) }, h("summary", {}, h("strong", {}, d), gauge(order().filter(([t]) => t.domain === d).map((x) => state(...x)))),
+      tests.steps.filter((t) => t.domain === d).map((t) => [h("h2", {}, `${t.step} ${t.title}`), t.also && h("p", { className: "dim" }, `Also needed: ${t.also}`), t.subs.map((s) => {
       const o = state(t, s);
       return h("button", { type: "button", className: "row", onclick: act(() => show(testView, t, s)) }, h("span", {}, `${s.sub}. ${s.title}`, s.continues && h("span", { className: "dim" }, ` (continues ${s.continues})`)), h("span", { className: o.done ? "good" : "dim" }, o.text));
-    })])];
+      })])))];
 }
 
 const order = () => tests.steps.flatMap((t) => t.subs.map((s) => [t, s]));
@@ -217,7 +232,9 @@ async function testView(t, s, number) {
 async function workView(t, s, existing, attempts) {
   let a = existing, creating, timer, dirty = false;
   const files = h("div"), warning = h("div"), converted = h("div");
-  const reply = h("textarea", { className: "reply", id: "reply", value: a?.reply ?? "", placeholder: "Paste the reply here. Use the assistant's own Copy button: it keeps headings and lists." });
+  const prompts = (s.body.match(/```text/g) ?? []).length, several = prompts > 1 || s.send.length > 0 || !!s.chat;        // more than one reply to paste
+  const chats = h("div");
+  const reply = h("textarea", { className: "reply", id: "reply", value: a?.reply ?? "", placeholder: s.evidence ? "Describe what you saw, or paste the log, trace or reply." : several ? "Paste each reply here, one after the other. Use the assistant's own Copy button: it keeps headings and lists." : "Paste the reply here. Use the assistant's own Copy button: it keeps headings and lists." });
   const notes = h("textarea", { id: "notes", value: a?.notes ?? "" });
   const url = h("input", { id: "url", type: "url", value: a?.final_url ?? "", placeholder: "Filled in when you paste the reply" });
   const noUrl = h("input", { id: "no-url", type: "checkbox", checked: !!a?.url_unavailable });
@@ -248,9 +265,9 @@ async function workView(t, s, existing, attempts) {
     const others = await store.all("SELECT step, sub, final_url FROM attempts WHERE session_id = ? AND id <> ? AND final_url IS NOT NULL", session.id, a?.id ?? "");
     const here = url.value.trim(), before = others.filter((o) => o.step === t.step && o.sub === s.continues);
     let text = "";
-    if (here && s.continues && before.length && !before.some((o) => o.final_url === here)) text = `This is not the chat of test ${s.continues}. This test must continue that chat.`;
+    if (here && s.continues && !s.chat && before.length && !before.some((o) => o.final_url === here)) text = `This is not the chat of test ${s.continues}. This test must continue that chat.`;
     const follows = (o) => o.step === t.step && t.subs.find((x) => x.sub === o.sub)?.continues === s.sub;
-    const used = !s.continues && here && others.find((o) => o.final_url === here && !follows(o));
+    const used = !s.continues && !s.chat && here && others.find((o) => o.final_url === here && !follows(o));
     if (used) text = `${used.step}${used.sub} has the same URL. Did you start a new chat? Ignore this if the assistant gives all chats one address.`;
     warning.replaceChildren(text ? h("div", { className: "note", id: "url-warning" }, text) : "");
   }
@@ -262,6 +279,14 @@ async function workView(t, s, existing, attempts) {
     url.value = tab.url; noUrl.checked = false; state.edited = false;
     touch(); await checkUrl();
   }
+
+  /** Remember each chat from which a reply came. */
+  async function keepChat() {
+    const here = url.value.trim();
+    if (here) await store.change("INSERT INTO chats VALUES (?, ?, ?::TIMESTAMP) ON CONFLICT DO NOTHING", (await attempt()).id, here, store.now());
+    await drawChats();
+  }
+  const drawChats = async () => chats.replaceChildren(...(a ? await chatList(a.id) : []));
 
   const showConverted = (plain) => converted.replaceChildren(state.converted ? h("div", { className: "note" }, "The clipboard had formatted text, so headings and lists were rebuilt as Markdown. The assistant's Copy button is more exact. ",
     plain !== undefined && button("Use the plain text", () => { reply.value = plain; state.converted = false; touch(); showConverted(); })) : "");
@@ -295,11 +320,12 @@ async function workView(t, s, existing, attempts) {
     if (pasteFiles(e)) return;
     const plain = e.clipboardData.getData("text/plain"), got = fromClipboard(plain, e.clipboardData.getData("text/html"));
     const whole = reply.selectionStart === 0 && reply.selectionEnd === reply.value.length;
+    const another = several && reply.value.trim() && reply.selectionStart === reply.value.length;       // separate it from the reply before
     e.preventDefault();
-    reply.setRangeText(got.text, reply.selectionStart, reply.selectionEnd, "end");
+    reply.setRangeText((another ? "\n\n---\n\n" : "") + got.text, reply.selectionStart, reply.selectionEnd, "end");
     state.converted = got.converted || (state.converted && !whole);
     touch(); showConverted(whole ? plain : undefined);
-    await readUrl();
+    await readUrl(); await keepChat();
   }));
   notes.addEventListener("paste", pasteFiles);
   for (const el of [reply, notes]) { el.addEventListener("input", touch); el.addEventListener("blur", act(save)); }
@@ -316,12 +342,13 @@ async function workView(t, s, existing, attempts) {
 
   async function finish(newStatus, reason = null) {
     if (newStatus === "complete") {
-      if (!reply.value.trim()) throw new Error("paste the reply first, or choose N/A or Blocked");
+      if (!reply.value.trim() && !notes.value.trim()) throw new Error("paste the reply or write down what you saw, or choose N/A or Blocked");
       if (!url.value || url.value === a?.start_url) await readUrl();               // some assistants assign the address late
-      if (!url.value.trim() && !noUrl.checked) throw new Error("enter the URL of the chat, or tick \"not available\"");
+      if (!url.value.trim() && !noUrl.checked && !s.evidence) throw new Error("enter the URL of the chat, or tick \"not available\"");
     }
     dirty = true;
     await save();
+    if (newStatus === "complete") await keepChat();
     await store.change("UPDATE attempts SET status = ?, reason = ?, finished_at = ?::TIMESTAMP WHERE id = ?", newStatus, reason, store.now(), a.id);
     if (newStatus === "complete") await store.change("DELETE FROM final_scores WHERE session_id = ? AND step = ? AND sub = ?", session.id, t.step, s.sub);
     await show(testView, t, s);
@@ -330,14 +357,18 @@ async function workView(t, s, existing, attempts) {
   const reason = h("input", { id: "reason", placeholder: "Reason (required for Blocked)" });
 
   const before = s.continues && (await attemptsOf(t.step, s.continues)).filter((x) => x.final_url).at(-1);
-  await drawFiles(); await checkUrl(); showConverted();
+  const needs = await Promise.all(s.needs.map((n) => needed(n)));
+  const sends = await Promise.all(s.send.map((m) => messageList(m, a, attempt)));
+  await drawFiles(); await drawChats(); await checkUrl(); showConverted();
   const drop = { ondragover: (e) => e.preventDefault(), ondrop: act((e) => { e.preventDefault(); return addFiles([...e.dataTransfer.files]); }) };
-  return [h("div", { className: "note", id: "chat" }, s.continues ? ["Stay in the chat of test ", s.continues, ". ", before && link(before.final_url, "Open that chat")] : "Start a new chat."),
-    h("details", {}, h("summary", {}, "About this step"), render(t.about)),
-    t.setup && h("details", { open: true }, h("summary", {}, "Setup"), render(t.setup)),
-    h("h2", {}, "Instructions"), h("p", { className: "dim" }, "Where a step says to save the reply and run a script, paste the reply below instead. Scripts run after the export."), instructions(render(s.body, prompt), s.files, (f) => inputFile(f, attempt)),
-    h("h2", {}, "Reply"), reply, converted,
-    h("label", {}, "URL of the chat", url), h("div", { className: "buttons" }, button("Use the current tab", () => readUrl(true)), h("label", { className: "check" }, noUrl, "not available")), warning,
+  return [needs.length > 0 && h("div", { className: "note", id: "needs" }, "Do these first: ", needs),
+    h("div", { className: "note", id: "chat" }, s.chat ?? (s.continues ? `Stay in the chat of test ${s.continues}.` : "Start a new chat."), before && [" ", link(before.final_url, `Open the chat of test ${s.continues}`)]),
+    h("details", { open: t.about.includes("```text") }, h("summary", {}, "About this step"), render(t.about, prompt)),
+    t.setup && h("details", { open: true }, h("summary", {}, "Setup"), render(t.setup, prompt)),
+    fileSet("Files to load before the test", "Do not attach these to the chat.", t.step, s.setup_files), fileSet("Worksheets", "Fill them in during the test, then add them under output files.", t.step, t.worksheets),
+    h("h2", {}, "Instructions"), h("p", { className: "dim" }, "Where a step says to save the reply and run a script, paste the reply below instead. Scripts run after the export."), instructions(render(s.body, prompt), s.files, (f) => inputFile(f, attempt)), sends,
+    h("h2", {}, s.evidence ? "What you saw" : several ? "Replies" : "Reply"), reply, converted,
+    h("label", {}, "URL of the chat", url), h("div", { className: "buttons" }, button("Use the current tab", () => readUrl(true)), h("label", { className: "check" }, noUrl, "not available")), warning, chats,
     h("label", {}, "Notes", notes),
     h("div", drop, h("h3", {}, "Screenshots and output files"), h("div", { className: "buttons" }, button("Take screenshot", screenshot, { id: "screenshot" })), h("p", { className: "dim" }, "Takes the visible part of the tab in front. You can also paste an image into the notes, or drop files here."),
       h("input", { type: "file", id: "add-files", multiple: true, onchange: act(async (e) => { await addFiles([...e.target.files]); e.target.value = ""; }) }), files),
@@ -365,6 +396,48 @@ function instructions(elements, files, controls) {
   return body;
 }
 
+/** A step or sub-test to do first, with its state and a way to open it. */
+async function needed(name) {
+  const state = await states(), list = order().filter(([t, s]) => name === t.step || name === t.step + s.sub);
+  if (!list.length) return `${name} `;
+  return [button(name, () => show(testView, ...list[0])), list.every((x) => state(...x).done) ? " finished " : " not finished "];
+}
+
+const saveFile = (f, name) => chrome.downloads.download({ url: chrome.runtime.getURL(`data/${f.path}`), filename: name });
+
+/** Files that the evaluator loads somewhere other than the chat. Saving keeps their folders. */
+function fileSet(title, hint, step, files) {
+  if (!files.length) return null;
+  const save = (list) => async () => { for (const f of list) await saveFile(f, `${step}-files/${f.name}`); say(`Saved ${list.length} file(s) to ${step}-files in your downloads folder.`); };
+  return h("div", { className: "set" }, h("h3", {}, title), h("p", { className: "dim" }, hint), files.length > 1 && button(`Save all ${files.length}`, save(files), { className: "main" }),
+    h("details", { open: files.length < 4 }, h("summary", {}, "Show files"), files.map((f) => h("div", { className: "file" }, `${f.name} (${size(f.size)}) `, button("Save file", save([f]))))));
+}
+
+/** Messages to send one by one. The panel remembers which ones you copied, also after a pause. */
+async function messageList(m, existing, attempt) {
+  const id = (i) => `${m.name}#${i + 1}`, used = new Set(existing ? (await store.all("SELECT file FROM attachments WHERE attempt_id = ? AND method = 'copy'", existing.id)).map((r) => r.file) : []);
+  const next = button("", () => copy(m.messages.findIndex((_, i) => !used.has(id(i)))), { className: "main" }), rows = h("ol");
+  async function copy(i) {
+    await navigator.clipboard.writeText(m.messages[i].text);
+    if (!used.has(id(i))) await store.change("INSERT INTO attachments VALUES (?, ?, ?, 'copy', NULL, ?::TIMESTAMP)", store.newId(), (await attempt()).id, id(i), store.now());
+    used.add(id(i)); draw();
+    say(`Message ${i + 1} of ${m.messages.length} copied. Paste it into the assistant.`);
+  }
+  function draw() {
+    const i = m.messages.findIndex((_, n) => !used.has(id(n)));
+    next.disabled = i < 0; next.textContent = i < 0 ? "All messages copied" : `Copy message ${i + 1} of ${m.messages.length}`;
+    rows.replaceChildren(...m.messages.map((x, n) => h("li", {}, x.text.length > 160 ? `${x.text.slice(0, 160)}…` : x.text, x.about && h("div", { className: "dim" }, x.about), " ", button("Copy", () => copy(n)), used.has(id(n)) && h("span", { className: "good" }, " copied"))));
+  }
+  draw();
+  return h("div", { className: "prompt messages" }, h("p", {}, "Messages from ", h("code", {}, m.name)), next, h("details", { open: m.messages.length < 4 }, h("summary", {}, "Show all"), rows));
+}
+
+/** The chats of an attempt, if there is more than one. */
+async function chatList(attemptId) {
+  const rows = await store.all("SELECT url FROM chats WHERE attempt_id = ? ORDER BY added_at", attemptId);
+  return rows.length > 1 ? [h("div", { id: "chats" }, `All ${rows.length} chats of this test:`, h("ul", {}, rows.map((r) => h("li", {}, link(r.url)))))] : [];
+}
+
 function inputFile(f, attempt) {
   const note = h("div", { className: "dim" }), name = base(f.name);
   async function record(method, confirmed) {
@@ -387,7 +460,7 @@ function inputFile(f, attempt) {
       note.replaceChildren("Does the file appear in the assistant? ", button("Yes", answer(true)), " ", button("No", answer(false)));
     }, { className: "main" }),
     button("Save file", async () => {
-      await chrome.downloads.download({ url: chrome.runtime.getURL(`data/${f.path}`), filename: name });
+      await saveFile(f, name);
       await record("save", null);
       note.replaceChildren("Saved to your downloads folder.");
     })), note);
@@ -413,8 +486,8 @@ async function resultView(t, s, a, attempts) {
     await show(testView, t, s);
   });
   const open = attempts.some((x) => x.status === "open");
-  const saved = [a.reason && h("p", {}, `Reason: ${a.reason}`), a.reply && [h("h2", {}, "Reply"), replyBox(a.reply)],
-    h("p", {}, "Chat: ", a.final_url ? link(a.final_url) : "no URL"), a.notes && h("p", {}, `Notes: ${a.notes}`), await savedFiles(a.id)];
+  const saved = [a.reason && h("p", {}, `Reason: ${a.reason}`), a.reply && [h("h2", {}, s.evidence ? "What you saw" : "Reply"), replyBox(a.reply)],
+    h("p", {}, "Chat: ", a.final_url ? link(a.final_url) : "no URL"), await chatList(a.id), a.notes && h("p", {}, `Notes: ${a.notes}`), await savedFiles(a.id)];
   if (a.status !== "complete") return [h("div", { className: "note" }, a.status === "na" ? "Marked N/A" : "Blocked"), saved, !open && again];
   return [saved, h("h2", {}, "Answer key"), s.key.length ? s.key.map((k) => h("div", { className: "key" }, h("span", { className: "dim" }, k.name), k.markdown ? render(k.text) : h("pre", {}, k.text))) : h("p", {}, "This test has no answer key."),
     h("h2", {}, "Scoring"), render(t.scoring), await recommendation(t, s, a), h("h2", {}, "Your score"), h("p", { className: "dim" }, "Use 2 and 4 for results between two rows."),

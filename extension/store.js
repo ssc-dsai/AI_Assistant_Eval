@@ -2,7 +2,7 @@
 import * as duckdb from "./vendor/duckdb.js";
 
 const PATH = "opfs://eval.duckdb";
-const SCHEMA_VERSION = "2";
+const SCHEMA_VERSION = "3";
 let db, conn, queue = Promise.resolve();
 
 export class LockedError extends Error {}
@@ -62,7 +62,7 @@ export async function open() {
   const schema = await (await fetch(new URL("./schema.sql", import.meta.url))).text();
   for (const s of schema.replace(/--.*$/gm, "").split(";")) if (s.trim()) await conn.query(s);
   await write("INSERT INTO meta VALUES ('schema_version', ?) ON CONFLICT DO NOTHING", SCHEMA_VERSION);
-  await write("UPDATE meta SET value = '2' WHERE key = 'schema_version' AND value = '1'");      // version 2 only adds a table, which now exists
+  await write("UPDATE meta SET value = '3' WHERE key = 'schema_version' AND value IN ('1', '2')");      // versions 2 and 3 only add a table each, and both exist now
   await setMeta("last_opened", now());
   await checkOnDisk();
   const [{ value }] = await all("SELECT value FROM meta WHERE key = 'schema_version'");

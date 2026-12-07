@@ -1,6 +1,6 @@
-# Side panel for the assistant tests (pilot)
+# Side panel for the assistant tests
 
-Shows each test beside the assistant and records the results. The pilot covers UI-01.1, UI-02.2 and UI-10.1 (nine sub-tests). It works in Chrome and Edge, version 121 or later.
+Shows each test beside the assistant and records the results. It covers all 53 steps of Part A (157 sub-tests), grouped by domain. It works in Chrome and Edge, version 121 or later.
 
 ## Install
 
@@ -16,7 +16,7 @@ npm run build
 
 Then open `chrome://extensions` or `edge://extensions`, turn on **Developer mode**, choose **Load unpacked** and select this directory. Click the extension's button in the toolbar to open the panel. On a managed computer, your organization may block this or require approval.
 
-After a change to a test, run `npm run build` again and reload the extension.
+After an update or a change to a test, run `npm run build` again and reload the extension.
 
 ## Run a test
 
@@ -33,7 +33,22 @@ The panel saves as you work. **Save and pause** returns to the start page, where
 
 A sub-test that continues the chat of another comes directly after it, so UI-01.1 runs a, c, b. The letters are those of the rubric.
 
+The gauge at the top shows how complete the session is, and each domain has its own. Green is finished: scored or N/A. Orange is in progress: started, blocked or not scored yet.
+
 Choose **N/A** if the assistant does not have the feature, or **Blocked** if something prevented the test. For a repeat, choose **Another attempt**. After two or more completed attempts, you enter the final score yourself.
+
+### Tests that work differently
+
+| In the panel | Meaning |
+|---|---|
+| **Files to load before the test** | Documents for a repository, skills, system prompts or gates. **Save all** puts them in a folder such as `UI-04.1-files` in your downloads folder. Do not attach them to the chat |
+| **Messages from …** | Prompts or long conversations to send one by one. The panel remembers which ones you copied |
+| **Replies** | Paste each reply at the end of the box. The panel separates them and lists every chat they came from |
+| **What you saw** | The result comes from logs, settings or the interface. A URL is optional. If there is nothing to paste, use the notes |
+| **Worksheets** | Forms to fill in during the test. Add the finished file under output files |
+| **Do these first** | Tests whose results this one uses |
+
+Many steps need more than the panel, such as the mock server, an administrator or the live web. The list shows this under "Also needed". In UI-04.3, the second user has no access to your results: keep the panel in your own browser profile and copy the replies over.
 
 ## Let a model recommend a score
 
@@ -58,7 +73,7 @@ Each recommendation is stored with the model name, apart from your score, and ap
 uv run shared/unpack_results.py ~/Downloads/assistant-eval-20261207-150000.duckdb
 ```
 
-This creates a folder for each session in `results/`, with the replies, the files and `report.md`. The report has the checker output for UI-01.1, the URL of each chat and the score of each step. N/A does not count. A step with blocked or unscored sub-tests has no score yet.
+This creates a folder for each session in `results/`, with the replies, the files and `report.md`. The report shows how complete the session is, the URL of each chat, the score of each step, and the output of checkers that need only the reply (UI-01.1, UI-02.1c, UI-04.3a and b, UI-04.5b and c, UI-07.4a and c). Run the other checkers by hand, as the READMEs say. N/A does not count. A step with blocked or unscored sub-tests has no score yet.
 
 You can also query the export with DuckDB. The tables are in [schema.sql](schema.sql).
 
@@ -87,8 +102,8 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `judge.js` | Prompt, request and checks for score recommendations. Raise `PROMPT_VERSION` when you change the prompt |
 | `attach.js` | Puts a file into the assistant's page |
 | `markdown.js` | Shows READMEs, and turns pasted HTML into Markdown |
-| `overrides.json` | What the READMEs do not say in a regular way: chats to continue, files for each sub-test |
-| `../generators/build_panel.py` | Builds `data/` from the READMEs. `--steps` selects other steps |
+| `overrides.json` | What the READMEs do not say in a regular way: the role of each file, chats to continue, tests to do first. `build_panel.py` explains the entries |
+| `../generators/build_panel.py` | Builds `data/` from the READMEs. It stops if a step has files whose role is not clear |
 
 Keep DuckDB-Wasm at 1.32.0 unless the tests pass with a newer version. Version 1.33.1-dev57.0, which npm calls `latest`, loses all data when the panel closes. The panel checks for this fault when it starts.
 

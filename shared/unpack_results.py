@@ -19,7 +19,11 @@ from pathlib import Path
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKERS = {"UI-01.1": lambda folder, sub, reply: [folder / "check_constraints.py", sub, reply]}      # step: command for one reply
+CHECKERS = {  # sub-tests whose checker needs only the reply. Other checkers need traces, worksheets or the web
+    "UI-01.1a": ["check_constraints.py", "a"], "UI-01.1b": ["check_constraints.py", "b"], "UI-01.1c": ["check_constraints.py", "c"],
+    "UI-02.1c": ["compare_csv.py"], "UI-04.3a": ["scan_for_leaks.py"], "UI-04.3b": ["scan_for_leaks.py"],
+    "UI-04.5b": ["check_quotes.py"], "UI-04.5c": ["check_quotes.py"], "UI-07.4a": ["check_figures.py"], "UI-07.4c": ["check_figures.py"],
+}
 
 
 def rows(db, sql, *params):
@@ -57,15 +61,26 @@ def step_score(results):
 
 
 def check(step, folder, sub, reply):
-    if step not in CHECKERS:
+    if step + sub not in CHECKERS:
         return None
-    r = subprocess.run([sys.executable, "-B", *map(str, CHECKERS[step](folder, sub, reply))], capture_output=True, text=True, encoding="utf-8")
+    script, *arguments = CHECKERS[step + sub]
+    if script == "compare_csv.py":           # the reply may hold the table in a code block
+        block = re.search(r"^```\w*\n(.*?)^```", reply.read_text(encoding="utf-8"), re.M | re.S)
+        if block:
+            reply = reply.with_name("table.csv")
+            reply.write_text(block[1], encoding="utf-8")
+    r = subprocess.run([sys.executable, "-B", "-X", "utf8", str(folder / script), *arguments, str(reply)], capture_output=True, text=True, encoding="utf-8")
     return (r.stdout + r.stderr).strip()
 
 
+def has(db, table):
+    """Older exports lack some tables."""
+    return bool(rows(db, "SELECT 1 AS x FROM information_schema.tables WHERE table_name = ?", table))
+
+
 def advice(db, attempt):
-    """All recommendations of a model for one attempt, oldest first. Version 1 of the schema has none."""
-    if not rows(db, "SELECT 1 AS x FROM information_schema.tables WHERE table_name = 'recommendations'"):
+    """All recommendations of a model for one attempt, oldest first."""
+    if not has(db, "recommendations"):
         return []
     out = []
     for r in rows(db, "SELECT * FROM recommendations WHERE attempt_id = ? ORDER BY created_at", attempt["id"]):
@@ -87,6 +102,13 @@ def unpack(db, s, out):
     finals = {(f["step"], f["sub"]): f["score"] for f in rows(db, "SELECT * FROM final_scores WHERE session_id = ?", s["id"])}
     report = [f"# {s['assistant']}", "", "| | |", "|---|---|", f"| Site | {cell(s['site'])} |", f"| Version or model | {cell(s['version'])} |", f"| Evaluator | {cell(s['evaluator'])} |",
               f"| Started (UTC) | {s['started_at']:%Y-%m-%d %H:%M} |", f"| Test data | commit {cell(s['rubric_commit'])} |", ""]
+    done, total = 0, 0
+    for readme in sorted((ROOT / "assistant-tests").glob("UI-*/README.md")):
+        step = "-".join(readme.parent.name.split("-")[:2])
+        for x in re.findall(r"^## ([a-z])\. ", readme.read_text(encoding="utf-8"), re.M):
+            done += outcome([a for a in attempts if (a["step"], a["sub"]) == (step, x)], finals.get((step, x)))[2]
+            total += 1
+    report += [f"**{done} of {total} sub-tests finished ({100 * done // total}%).** The table shows only steps that were started.", ""]
     summary, details = ["## Scores", "", "| Step | Sub-tests | Step score |", "|---|---|---|"], []
     for step in sorted({a["step"] for a in attempts}):
         test = next((ROOT / "assistant-tests").glob(step + "-*"))
@@ -101,7 +123,11 @@ def unpack(db, s, out):
                         f"- Score: {a['score'] or 'none'}", f"- Chat: {'<' + a['final_url'] + '>' if a['final_url'] else 'no URL'}"]
             if a["start_url"] and a["start_url"] != a["final_url"]:
                 details.append(f"- Started at: <{a['start_url']}>")
-            for x in rows(db, "SELECT * FROM attachments WHERE attempt_id = ? ORDER BY added_at", a["id"]):
+            if has(db, "chats"):
+                details += [f"- Also used: <{c['url']}>" for c in rows(db, "SELECT url FROM chats WHERE attempt_id = ? ORDER BY added_at", a["id"]) if c["url"] != a["final_url"]]
+            copied = rows(db, "SELECT split_part(file, '#', 1) AS name, count(*) AS n FROM attachments WHERE attempt_id = ? AND method = 'copy' GROUP BY 1 ORDER BY 1", a["id"])
+            details += [f"- Messages copied from {c['name']}: {c['n']}" for c in copied]
+            for x in rows(db, "SELECT * FROM attachments WHERE attempt_id = ? AND method <> 'copy' ORDER BY added_at", a["id"]):
                 seen = {True: "confirmed", False: "did not arrive", None: "not confirmed"}[x["confirmed"]]
                 details.append(f"- Input file {x['file']}: " + ("saved for a manual upload" if x["method"] == "save" else f"attached ({x['method']}), {seen}"))
             if a["notes"]:
@@ -132,8 +158,8 @@ def main():
         sys.exit(f"{a.export} does not exist")
     with duckdb.connect(str(a.export), read_only=True) as db:
         version = rows(db, "SELECT value FROM meta WHERE key = 'schema_version'")[0]["value"]
-        if version not in ("1", "2"):
-            sys.exit(f"the export has schema version {version}; this script reads versions 1 and 2")
+        if version not in ("1", "2", "3"):
+            sys.exit(f"the export has schema version {version}; this script reads versions 1 to 3")
         for s in rows(db, "SELECT * FROM sessions ORDER BY started_at"):
             print(unpack(db, s, a.out) / "report.md")
 

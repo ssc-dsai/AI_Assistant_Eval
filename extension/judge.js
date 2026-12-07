@@ -59,12 +59,14 @@ async function sourceFiles(t, s) {
   for (const f of from.files) {
     if (/\.(md|txt|csv|json|ya?ml|py|html)$/i.test(f.name)) out.push(part("source_file", await (await fetch(`data/${f.path}`)).text(), ` name="${f.name}"`));
   }
+  for (const m of s.send) if (m.messages.length < 12) out.push(part("messages_sent", m.messages.map((x, i) => `${i + 1}. ${x.text}${x.about ? `\n(${x.about})` : ""}`).join("\n\n"), ` name="${m.name}"`));
   return out;
 }
 
 export async function buildMessages(t, s, a, earlier) {
   const user = [`Sub-test ${t.step}${s.sub}: ${s.title}`, part("about_the_step", t.about), part("instructions", s.body), part("answer_key", s.key.map((k) => k.text).join("\n\n") || "none"), part("scoring_table", t.scoring),
-    ...(await sourceFiles(t, s)), earlier ? part("earlier_reply", earlier, ` sub_test="${s.continues}"`) : "", part("reply", a.reply), part("measured_facts", JSON.stringify(measure(a.reply))),
+    ...(await sourceFiles(t, s)), earlier ? part("earlier_reply", earlier, ` sub_test="${s.continues}"`) : "", part("reply", a.reply || "none: see the notes"), part("measured_facts", JSON.stringify(measure(a.reply || ""))),
+    s.evidence ? "In this test, the block <reply> holds what the assessor saw in logs, settings or the interface, not only text of the assistant." : "",
     part("assessor_notes", a.notes || "none"), a.reply_converted ? "The reply was rebuilt from formatted text, so its Markdown marks may differ from the original." : "", "Give your recommendation as JSON."];
   return [{ role: "system", content: SYSTEM }, { role: "user", content: user.filter(Boolean).join("\n\n") }];
 }
@@ -95,7 +97,7 @@ export async function recommend(t, s, a, earlier) {
   if (!response.ok) throw new Error(`the model endpoint answered ${response.status}${[401, 403].includes(response.status) ? ". Check the API key in the settings" : `: ${(await response.text()).slice(0, 200)}`}`);
   const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
   if (typeof content !== "string") throw new Error("the endpoint did not return a chat completion");
-  const r = parse(content, a.reply);
+  const r = parse(content, `${a.reply ?? ""}\n${a.notes ?? ""}`);
   await store.change("INSERT INTO recommendations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::TIMESTAMP)", store.newId(), a.id, model, new URL(url).host, PROMPT_VERSION, r.score, r.explanation,
     JSON.stringify({ confidence: r.confidence, findings: r.findings, check: r.check }), store.now());
 }

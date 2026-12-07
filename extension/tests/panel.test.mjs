@@ -25,9 +25,10 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const site = `http://127.0.0.1:${server.address().port}`;
 
 /** A copy of the extension, with or without access to the mock site, because a test cannot answer the permission prompt. */
-function copy(name, access) {
+function copy(name, access, steps = ["UI-01.1", "UI-02.2", "UI-10.1"]) {
   const dir = join(tmp, name);
-  cpSync(source, dir, { recursive: true, filter: (p) => !["node_modules", "tests"].includes(basename(p)) });
+  cpSync(source, dir, { recursive: true, filter: (p) => !["node_modules", "tests", "data"].includes(basename(p)) });
+  execFileSync("uv", ["run", "--python", "3.11", "--no-project", join(root, "generators/build_panel.py"), "--out", join(dir, "data"), ...(steps ? ["--steps", ...steps] : [])], { stdio: ["ignore", "ignore", "inherit"] });
   const m = JSON.parse(readFileSync(join(dir, "manifest.json")));
   if (access) m.host_permissions = ["http://127.0.0.1/*"];
   writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
@@ -160,9 +161,9 @@ try {
   await panel.locator("#final").selectOption("3"); await status(panel, "Score saved"); ok("second attempt, URL not available, final score");
 
   // a database from before recommendations existed
-  await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("CREATE TABLE keep AS SELECT * FROM recommendations"); await s.write("DROP TABLE recommendations"); await s.write("UPDATE meta SET value = '1' WHERE key = 'schema_version'"); });
+  await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("CREATE TABLE keep AS SELECT * FROM recommendations"); await s.write("DROP TABLE recommendations"); await s.write("DROP TABLE chats"); await s.write("UPDATE meta SET value = '1' WHERE key = 'schema_version'"); });
   await panel.reload(); await panel.waitForSelector("#resume");
-  assert.deepEqual(await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("INSERT INTO recommendations SELECT * FROM keep"); await s.write("DROP TABLE keep"); return [await s.getMeta("schema_version"), (await s.all("SELECT count(*)::INTEGER AS n FROM attempts"))[0].n]; }), ["2", 4]); ok("older database is upgraded without loss");
+  assert.deepEqual(await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("INSERT INTO recommendations SELECT * FROM keep"); await s.write("DROP TABLE keep"); return [await s.getMeta("schema_version"), (await s.all("SELECT count(*)::INTEGER AS n FROM attempts"))[0].n]; }), ["3", 4]); ok("older database is upgraded without loss");
   await panel.locator("#resume").evaluate((b) => b.click()); await title(panel, "UI-01.1b");
 
   // pause with text that was typed a moment ago
@@ -214,6 +215,45 @@ try {
   await click(panel, "a. Deputy Minister"); await title(panel, "UI-01.1a"); await click(panel, "Attach"); await panel.waitForSelector("text=No access to the site", { state: "attached" });
   await paste(panel, "Text"); await status(panel, "Saved"); assert.equal(await value(panel, "url"), "");
   await panel.locator("#url").fill(`${site}/chat/x`); await click(panel, "Complete"); await status(panel, "Reply locked"); ok("works without access to the site");
+  await browser.context.close();
+
+  // all steps
+  browser = await launch(copy("all", true, null), "profile-3"); panel = await openPanel(browser);
+  const chat4 = await browser.context.newPage(); await chat4.goto(`${site}/chat/1`); await chat4.bringToFront();
+  await panel.setViewportSize({ width: 380, height: 900 }); await start(panel, "All steps", site);
+  assert.equal(await panel.locator("details.domain").count(), 5); assert.equal(await panel.locator("main button.row").count(), 157); assert.match(await panel.locator("#gauge").textContent(), /0 of 157 finished \(0%\)/); ok("157 sub-tests in five domains, empty gauge");
+  const all = await panel.evaluate(async () => (await fetch("data/tests.json")).json()), readmes = Object.fromEntries(readdirSync(join(root, "assistant-tests")).filter((d) => d.startsWith("UI-")).map((d) => [d.slice(0, 7), readFileSync(join(root, "assistant-tests", d, "README.md"), "utf8")]));
+  await panel.locator("main button.row").first().evaluate((b) => b.click());
+  const flat = all.steps.flatMap((t) => t.subs.map((x) => [t, x]));
+  for (const [i, [t, x]] of flat.entries()) {
+    await title(panel, `${t.step}${x.sub} `);
+    const fences = [t.about, t.setup, x.body].join("\n").split("```text").length - 1;
+    const seen = await panel.evaluate(() => ({ prompts: [...document.querySelectorAll(".prompt:not(.messages) pre")].map((e) => e.textContent), files: document.querySelectorAll("#instructions .file").length, set: document.querySelectorAll(".set .file").length, lists: document.querySelectorAll(".messages").length }));
+    assert.equal(seen.prompts.length, fences, t.step + x.sub); assert.deepEqual([seen.files, seen.set, seen.lists], [x.files.length, x.setup_files.length + t.worksheets.length, x.send.length], t.step + x.sub);
+    const plain = readmes[t.step].replace(/^ +/gm, ""); for (const q of seen.prompts) assert.ok(plain.includes(q.replace(/^ +/gm, "")), `${t.step}${x.sub}: ${q}`);
+    assert.ok(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${t.step}${x.sub} is wider than the panel`);
+    assert.ok(!(await panel.locator("#status").getAttribute("class")), `${t.step}${x.sub} shows an error`);
+    if (i < flat.length - 1) await click(panel, "Next");
+  }
+  ok("every sub-test opens and fits the panel, with all prompts of its README");
+  const missing = await panel.evaluate(async (paths) => { const bad = []; for (const f of paths) { const b = await fetch(`data/${f.path}`).then((q) => q.blob(), () => null); if (b?.size !== f.size) bad.push(f.path); } return bad; }, flat.flatMap(([t, x]) => [...x.files, ...x.setup_files, ...t.worksheets]));
+  assert.deepEqual(missing, []); ok("every file is there");
+
+  const go = async (name) => { await click(panel, "All tests"); await panel.waitForSelector("details.domain", { state: "attached" }); await panel.locator("main button.row").nth(flat.findIndex(([t, x]) => t.step + x.sub === name)).evaluate((b) => b.click()); await title(panel, name); };
+  await go("UI-09.1a"); await click(panel, "Copy message 1 of 20"); await status(panel, "Message 1 of 20 copied"); await click(panel, "Copy message 2 of 20"); await status(panel, "Message 2 of 20 copied");
+  await panel.reload(); await panel.waitForSelector("#resume"); await panel.locator("#resume").evaluate((b) => b.click()); await title(panel, "UI-09.1a"); await panel.locator("button", { hasText: "Copy message 3 of 20" }).waitFor({ state: "attached" }); ok("message list goes on after a pause");
+  await go("UI-07.2b"); await paste(panel, "First."); await status(panel, "Saved"); await chat4.goto(`${site}/chat/2`);
+  await panel.evaluate(() => { const e = document.getElementById("reply"), d = new DataTransfer(); d.setData("text/plain", "Second."); e.setSelectionRange(e.value.length, e.value.length); e.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); });
+  await panel.waitForFunction(() => document.querySelectorAll("#chats li").length === 2, null, { polling: 50 }); assert.equal(await value(panel, "reply"), "First.\n\n---\n\nSecond."); ok("several replies and chats in one sub-test");
+  await click(panel, "Complete"); await status(panel, "Reply locked"); await panel.locator("#score").selectOption("5"); await status(panel, "Score saved"); assert.match(await panel.locator("#gauge").textContent(), /1 of 157 finished \(0%\), 1 in progress/);
+  await go("UI-16.3a"); assert.match(await panel.locator("#needs").textContent(), /UI-16.1 not finished.*UI-16.2 not finished/); await chat4.goto("about:blank");
+  await panel.locator("#notes").fill("Event 1 is complete."); await click(panel, "Complete"); await status(panel, "Reply locked"); ok("evidence test needs no reply and no URL");
+  await go("UI-04.1a"); await click(panel, "Save all 16"); await status(panel, "Saved 16 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
+  await go("UI-01.2a"); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 2 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
+  await click(panel, "Export"); await status(panel, "Exported");
+  execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });
+  const second2 = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "report.md"), "utf8");
+  for (const x of ["**2 of 157 sub-tests finished (1%).**", `- Also used: <${site}/chat/1>`, "- Messages copied from turns-32k: 2", "| UI-16.3 | a: needs score, b: not started, c: not started | unfinished |"]) assert.ok(second2.includes(x), x + second2.slice(0, 1500)); ok("report shows completeness, chats and messages");
   assert.deepEqual(outside, []); ok("no request left the browser");
   console.log("all passed");
 } finally {

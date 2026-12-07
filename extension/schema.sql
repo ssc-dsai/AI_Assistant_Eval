@@ -1,4 +1,4 @@
--- Times are UTC. Version 2: version 1 had no recommendations.
+-- Times are UTC. Version 1 had no recommendations, version 2 no chats.
 CREATE TABLE IF NOT EXISTS meta (key VARCHAR PRIMARY KEY, value VARCHAR);
 CREATE TABLE IF NOT EXISTS sessions (
   id VARCHAR PRIMARY KEY, assistant VARCHAR NOT NULL, site VARCHAR NOT NULL, version VARCHAR, evaluator VARCHAR,
@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS files (
   id VARCHAR PRIMARY KEY, attempt_id VARCHAR NOT NULL, name VARCHAR NOT NULL, type VARCHAR, data BLOB NOT NULL, added_at TIMESTAMP NOT NULL);
 CREATE TABLE IF NOT EXISTS attachments (
   id VARCHAR PRIMARY KEY, attempt_id VARCHAR NOT NULL, file VARCHAR NOT NULL, method VARCHAR NOT NULL, confirmed BOOLEAN, added_at TIMESTAMP NOT NULL);
+CREATE TABLE IF NOT EXISTS chats (     -- every chat from which a reply was pasted; some sub-tests use several
+  attempt_id VARCHAR, url VARCHAR, added_at TIMESTAMP NOT NULL, PRIMARY KEY (attempt_id, url));
 CREATE TABLE IF NOT EXISTS recommendations (
   id VARCHAR PRIMARY KEY, attempt_id VARCHAR NOT NULL, model VARCHAR NOT NULL, endpoint VARCHAR NOT NULL, prompt_version VARCHAR NOT NULL,
   score INTEGER,                      -- NULL: the model saw too little evidence
