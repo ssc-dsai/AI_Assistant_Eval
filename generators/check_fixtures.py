@@ -12,7 +12,7 @@ TWO_PARTS = ("UI-14.2", "UI-16.1", "API-06.2")          # steps without a sub-te
 
 bad = []
 for p in sorted(ROOT.rglob("*")):
-    if ".venv" in p.parts or not p.is_file():
+    if {".venv", "node_modules", "results"} & set(p.parts) or ROOT / "extension" / "data" in p.parents or not p.is_file():
         continue
     rel = p.relative_to(ROOT)
     try:

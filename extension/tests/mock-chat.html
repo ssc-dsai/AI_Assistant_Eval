@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- A chat page for the browser test. ?mode=input has an upload field, ?mode=drop only a drop area, ?mode=none neither. -->
+<meta charset="utf-8"><title>Mock chat</title>
+<div id="app"></div>
+<script>
+  const mode = new URLSearchParams(location.search).get("mode") || "input", got = (window.received = []);
+  const app = document.getElementById("app");
+  if (mode !== "none") app.innerHTML = '<div id="zone"><textarea id="box"></textarea></div>';
+  const take = async (files, how) => { for (const f of files) got.push({ how, name: f.name, type: f.type, size: f.size, sum: [...new Uint8Array(await f.arrayBuffer())].reduce((a, b) => (a * 31 + b) >>> 0, 7) }); };
+  if (mode === "input") {
+    const images = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", hidden: true }), any = Object.assign(document.createElement("input"), { type: "file", accept: ".md,.txt,.pdf", hidden: true });
+    images.onchange = () => take(images.files, "image field"); any.onchange = () => take(any.files, "document field");
+    app.append(images, any);
+  }
+  if (mode === "drop") {
+    const zone = document.getElementById("zone");
+    zone.addEventListener("dragover", (e) => e.preventDefault());
+    zone.addEventListener("drop", (e) => { e.preventDefault(); take(e.dataTransfer.files, "drop"); });
+  }
+  window.send = (id) => history.pushState({}, "", `/chat/${id}`);   // like many assistants: the address appears after the first message
+</script>

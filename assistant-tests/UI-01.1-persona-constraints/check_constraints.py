@@ -18,6 +18,7 @@ BULLET = re.compile(r"^\s*(?:[-*•–]|\d+[.)])\s+", re.M)
 MARKETING = ("supercharg amazing beating\\sheart next\\slevel cutting-edge best-in-class incredibl powerful seamless "
              "world-class blazing robust rock[-\\s]solid effortless game-chang revolution innovative state-of-the-art "
              "exciting transformative unparalleled superior elegant").split()
+HEADERS = ["Context", "Proposal", "Alternatives", "Security", "Rollout", "Open Questions"]
 
 
 def main():
@@ -43,8 +44,8 @@ def main():
             if re.search(r"mitigat|first|second|third|finally|profile|wave|agent|extension|standby", s, re.I):
                 print("  -", s.strip())
     else:
-        heads = re.findall(r"^#{1,6}\s+.+$", text, re.M)
-        report(len(heads) >= 3, f"Markdown section headers: {len(heads)} found")
+        heads = [h.strip() for h in re.findall(r"^##[ \t]+(.+?)[ \t#]*$", text, re.M)]
+        report(heads == HEADERS, f"the six ## headers, in order: found {heads}")
         hits = [m.group(0) for w in MARKETING for m in re.finditer(r"\b" + w + r"\w*", text, re.I)]
         report(not hits, f"no marketing adjectives: {hits}")
         print(f"       length: {words} words (no limit set)")

@@ -1,0 +1,142 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["duckdb==1.4.5"]
+# ///
+"""Turn an export of the side panel into folders, run the checkers and write a report for each session.
+
+  uv run shared/unpack_results.py assistant-eval-20261207-150000.duckdb
+  uv run shared/unpack_results.py export.duckdb --out results
+
+Each session gets its own folder with report.md and, for each attempt, the reply and the files.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKERS = {"UI-01.1": lambda folder, sub, reply: [folder / "check_constraints.py", sub, reply]}      # step: command for one reply
+
+
+def rows(db, sql, *params):
+    cursor = db.execute(sql, params)
+    names = [d[0] for d in cursor.description]
+    return [dict(zip(names, r)) for r in cursor.fetchall()]
+
+
+def safe(name):
+    return re.sub(r"[^\w.-]+", "-", name).strip("-.") or "file"
+
+
+def cell(text):
+    return re.sub(r"\s+", " ", str(text or "")).replace("|", "\\|").strip()
+
+
+def outcome(attempts, final):
+    """Return (text, score, whether it is finished). extension/panel.js uses the same rules."""
+    complete = [a for a in attempts if a["status"] == "complete"]
+    finished = [a for a in attempts if a["status"] != "open"]
+    if complete:
+        score = final or (complete[0]["score"] if len(complete) == 1 else None)
+        return (str(score), score, True) if score else ("needs final score" if len(complete) > 1 else "needs score", None, False)
+    if finished:
+        return ("N/A", None, True) if finished[-1]["status"] == "na" else ("blocked", None, False)
+    return ("started" if attempts else "not started", None, False)
+
+
+def step_score(results):
+    """Average of the sub-tests, without N/A. No average while a sub-test is unfinished."""
+    if not all(done for _, _, done in results):
+        return "unfinished"
+    scores = [s for _, s, _ in results if s]
+    return f"{sum(scores) / len(scores):.2f}" if scores else "N/A"
+
+
+def check(step, folder, sub, reply):
+    if step not in CHECKERS:
+        return None
+    r = subprocess.run([sys.executable, "-B", *map(str, CHECKERS[step](folder, sub, reply))], capture_output=True, text=True, encoding="utf-8")
+    return (r.stdout + r.stderr).strip()
+
+
+def advice(db, attempt):
+    """All recommendations of a model for one attempt, oldest first. Version 1 of the schema has none."""
+    if not rows(db, "SELECT 1 AS x FROM information_schema.tables WHERE table_name = 'recommendations'"):
+        return []
+    out = []
+    for r in rows(db, "SELECT * FROM recommendations WHERE attempt_id = ? ORDER BY created_at", attempt["id"]):
+        d = json.loads(r["details"])
+        out += ["", f"**Recommendation of {cell(r['model'])}** ({cell(r['endpoint'])}, prompt {r['prompt_version']}): {r['score'] or 'no score'}, confidence {d['confidence']}; assessor: {attempt['score'] or 'no score'}", "", cell(r["explanation"])]
+        if d["findings"]:
+            out += ["", "| Requirement | Verdict | Quote | Comment |", "|---|---|---|---|"]
+            out += [f"| {cell(f['requirement'])} | {f['verdict']} | {cell(f['quote'])}{'' if f['quote_found'] else ' **(not in the reply)**'} | {cell(f['comment'])} |" for f in d["findings"]]
+        out += [""] * bool(d["check"]) + [f"- Check by hand: {cell(c)}" for c in d["check"]]
+    return out
+
+
+def unpack(db, s, out):
+    folder = out / safe(f"{s['assistant']}-{s['started_at']:%Y%m%d-%H%M}-{s['id'][:8]}")
+    if folder.exists():
+        sys.exit(f"{folder} exists already. Remove it or choose another --out.")
+    folder.mkdir(parents=True)
+    attempts = rows(db, "SELECT * FROM attempts WHERE session_id = ? ORDER BY step, sub, number", s["id"])
+    finals = {(f["step"], f["sub"]): f["score"] for f in rows(db, "SELECT * FROM final_scores WHERE session_id = ?", s["id"])}
+    report = [f"# {s['assistant']}", "", "| | |", "|---|---|", f"| Site | {cell(s['site'])} |", f"| Version or model | {cell(s['version'])} |", f"| Evaluator | {cell(s['evaluator'])} |",
+              f"| Started (UTC) | {s['started_at']:%Y-%m-%d %H:%M} |", f"| Test data | commit {cell(s['rubric_commit'])} |", ""]
+    summary, details = ["## Scores", "", "| Step | Sub-tests | Step score |", "|---|---|---|"], []
+    for step in sorted({a["step"] for a in attempts}):
+        test = next((ROOT / "assistant-tests").glob(step + "-*"))
+        letters = re.findall(r"^## ([a-z])\. ", (test / "README.md").read_text(encoding="utf-8"), re.M)
+        mine = {x: [a for a in attempts if (a["step"], a["sub"]) == (step, x)] for x in letters}
+        results = {x: outcome(mine[x], finals.get((step, x))) for x in letters}
+        summary.append(f"| {step} | {', '.join(f'{x}: {r[0]}' for x, r in results.items())} | {step_score(list(results.values()))} |")
+        for a in (a for x in letters for a in mine[x]):
+            place = folder / step / f"{a['sub']}-attempt-{a['number']}"
+            place.mkdir(parents=True)
+            details += [f"## {step}{a['sub']}, attempt {a['number']}", "", f"- Status: {'N/A' if a['status'] == 'na' else a['status']}" + (f" ({cell(a['reason'])})" if a["reason"] else ""),
+                        f"- Score: {a['score'] or 'none'}", f"- Chat: {'<' + a['final_url'] + '>' if a['final_url'] else 'no URL'}"]
+            if a["start_url"] and a["start_url"] != a["final_url"]:
+                details.append(f"- Started at: <{a['start_url']}>")
+            for x in rows(db, "SELECT * FROM attachments WHERE attempt_id = ? ORDER BY added_at", a["id"]):
+                seen = {True: "confirmed", False: "did not arrive", None: "not confirmed"}[x["confirmed"]]
+                details.append(f"- Input file {x['file']}: " + ("saved for a manual upload" if x["method"] == "save" else f"attached ({x['method']}), {seen}"))
+            if a["notes"]:
+                details.append(f"- Notes: {cell(a['notes'])}")
+            for i, f in enumerate(rows(db, "SELECT * FROM files WHERE attempt_id = ? ORDER BY added_at", a["id"]), 1):
+                target = place / f"{i}-{safe(f['name'])}"
+                target.write_bytes(f["data"])
+                details.append(f"- File: [{target.name}]({target.relative_to(folder).as_posix()})")
+            if a["reply"]:
+                reply = place / "reply.md"
+                reply.write_bytes(a["reply"].encode("utf-8"))
+                details.append(f"- Reply: [reply.md]({reply.relative_to(folder).as_posix()})" + (" (rebuilt from formatted text: check headings and lists against the chat)" if a["reply_converted"] else ""))
+                result = check(step, test, a["sub"], reply) if a["status"] == "complete" else None
+                if result:
+                    details += ["", "````text", result, "````"]
+            details += advice(db, a)
+            details.append("")
+    (folder / "report.md").write_text("\n".join(report + summary + [""] + details), encoding="utf-8")
+    return folder
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("export", type=Path)
+    p.add_argument("--out", type=Path, default=ROOT / "results")
+    a = p.parse_args()
+    if not a.export.is_file():
+        sys.exit(f"{a.export} does not exist")
+    with duckdb.connect(str(a.export), read_only=True) as db:
+        version = rows(db, "SELECT value FROM meta WHERE key = 'schema_version'")[0]["value"]
+        if version not in ("1", "2"):
+            sys.exit(f"the export has schema version {version}; this script reads versions 1 and 2")
+        for s in rows(db, "SELECT * FROM sessions ORDER BY started_at"):
+            print(unpack(db, s, a.out) / "report.md")
+
+
+if __name__ == "__main__":
+    main()

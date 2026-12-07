@@ -5,3 +5,7 @@ mock-tools.log.jsonl
 fichier-volumineux.txt
 chunks*.jsonl
 chunks-queries.csv
+node_modules/
+extension/data/
+extension/vendor/
+results/

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Assistant evaluation panel",
+  "version": "0.1.0",
+  "description": "Guides an evaluator through the assistant tests and records replies, chat URLs and scores on this computer.",
+  "minimum_chrome_version": "121",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA9FYXLrFAYZZDCZXS9bdHQAIDZnsrTM31zN6o0nGvjFeZBfmRLmYozkCW341EycXTHPhXlshXHT0UT2Pngs1zchhJ+uUNl+9LeLwwf8/PzTzhHP3vZ6goCzkEiVHae412oipEGojwuZesr5knGii7FAe1lA2C3wB3UiowgO/9dO6EJVq34iVyyJQF2mymzP41DymUVyGapAmiGjn7H4VlIrrLkVnEICoU3dqw4IRscRWqrcDl1DNPI/tqlK5pe9O29FLLWYefNbQNrI9soXRD5h9Y89fp6ppKMjFpos7/U8YFqSgwlbUPKn6xA/15b+AFHI1SNknv5+DqSXZN2VuMwwIDAQAB",
+  "permissions": ["activeTab", "sidePanel", "unlimitedStorage", "scripting", "downloads", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open the evaluation panel" },
+  "side_panel": { "default_path": "panel.html" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'"
+  }
+}

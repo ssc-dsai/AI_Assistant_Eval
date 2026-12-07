@@ -1,0 +1,35 @@
+:root { color-scheme: light dark; --bg: light-dark(#fff, #1d1f23); --soft: light-dark(#f3f4f6, #292c32); --line: light-dark(#d5d8de, #444a54); --text: light-dark(#1c1e21, #e8eaed);
+  --dim: light-dark(#5b616b, #a5abb5); --main: light-dark(#1f5fbf, #8ab4f8); --on-main: light-dark(#fff, #10213c); --warn: light-dark(#fff3d6, #473a17); --bad: light-dark(#b3261e, #f2a19b); --good: light-dark(#19703a, #85cf9d); }
+* { box-sizing: border-box; }
+body { margin: 0; padding-bottom: 40px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--soft); border-bottom: 1px solid var(--line); }
+header .buttons { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
+header:empty { display: none; }
+main { padding: 12px; }
+h1 { font-size: 18px; margin: 4px 0 8px; } h2 { font-size: 15px; margin: 18px 0 6px; } h3 { font-size: 15px; margin: 14px 0 4px; } h4 { font-size: 14px; margin: 14px 0 4px; }
+p { margin: 6px 0; } a { color: var(--main); overflow-wrap: anywhere; }
+ol, ul { margin: 6px 0; padding-left: 22px; } li > p:first-child { margin-top: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; }
+button:hover { border-color: var(--main); } button:disabled { opacity: .5; cursor: default; }
+button.main { background: var(--main); border-color: var(--main); color: var(--on-main); }
+button.row { display: flex; width: 100%; gap: 8px; justify-content: space-between; text-align: left; margin: 4px 0; padding: 8px 10px; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 1px; }
+label { display: block; margin: 8px 0; } label.check { display: flex; gap: 6px; align-items: center; }
+input:not([type=checkbox]), textarea, select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+select.small { width: auto; } textarea { min-height: 64px; resize: vertical; } textarea.reply { min-height: 180px; font: 12.5px/1.45 ui-monospace, monospace; }
+textarea:read-only { background: var(--soft); }
+pre { margin: 6px 0; padding: 8px; background: var(--soft); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.45 ui-monospace, monospace; }
+code { background: var(--soft); border-radius: 3px; padding: 0 3px; font-size: 12.5px; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; margin: 6px 0; font-size: 13px; } th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.prompt { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; padding: 8px; } .prompt pre { margin: 0 0 8px; max-height: 180px; overflow: auto; }
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.file { border-bottom: 1px solid var(--line); padding: 6px 0; overflow-wrap: anywhere; }
+.preview { display: block; max-width: 100%; max-height: 160px; margin: 6px 0; border: 1px solid var(--line); border-radius: 4px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 10px; }
+[hidden] { display: none !important; }
+.formatted { max-height: 420px; overflow: auto; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; overflow-wrap: anywhere; }
+blockquote { margin: 4px 0; padding: 2px 8px; border-left: 3px solid var(--line); } h5, h6 { font-size: 13px; margin: 10px 0 4px; } .findings li { margin: 8px 0; }
+.note { background: var(--warn); border-radius: 6px; padding: 8px 10px; margin: 8px 0; } .key { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; margin: 8px 0; }
+.dim { color: var(--dim); font-size: 13px; } .bad { color: var(--bad); } .good { color: var(--good); }
+#status { position: fixed; bottom: 0; left: 0; right: 0; padding: 6px 12px; background: var(--soft); border-top: 1px solid var(--line); font-size: 13px; } #status:empty { display: none; }

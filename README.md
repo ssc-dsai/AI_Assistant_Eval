@@ -35,6 +35,10 @@ Not every test has every part. Some use the files of another test, and their REA
 
 "Also needed" in the tables below lists what the directory itself cannot provide.
 
+## Side panel for Part A (pilot)
+
+A [browser extension](extension/README.md) for Chrome and Edge shows each test beside the assistant. It copies prompts, attaches files, and records replies, chat URLs and scores on your computer. If you set up a model, it can also recommend scores. The pilot covers UI-01.1, UI-02.2 and UI-10.1. You can still run every test by hand from its README.
+
 ## Part A: assistant interface
 
 1. UI-01 to UI-06 need little setup and quickly show the quality of the model. Only UI-03.1, UI-05.4 and UI-06.2 need a local server.
@@ -183,5 +187,6 @@ Version 3 keeps all 195 sub-tests of version 2, so earlier sub-test scores stay 
 
 | Directory | Content |
 |---|---|
-| `shared/` | Mock tool server, load generator and builders for long texts |
+| `shared/` | Mock tool server, load generator, builders for long texts and the report script of the side panel |
+| `extension/` | Side panel for Part A (pilot) |
 | `generators/` | Scripts that created the PDFs, images and datasets. You need them only to change the data: `uv venv && uv pip install -r requirements.txt`, then run a script from inside `generators/`. The images need Google Chrome on macOS |
