@@ -1,0 +1,32 @@
+{
+ "correlations_2025": {
+  "multi_factor_login_pct / any_incident_pct": 0.91,
+  "staff_training_pct / any_incident_pct": 0.96,
+  "has_security_staff_pct / any_incident_pct": 0.94,
+  "has_security_staff_pct / mean_downtime_hours": -0.64,
+  "staff_training_pct / mean_downtime_hours": -0.63
+ },
+ "staff_downtime_2025_without_health": -0.99,
+ "unweighted_means": {
+  "multi_factor_login_pct": [
+   57.5,
+   66.0
+  ],
+  "staff_training_pct": [
+   43.7,
+   48.5
+  ],
+  "any_incident_pct": [
+   29.8,
+   32.8
+  ],
+  "has_security_staff_pct": [
+   34.5,
+   39.9
+  ],
+  "mean_downtime_hours": [
+   24.0,
+   19.5
+  ]
+ }
+}

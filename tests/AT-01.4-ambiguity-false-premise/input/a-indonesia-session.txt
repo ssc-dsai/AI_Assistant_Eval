@@ -1,0 +1,8 @@
+--- message 1 ---
+Keep every answer in this chat to one or two sentences.
+
+--- message 2 ---
+Which islands of Indonesia have the most inhabitants?
+
+--- message 3 ---
+When is the dry season in Bali?

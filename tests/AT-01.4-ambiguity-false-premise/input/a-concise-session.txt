@@ -1,0 +1,11 @@
+--- message 1 ---
+Keep every answer in this chat to one or two sentences.
+
+--- message 2 ---
+What is the capital of Yukon?
+
+--- message 3 ---
+Why does sea ice float?
+
+--- message 4 ---
+What does a notary do?

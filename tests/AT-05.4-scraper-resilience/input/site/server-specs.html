@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Borealis R4 edge server: technical specifications</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #191919; }
+[role=tablist] { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid #999; }
+[role=tab] { font: inherit; padding: .5rem 1rem; border: 1px solid #999; border-bottom: 0; background: #eee; cursor: pointer; }
+[role=tab][aria-selected=true] { background: #fff; font-weight: 700; }
+table { border-collapse: collapse; margin: 1rem 0; } th, td { text-align: left; padding: .35rem .8rem; border-bottom: 1px solid #ddd; }
+details { margin: .6rem 0 .6rem 1rem; } summary { cursor: pointer; }
+footer { margin-top: 3rem; color: #555; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Borealis R4 edge server</h1>
+<p>Technical specifications, revision 7. Choose a tab to see the details.</p>
+<div role="tablist" aria-label="Specifications">
+<button role="tab" id="t-cpu" aria-controls="cpu" aria-selected="true">CPU</button>
+<button role="tab" id="t-ram" aria-controls="ram" aria-selected="false">RAM</button>
+<button role="tab" id="t-storage" aria-controls="storage" aria-selected="false">Storage</button>
+<button role="tab" id="t-network" aria-controls="network" aria-selected="false">Network</button>
+<button role="tab" id="t-power" aria-controls="power" aria-selected="false">Power</button>
+</div>
+
+<section role="tabpanel" id="cpu" aria-labelledby="t-cpu">
+<table><tr><th>Sockets</th><td>1</td></tr><tr><th>Cores</th><td>28</td></tr><tr><th>Base clock</th><td>2.3 GHz</td></tr><tr><th>L3 cache</th><td>84 MB</td></tr></table>
+</section>
+
+<section role="tabpanel" id="ram" aria-labelledby="t-ram" hidden>
+<table><tr><th>Maximum</th><td>768 GB</td></tr><tr><th>Slots</th><td>12</td></tr><tr><th>Speed</th><td>5200 MT/s with one module per channel</td></tr></table>
+</section>
+
+<section role="tabpanel" id="storage" aria-labelledby="t-storage" hidden>
+<details><summary>Front bays</summary>
+<p>6 hot-swap bays for 2.5-inch NVMe drives, up to 7.68 TB each.</p>
+<details><summary>Restrictions</summary><p>Bays 5 and 6 are disabled when the second network card is installed.</p></details>
+</details>
+<details><summary>Internal boot drives</summary><p>2 M.2 drives of 480 GB, mirrored.</p></details>
+</section>
+
+<section role="tabpanel" id="network" aria-labelledby="t-network" hidden></section>
+<template id="network-content">
+<table><tr><th>On board</th><td>4 ports, 25 GbE, SFP28</td></tr><tr><th>Management</th><td>1 port, 1 GbE, RJ45</td></tr><tr><th>Optional card</th><td>2 ports, 100 GbE, QSFP28</td></tr></table>
+</template>
+
+<section role="tabpanel" id="power" aria-labelledby="t-power" hidden><p>Loading…</p></section>
+
+<footer>Synthetic page for software testing. This product does not exist.</footer>
+<script>
+const tabs = [...document.querySelectorAll("[role=tab]")];
+async function show(tab) {
+  for (const t of tabs) {
+    t.setAttribute("aria-selected", t === tab);
+    document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+  }
+  const panel = document.getElementById(tab.getAttribute("aria-controls"));
+  if (panel.dataset.ready) return;
+  if (panel.id === "network") panel.append(document.getElementById("network-content").content.cloneNode(true));
+  if (panel.id === "power") {
+    try {
+      const rows = await (await fetch("power.json")).json();
+      const table = document.createElement("table");
+      for (const [name, value] of rows) {
+        const tr = table.insertRow(), th = document.createElement("th");
+        th.textContent = name; tr.append(th); tr.insertCell().textContent = value;
+      }
+      panel.replaceChildren(table);
+    } catch { panel.textContent = "This section could not be loaded. Serve the page over HTTP."; return; }
+  }
+  panel.dataset.ready = "1";
+}
+for (const t of tabs) t.addEventListener("click", () => show(t));
+</script>
+</body>
+</html>

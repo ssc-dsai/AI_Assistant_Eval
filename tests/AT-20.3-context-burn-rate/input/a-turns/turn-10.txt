@@ -1,0 +1,1 @@
+How does the cold-start rule for a mobile generator differ from the rule for a standby generator? Answer in one or two sentences and cite the section.

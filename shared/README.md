@@ -57,5 +57,5 @@ Some faults cannot be produced reliably by asking a real model, such as a tool c
 | Script | Use |
 |---|---|
 | `loadgen.py` | Measures latency and throughput of a model endpoint (AT-18 to AT-22) |
-| `converse.py` | Sends a 20-message conversation automatically and times each turn (AT-09) |
+| `converse.py` | Sends the messages of a conversation automatically and times each turn (AT-09, AT-20.3) |
 | `haystack.py` | Builds long documents with hidden facts (AT-09, AT-20, AT-21) |

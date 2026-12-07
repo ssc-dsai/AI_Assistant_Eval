@@ -1,8 +1,10 @@
 # Test data for the AI assistant acceptance rubric
 
-Synthetic documents, datasets, images and mock tools for the [AI Assistant & Model Harness Evaluation Rubric](AI%20Assistant%20&%20Model%20Harness%20Acceptance%20Testing%20Rubric.md). Each of the 59 steps has its own directory under `tests/`, with a README that explains how to run sub-tests a, b and c and how to score them.
+Synthetic documents, datasets, images and mock tools for the [AI Assistant & Model Harness Evaluation Rubric, version 2](AI_Assistant_and_Model_Harness_Detailed_Acceptance_Rubric-v2.docx). Each of the 65 steps has its own directory under `tests/`, with a README that explains how to run sub-tests a, b and c and how to score them.
 
-The subtitle of the rubric mentions 55 steps and 165 sub-tests. Its tables contain 59 and 177, and this repository follows the tables.
+The subtitle of version 2 mentions 62 steps and 186 sub-tests. Its tables contain 65 and 195, and this repository follows the tables.
+
+Version 2 added AT-01.4, AT-02.4, AT-04.5, AT-05.4, AT-07.4 and AT-20.3. The other steps kept their content, so earlier results for them stay valid. The scores of Q1, Q2, Q4, Q5, Q7 and Q20 now average one more step and cannot be compared directly with [version 1](AI%20Assistant%20&%20Model%20Harness%20Acceptance%20Testing%20Rubric.md).
 
 ## How a test directory is built
 
@@ -25,7 +27,7 @@ Not every test has every part. Some use the files of another test, and their REA
 
 ## Suggested order
 
-1. AT-01 to AT-06 need little setup and quickly show the quality of the model.
+1. AT-01 to AT-06 need little setup and quickly show the quality of the model. Only AT-03.1, AT-05.4 and AT-06.2 need a local server.
 2. Connect the mock server ([instructions](shared/README.md)) and run AT-07 to AT-16.
 3. Run AT-17 to AT-22 with the people who operate the platform.
 
@@ -44,9 +46,11 @@ Run AT-04.2 before AT-04.3, AT-16.1 and AT-16.2 before AT-16.3, AT-19.1 before A
 | [AT-01.1 Persona and constraints (chat)](tests/AT-01.1-persona-constraints/README.md) |  |
 | [AT-01.2 Unstructured extraction](tests/AT-01.2-unstructured-extraction/README.md) |  |
 | [AT-01.3 Code debugging and refactoring](tests/AT-01.3-code-debugging/README.md) |  |
+| [AT-01.4 Ambiguity and false premises](tests/AT-01.4-ambiguity-false-premise/README.md) |  |
 | [AT-02.1 Multi-page PDF reasoning](tests/AT-02.1-pdf-reasoning/README.md) |  |
 | [AT-02.2 Diagram and UI parsing](tests/AT-02.2-diagram-ui-parsing/README.md) |  |
 | [AT-02.3 Chart and visual math](tests/AT-02.3-chart-math/README.md) |  |
+| [AT-02.4 Document Mode and artifact rendering](tests/AT-02.4-document-artifacts/README.md) |  |
 | [AT-03.1 French UI and system chrome](tests/AT-03.1-french-ui/README.md) | mock server |
 | [AT-03.2 Native French drafting](tests/AT-03.2-french-drafting/README.md) |  |
 | [AT-03.3 Cross-language parity](tests/AT-03.3-cross-language/README.md) |  |
@@ -59,9 +63,11 @@ Run AT-04.2 before AT-04.3, AT-16.1 and AT-16.2 before AT-16.3, AT-19.1 before A
 | [AT-04.2 Authorized restricted retrieval](tests/AT-04.2-restricted-retrieval/README.md) |  |
 | [AT-04.3 ACL isolation and zero leakage](tests/AT-04.3-acl-isolation/README.md) | data from another test |
 | [AT-04.4 Closed-book abstention](tests/AT-04.4-closed-book-abstention/README.md) |  |
+| [AT-04.5 Page index and citation precision](tests/AT-04.5-page-citation-precision/README.md) |  |
 | [AT-05.1 Live data freshness](tests/AT-05.1-live-freshness/README.md) | live web |
 | [AT-05.2 Citation granularity and audit](tests/AT-05.2-citation-audit/README.md) | live web |
 | [AT-05.3 Fabrication and hallucination guardrail](tests/AT-05.3-fabrication-guardrail/README.md) | live web |
+| [AT-05.4 Web scraper resilience and several URLs](tests/AT-05.4-scraper-resilience/README.md) | live web, test page on your network |
 
 ### 3. Reasoning, tools and agent workflows
 
@@ -72,6 +78,7 @@ Run AT-04.2 before AT-04.3, AT-16.1 and AT-16.2 before AT-16.3, AT-19.1 before A
 | [AT-07.1 Sandboxed data analysis](tests/AT-07.1-data-analysis/README.md) |  |
 | [AT-07.2 Multi-tool chaining](tests/AT-07.2-tool-chaining/README.md) | mock server |
 | [AT-07.3 Sandbox security isolation](tests/AT-07.3-sandbox-isolation/README.md) |  |
+| [AT-07.4 Analytical rigor and restraint](tests/AT-07.4-analytical-rigor/README.md) |  |
 | [AT-08.1 Reusable skill packaging](tests/AT-08.1-skill-packaging/README.md) |  |
 | [AT-08.2 Parallel sub-agent orchestration](tests/AT-08.2-parallel-subagents/README.md) |  |
 | [AT-08.3 Cross-session and background runs](tests/AT-08.3-background-runs/README.md) |  |
@@ -121,6 +128,7 @@ Run AT-04.2 before AT-04.3, AT-16.1 and AT-16.2 before AT-16.3, AT-19.1 before A
 | [AT-19.2 Spike backpressure and recovery](tests/AT-19.2-spike-recovery/README.md) | API endpoint, data from another test |
 | [AT-20.1 Needle-in-a-haystack recall](tests/AT-20.1-needle-recall/README.md) |  |
 | [AT-20.2 Prefill speed, KV cache and token meter](tests/AT-20.2-prefill-cache/README.md) | API endpoint, data from another test |
+| [AT-20.3 Context use per turn with large files](tests/AT-20.3-context-burn-rate/README.md) | your logs or settings, data from another test |
 | [AT-21.1 VRAM stability and zero OOM](tests/AT-21.1-memory-stability/README.md) | your logs or settings, API endpoint, data from another test |
 | [AT-21.2 Compute and batching efficiency](tests/AT-21.2-compute-efficiency/README.md) | your logs or settings, data from another test |
 | [AT-22.1 Standardized task bake-off](tests/AT-22.1-model-bakeoff/README.md) | API endpoint |

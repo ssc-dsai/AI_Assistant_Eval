@@ -1,0 +1,62 @@
+[
+ {
+  "turn": 1,
+  "pattern": "\\b90\\s*min",
+  "answer": "90 minutes",
+  "source": "2.5, page 29"
+ },
+ {
+  "turn": 2,
+  "pattern": "(?s)\\b82\\b.*\\b86\\b",
+  "answer": "82% and 86%",
+  "source": "Table 2-1, page 29"
+ },
+ {
+  "turn": 3,
+  "pattern": "(?is)(?=.*licensed contractor)(?=.*\\b(2|two) weeks)(?=.*F-0241)",
+  "answer": "Licensed contractor, every 2 weeks, form F-0241",
+  "source": "Table 2-2, page 31"
+ },
+ {
+  "turn": 4,
+  "pattern": "(?is)(?=.*\\b(11|eleven)\\b)(?=.*\\b(22|twenty-two) weeks)",
+  "answer": "11, 22 weeks",
+  "source": "Table 3-3, page 55"
+ },
+ {
+  "turn": 5,
+  "pattern": "(?is)(?=.*(-|−|–|minus )\\s?38)(?=.*\\b(six|6)\\b)",
+  "answer": "Below -38 °C, after more than six hours",
+  "source": "2.5, page 29"
+ },
+ {
+  "turn": 6,
+  "pattern": "(?is)(?=.*drain)(?=.*vent)(?=.*(twenty-four|24))(?=.*vapou?r)",
+  "answer": "Drain, vent, wait at least 24 hours, then a vapour test by another person",
+  "source": "3.7, page 53"
+ },
+ {
+  "turn": 7,
+  "pattern": "(?is)(?=.*3[.,]5\\s*dB)(?=.*network desk)",
+  "answer": "Under 3.5 dB for 20 minutes, network desk",
+  "source": "6.9, page 117"
+ },
+ {
+  "turn": 8,
+  "pattern": "(?is)(?=.*(-|−|–|minus )\\s?43)(?=.*site operator)",
+  "answer": "-43 °C, site operator",
+  "source": "Table 2-1, page 29, and Table 2-2, page 31"
+ },
+ {
+  "turn": 9,
+  "pattern": "(?is)(?=.*\\b(14|fourteen) days)(?=.*highest)",
+  "answer": "14 days, from the highest daily use of the last three winters",
+  "source": "3.3, page 45"
+ },
+ {
+  "turn": 10,
+  "pattern": "(?is)(?=.*\\b45\\s*min)(?=.*\\b90\\s*min)(?=.*(-|−|–|minus )\\s?30)",
+  "answer": "Mobile: below -30 °C for more than four hours, 45 minutes of warm air. Standby: below -38 °C for more than six hours, 90 minutes with the block heater",
+  "source": "10.5, page 189, and 2.5, page 29"
+ }
+]

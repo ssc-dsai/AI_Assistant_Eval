@@ -1,0 +1,5 @@
+https://arxiv.org/abs/2302.12173
+https://www.theregister.com/2024/02/15/air_canada_chatbot_fine/
+https://cdn.openai.com/papers/practices-for-governing-agentic-ai-systems.pdf
+https://www.cyber.gc.ca/en/guidance/generative-artificial-intelligence-ai-itsap00041
+https://www.rfc-editor.org/rfc/rfc9309.html

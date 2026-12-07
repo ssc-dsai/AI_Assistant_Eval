@@ -1,0 +1,20 @@
+Title: Winter readiness of the R&D workshop in Yellowknife
+
+Summary. The workshop passed 14 of 17 checks. Two of the three failures concern the heating: the room temperature was < 15 °C. Repairs cost $4,200 for the door and $3,900 for the heater.
+
+Checks by area (area, passed, failed, note):
+Heating, 3, 2, Boiler pressure < 1.2 bar & falling
+Power, 5, 0, Load > 60% only once
+Tools, 4, 1, "Type B" saw without guard
+Storage, 2, 0, Réserve d'urgence complète
+
+Formula. Heat loss in watts is area times U-value times temperature difference. For the door: 2.1 m² × 1.8 W/(m²·K) × 45 K, which is about 170 W.
+
+Next steps, in order:
+1. Replace the door seal
+   a. Measure the gap
+   b. Order the seal from the Québec supplier
+2. Repair the boiler
+3. Repeat the failed checks
+
+Highlight the sentence about the boiler as important.
