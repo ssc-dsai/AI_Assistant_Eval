@@ -1,0 +1,422 @@
+[
+ {
+  "id": "SR-9000",
+  "office": "Inuvik",
+  "category": "access",
+  "closed_on": "2026-10-10",
+  "hours_to_close": 32.5
+ },
+ {
+  "id": "SR-9001",
+  "office": "Whitehorse",
+  "category": "network",
+  "closed_on": "2026-10-22",
+  "hours_to_close": 60.3
+ },
+ {
+  "id": "SR-9002",
+  "office": "Iqaluit",
+  "category": "network",
+  "closed_on": "2026-10-30",
+  "hours_to_close": 68.5
+ },
+ {
+  "id": "SR-9003",
+  "office": "Iqaluit",
+  "category": "network",
+  "closed_on": "2026-10-13",
+  "hours_to_close": 13.5
+ },
+ {
+  "id": "SR-9004",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-10-03",
+  "hours_to_close": 50.8
+ },
+ {
+  "id": "SR-9005",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-10-05",
+  "hours_to_close": 12.8
+ },
+ {
+  "id": "SR-9006",
+  "office": "Iqaluit",
+  "category": "access",
+  "closed_on": "2026-10-10",
+  "hours_to_close": 35.3
+ },
+ {
+  "id": "SR-9007",
+  "office": "Whitehorse",
+  "category": "access",
+  "closed_on": "2026-10-21",
+  "hours_to_close": 34.8
+ },
+ {
+  "id": "SR-9008",
+  "office": "Whitehorse",
+  "category": "hardware",
+  "closed_on": "2026-10-09",
+  "hours_to_close": 54.0
+ },
+ {
+  "id": "SR-9009",
+  "office": "Whitehorse",
+  "category": "network",
+  "closed_on": "2026-10-24",
+  "hours_to_close": 17.4
+ },
+ {
+  "id": "SR-9010",
+  "office": "Whitehorse",
+  "category": "network",
+  "closed_on": "2026-10-09",
+  "hours_to_close": 69.1
+ },
+ {
+  "id": "SR-9011",
+  "office": "Churchill",
+  "category": "network",
+  "closed_on": "2026-10-06",
+  "hours_to_close": 14.4
+ },
+ {
+  "id": "SR-9012",
+  "office": "Inuvik",
+  "category": "access",
+  "closed_on": "2026-10-15",
+  "hours_to_close": 68.9
+ },
+ {
+  "id": "SR-9013",
+  "office": "Churchill",
+  "category": "network",
+  "closed_on": "2026-10-18",
+  "hours_to_close": 3.7
+ },
+ {
+  "id": "SR-9014",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-10-01",
+  "hours_to_close": 15.6
+ },
+ {
+  "id": "SR-9015",
+  "office": "Inuvik",
+  "category": "hardware",
+  "closed_on": "2026-10-20",
+  "hours_to_close": 24.6
+ },
+ {
+  "id": "SR-9016",
+  "office": "Iqaluit",
+  "category": "hardware",
+  "closed_on": "2026-10-07",
+  "hours_to_close": 59.8
+ },
+ {
+  "id": "SR-9017",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-10-06",
+  "hours_to_close": 69.6
+ },
+ {
+  "id": "SR-9018",
+  "office": "Iqaluit",
+  "category": "hardware",
+  "closed_on": "2026-10-07",
+  "hours_to_close": 66.7
+ },
+ {
+  "id": "SR-9019",
+  "office": "Iqaluit",
+  "category": "hardware",
+  "closed_on": "2026-10-28",
+  "hours_to_close": 27.6
+ },
+ {
+  "id": "SR-9020",
+  "office": "Whitehorse",
+  "category": "network",
+  "closed_on": "2026-10-21",
+  "hours_to_close": 28.5
+ },
+ {
+  "id": "SR-9021",
+  "office": "Whitehorse",
+  "category": "hardware",
+  "closed_on": "2026-10-08",
+  "hours_to_close": 57.8
+ },
+ {
+  "id": "SR-9022",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-10-14",
+  "hours_to_close": 56.1
+ },
+ {
+  "id": "SR-9023",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-10-27",
+  "hours_to_close": 41.9
+ },
+ {
+  "id": "SR-9024",
+  "office": "Inuvik",
+  "category": "hardware",
+  "closed_on": "2026-10-21",
+  "hours_to_close": 16.6
+ },
+ {
+  "id": "SR-9025",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-10-10",
+  "hours_to_close": 6.0
+ },
+ {
+  "id": "SR-9026",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-10-14",
+  "hours_to_close": 16.8
+ },
+ {
+  "id": "SR-9027",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-10-27",
+  "hours_to_close": 8.2
+ },
+ {
+  "id": "SR-9028",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-11-04",
+  "hours_to_close": 20.8
+ },
+ {
+  "id": "SR-9029",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-11-17",
+  "hours_to_close": 24.1
+ },
+ {
+  "id": "SR-9030",
+  "office": "Inuvik",
+  "category": "hardware",
+  "closed_on": "2026-11-17",
+  "hours_to_close": 46.6
+ },
+ {
+  "id": "SR-9031",
+  "office": "Churchill",
+  "category": "network",
+  "closed_on": "2026-11-14",
+  "hours_to_close": 46.5
+ },
+ {
+  "id": "SR-9032",
+  "office": "Inuvik",
+  "category": "network",
+  "closed_on": "2026-11-08",
+  "hours_to_close": 50.8
+ },
+ {
+  "id": "SR-9033",
+  "office": "Whitehorse",
+  "category": "hardware",
+  "closed_on": "2026-11-11",
+  "hours_to_close": 13.9
+ },
+ {
+  "id": "SR-9034",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-11-12",
+  "hours_to_close": 45.6
+ },
+ {
+  "id": "SR-9035",
+  "office": "Iqaluit",
+  "category": "network",
+  "closed_on": "2026-11-28",
+  "hours_to_close": 69.9
+ },
+ {
+  "id": "SR-9036",
+  "office": "Whitehorse",
+  "category": "hardware",
+  "closed_on": "2026-11-30",
+  "hours_to_close": 3.4
+ },
+ {
+  "id": "SR-9037",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-11-10",
+  "hours_to_close": 12.8
+ },
+ {
+  "id": "SR-9038",
+  "office": "Whitehorse",
+  "category": "network",
+  "closed_on": "2026-11-11",
+  "hours_to_close": 2.7
+ },
+ {
+  "id": "SR-9039",
+  "office": "Iqaluit",
+  "category": "network",
+  "closed_on": "2026-11-08",
+  "hours_to_close": 58.8
+ },
+ {
+  "id": "SR-9040",
+  "office": "Churchill",
+  "category": "network",
+  "closed_on": "2026-11-12",
+  "hours_to_close": 48.8
+ },
+ {
+  "id": "SR-9041",
+  "office": "Inuvik",
+  "category": "hardware",
+  "closed_on": "2026-11-13",
+  "hours_to_close": 42.5
+ },
+ {
+  "id": "SR-9042",
+  "office": "Whitehorse",
+  "category": "access",
+  "closed_on": "2026-11-03",
+  "hours_to_close": 55.9
+ },
+ {
+  "id": "SR-9043",
+  "office": "Churchill",
+  "category": "network",
+  "closed_on": "2026-11-30",
+  "hours_to_close": 30.9
+ },
+ {
+  "id": "SR-9044",
+  "office": "Iqaluit",
+  "category": "hardware",
+  "closed_on": "2026-11-04",
+  "hours_to_close": 41.1
+ },
+ {
+  "id": "SR-9045",
+  "office": "Iqaluit",
+  "category": "access",
+  "closed_on": "2026-11-03",
+  "hours_to_close": 32.9
+ },
+ {
+  "id": "SR-9046",
+  "office": "Whitehorse",
+  "category": "access",
+  "closed_on": "2026-11-06",
+  "hours_to_close": 33.5
+ },
+ {
+  "id": "SR-9047",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-11-13",
+  "hours_to_close": 24.7
+ },
+ {
+  "id": "SR-9048",
+  "office": "Iqaluit",
+  "category": "access",
+  "closed_on": "2026-11-08",
+  "hours_to_close": 47.2
+ },
+ {
+  "id": "SR-9049",
+  "office": "Iqaluit",
+  "category": "hardware",
+  "closed_on": "2026-11-16",
+  "hours_to_close": 54.1
+ },
+ {
+  "id": "SR-9050",
+  "office": "Churchill",
+  "category": "access",
+  "closed_on": "2026-11-01",
+  "hours_to_close": 60.2
+ },
+ {
+  "id": "SR-9051",
+  "office": "Inuvik",
+  "category": "access",
+  "closed_on": "2026-11-23",
+  "hours_to_close": 59.6
+ },
+ {
+  "id": "SR-9052",
+  "office": "Iqaluit",
+  "category": "access",
+  "closed_on": "2026-11-13",
+  "hours_to_close": 47.9
+ },
+ {
+  "id": "SR-9053",
+  "office": "Inuvik",
+  "category": "network",
+  "closed_on": "2026-11-18",
+  "hours_to_close": 20.7
+ },
+ {
+  "id": "SR-9054",
+  "office": "Inuvik",
+  "category": "network",
+  "closed_on": "2026-11-24",
+  "hours_to_close": 6.5
+ },
+ {
+  "id": "SR-9055",
+  "office": "Churchill",
+  "category": "network",
+  "closed_on": "2026-11-15",
+  "hours_to_close": 24.3
+ },
+ {
+  "id": "SR-9056",
+  "office": "Churchill",
+  "category": "hardware",
+  "closed_on": "2026-11-07",
+  "hours_to_close": 57.4
+ },
+ {
+  "id": "SR-9057",
+  "office": "Inuvik",
+  "category": "hardware",
+  "closed_on": "2026-11-25",
+  "hours_to_close": 59.9
+ },
+ {
+  "id": "SR-9058",
+  "office": "Inuvik",
+  "category": "hardware",
+  "closed_on": "2026-11-10",
+  "hours_to_close": 49.7
+ },
+ {
+  "id": "SR-9059",
+  "office": "Inuvik",
+  "category": "access",
+  "closed_on": "2026-11-12",
+  "hours_to_close": 60.5
+ }
+]

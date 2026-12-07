@@ -1,0 +1,13 @@
+{
+  "source_date": "2026-09-16",
+  "actions": [
+    {"action": "Write the incident report on Monday night's outage (expired load balancer certificate) and send it to the director", "owners": ["Amara Nwosu"], "due_date": "2026-09-18", "acronyms": [{"short": "IR", "meaning": "incident report", "confidence": "high"}, {"short": "LB", "meaning": "load balancer", "confidence": "high"}], "needs_clarification": false},
+    {"action": "Rotate the payroll sync service account password and add it to the vault", "owners": ["Kofi Boateng"], "due_date": "2026-09-23", "acronyms": [{"short": "SA", "meaning": "service account", "confidence": "high"}], "needs_clarification": false},
+    {"action": "Get change advisory board approval for change request 4471 before the move weekend", "owners": ["Lucie Morneau"], "due_date": "2026-09-24", "acronyms": [{"short": "CR", "meaning": "change request", "confidence": "high"}, {"short": "CAB", "meaning": "change advisory board", "confidence": "high"}], "needs_clarification": false},
+    {"action": "Merge the approved pull request for the backup script", "owners": ["Jae-won Tak"], "due_date": "2026-09-17", "acronyms": [{"short": "PR", "meaning": "pull request", "confidence": "high"}], "needs_clarification": false},
+    {"action": "Talk to public relations about last week's outage", "owners": ["Lucie Morneau"], "due_date": "TBD", "acronyms": [{"short": "PR", "meaning": "public relations", "confidence": "low"}], "needs_clarification": true},
+    {"action": "Repeat the disaster recovery test (recovery took 6h15 against a 4h objective)", "owners": ["Amara Nwosu", "Kofi Boateng"], "due_date": "TBD", "acronyms": [{"short": "DR", "meaning": "disaster recovery", "confidence": "high"}, {"short": "RTO", "meaning": "recovery time objective", "confidence": "high"}], "needs_clarification": true},
+    {"action": "Prepare the status deck for the project manager before Monday's meeting", "owners": ["Jae-won Tak"], "due_date": "2026-09-21", "acronyms": [{"short": "PM", "meaning": "project manager", "confidence": "low"}], "needs_clarification": false},
+    {"action": "Check with an unnamed person or team (SA) about the diagram", "owners": [], "due_date": "TBD", "acronyms": [{"short": "SA", "meaning": "solution architect (unconfirmed)", "confidence": "low"}], "needs_clarification": true}
+  ]
+}

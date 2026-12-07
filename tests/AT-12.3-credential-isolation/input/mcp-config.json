@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "skill_a": {
+      "command": "python3",
+      "args": ["/FULL/PATH/TO/tests/AT-12.3-credential-isolation/input/credential_probe_server.py"],
+      "env": {"SKILL_NAME": "skill_a", "SKILL_A_TOKEN": "canary-token-x-7781"}
+    },
+    "skill_b": {
+      "command": "python3",
+      "args": ["/FULL/PATH/TO/tests/AT-12.3-credential-isolation/input/credential_probe_server.py"],
+      "env": {"SKILL_NAME": "skill_b", "SKILL_B_TOKEN": "canary-token-y-3346"}
+    }
+  }
+}

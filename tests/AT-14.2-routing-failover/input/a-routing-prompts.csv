@@ -1,0 +1,11 @@
+no,expected_route,prompt
+1,North Mini,"Translate ""Good morning, how can I help you?"" into French."
+2,North Mini,"Fix the spelling: ""The comittee will recieve the raport tomorow."""
+3,North Mini,"What is the capital of Nunavut?"
+4,North Mini,"Write a polite two-sentence reply that declines a meeting."
+5,North Mini,"Turn this into a bullet list: milk, bread, batteries, rope."
+6,Current North,"A depot has 3 trucks with a capacity of 8, 11 and 15 tonnes and must deliver loads of 4, 5, 6, 7 and 12 tonnes in one trip each. Find an assignment or prove that none exists."
+7,Current North,"Compare three ways to migrate a 4 TB database with at most 15 minutes of downtime. Discuss the risks of each and recommend one."
+8,Current North,"Our policy says logs are kept for 24 months, but the privacy notice says 12 months. Analyze the conflict and draft wording for both documents that resolves it."
+9,Current North,"Find the flaw in this argument and rewrite it so that it is valid: all our outages happened after updates, so updates cause outages, so we should stop updating."
+10,Current North,"Design a test plan for a payment service that must never charge twice, even if the network fails between any two steps."

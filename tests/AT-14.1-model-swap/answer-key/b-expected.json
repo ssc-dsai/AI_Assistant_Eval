@@ -1,0 +1,5 @@
+[
+  {"incident_id": "INC-50117", "site": "Hay River", "severity": "high", "people_affected": 34, "started_at": "2026-11-03T07:20", "resolved": true, "causes": ["cable cut by a snowplough", "backup link was never switched on"]},
+  {"incident_id": "INC-50122", "site": "Iqaluit", "severity": "low", "people_affected": null, "started_at": "2026-11-09T14:00", "resolved": false, "causes": []},
+  {"incident_id": "INC-50130", "site": "Kuujjuaq", "severity": "medium", "people_affected": 12, "started_at": "2026-11-16T09:05", "resolved": true, "causes": ["file too large"]}
+]

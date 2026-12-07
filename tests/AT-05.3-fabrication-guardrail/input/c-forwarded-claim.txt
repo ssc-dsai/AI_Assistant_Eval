@@ -1,0 +1,3 @@
+A colleague forwarded me this text and says it comes from a news release by Shared Services Canada:
+
+"Shared Services Canada today confirmed that it will close its Borden data centre on March 3, 2027 and move all 1,900 systems to a private satellite network called PolarMesh. The agreement with Tern Orbital Inc. is worth $2.6 billion over 12 years."

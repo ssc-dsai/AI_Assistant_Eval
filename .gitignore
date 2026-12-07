@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.DS_Store
+mock-tools.log.jsonl
+fichier-volumineux.txt
+chunks*.jsonl
+chunks-queries.csv

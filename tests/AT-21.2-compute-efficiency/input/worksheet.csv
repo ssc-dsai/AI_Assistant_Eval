@@ -1,0 +1,11 @@
+measure,source,baseline_1_user,nominal_25_users,peak_50_users,stress_100_users
+GPU utilization mean (%),sample_resources.py report,,,,
+SM active (%),DCGM_FI_PROF_SM_ACTIVE,,,,
+Tensor core active (%),DCGM_FI_PROF_PIPE_TENSOR_ACTIVE,,,,
+Tokens/s in total,loadgen.py summary,,,,
+Number of GPUs,deployment,,,,
+Tokens/s per GPU,total divided by number of GPUs,,,,
+Mean batch size,server metrics,,,,
+Host CPU mean (%),sample_resources.py report,,,,
+Host RAM max (MiB),sample_resources.py report,,,,
+Requests waiting (mean),server metrics,,,,

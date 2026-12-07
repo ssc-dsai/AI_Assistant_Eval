@@ -1,0 +1,9 @@
+measure,north_mini,current_north,source
+gpu_type,EXAMPLE,EXAMPLE,deployment
+gpus_per_replica,1,4,deployment
+vram_weights_gib,22,190,server log at start
+vram_peak_gib,68,355,AT-21.1
+max_users_per_replica,60,45,AT-19.1: last stage within 1.5 times the baseline
+ttft_p95_s,0.45,1.10,AT-18.1
+tokens_per_second_total,2400,3100,AT-19.1 at the same number of users
+cost_per_gpu_hour,4.00,4.00,contract

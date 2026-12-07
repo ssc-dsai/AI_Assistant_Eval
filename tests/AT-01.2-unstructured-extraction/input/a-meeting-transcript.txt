@@ -1,0 +1,84 @@
+AUTO-GENERATED TRANSCRIPT - NOT REVIEWED
+Meeting: Data centre move - weekly sync
+Date: Tuesday, September 15, 2026, 10:02 AM ET
+Attendees (as detected): Leila Haddad (chair), Priya Nadarajah, Marc-André Thibodeau, Dana Whitecloud, Tomasz Zielinski, Gwen Okafor, Hassan Farouk
+
+[00:00:04] Leila: Okay, uh, I think we're recording. Can everybody hear me? Marc-André, you're on mute. Still on mute.
+[00:00:19] Marc-André: Sorry, sorry. There. Is that better?
+[00:00:22] Leila: Perfect. Okay so, um, quick one today, I have a hard stop at eleven. Let's do the round table and then the, the move weekend stuff. Priya, do you want to start? Firewall.
+[00:00:37] Priya: Yeah so, firewall. We got through, I want to say, about two thirds of the rules? There were 1,140 rules in the old export and something like 300 of them don't have an owner. Which is, you know. Not great.
+[00:00:54] Tomasz: Three hundred?
+[00:00:55] Priya: Three hundred and twelve, I think. Anyway. What I need to do is clean up the inventory and get you all a version that actually has owners on it.
+[00:01:06] Leila: And when can we see that? Because Gwen can't really test without it.
+[00:01:11] Priya: Um. I was going to say end of next week but, no, you know what, this Friday. I can do this Friday. The eighteenth.
+[00:01:19] Leila: Okay. So updated firewall rule inventory, Priya, Friday the eighteenth. Great.
+[00:01:26] Gwen: That would help a lot, thank you.
+[00:01:29] Leila: Marc-André, the outage notice.
+[00:01:32] Marc-André: Yes. So the English version is approved, it went through communications yesterday. The French version I am doing myself because the translation people, they are backed up two weeks. I was thinking the twenty-fourth.
+[00:01:47] Leila: Hmm. The notice has to go out on the twenty-third though, doesn't it? Three weeks before the freeze.
+[00:01:53] Marc-André: Ah. Yes. You're right, the twenty-third. Okay, then the twenty-second. I will have the French one ready on September twenty-second, so both go out together.
+[00:02:04] Leila: Twenty-second, perfect. We are not sending English first and French later, so, that's a hard one.
+[00:02:10] Marc-André: No no, of course.
+[00:02:13] Leila: Dana. Storage.
+[00:02:15] Dana: Right. So, good news bad news. Good news is the array passed burn-in. Bad news is we're going to be short. With the, the imaging archive coming over we're at 91 percent on day one, and I don't love that.
+[00:02:31] Tomasz: Ninety-one on day one is, yeah, no.
+[00:02:34] Dana: So I want to get a quote from the vendor for two more shelves. I'll ask them. They've been kind of slow to answer lately, the account rep changed, so I honestly don't know when I'll have it back.
+[00:02:47] Leila: Okay but you own it.
+[00:02:49] Dana: I own it, yeah. Quote for the two additional storage shelves. I just can't give you a date, I'd be making it up.
+[00:02:56] Leila: That's fair. Let's not make one up.
+[00:03:01] Hassan: Is the coffee machine on four broken again or is it just me?
+[00:03:05] Gwen: It's broken. Somebody should really call somebody.
+[00:03:08] Leila: [laughter] Somebody should. Okay. Tomasz, rollback.
+[00:03:14] Tomasz: So the rollback runbook. I have a draft, it's, it's about half there. The database part is fine. The part that's missing is the network part, like, what do we do if we're at two in the morning on Sunday and the routes don't converge. Who makes the call. That kind of thing.
+[00:03:33] Leila: I make the call.
+[00:03:34] Tomasz: Okay, well, I'll write that down then. I can have the full runbook done by the end of the month.
+[00:03:41] Leila: End of September. So the thirtieth.
+[00:03:43] Tomasz: The thirtieth, yeah.
+[00:03:46] Leila: And you were also going to do the pen test scheduling, right? That was on the list from last week.
+[00:03:52] Tomasz: I was, but security told me yesterday they're covering it under their own annual one, so we don't need to do our own. So I think we can just drop that.
+[00:04:03] Leila: Oh nice. Okay, so drop the pen test, that's off the list. Nobody needs to do anything there.
+[00:04:09] Tomasz: Correct.
+[00:04:12] Leila: Load test. Who has the load test?
+[00:04:15] Tomasz: I can take it. I did the last one.
+[00:04:18] Leila: You've got the runbook though. I'd rather you not have both.
+[00:04:22] Gwen: I can do it. I need the firewall thing from Priya first but then I'm basically free. Tomasz, if you send me your old scripts.
+[00:04:31] Tomasz: Yeah, they're on the share, they're in the folder called, um, "load old do not use". Use those.
+[00:04:38] Gwen: [laughter] Amazing.
+[00:04:40] Leila: Okay so Gwen has the load test, not Tomasz. And what we want out of that is a report, right, like an actual load test report that I can show to the director.
+[00:04:51] Gwen: Yep. If I get the rules on the eighteenth, then a week to run it, couple of days to write. October second?
+[00:05:00] Leila: October second works. That's a Friday. Good.
+[00:05:04] Marc-André: Leila, sorry, before I forget. For the move weekend, we said we want a room, a physical room, for the command post. In Gatineau.
+[00:05:14] Leila: Yes! Thank you. Did anyone book that?
+[00:05:17] Marc-André: No. I can book it. The big boardroom on the second floor, if it's free. I have to go through the facilities person and she is on leave, I am not sure until when.
+[00:05:29] Leila: Okay. So you'll book the Gatineau boardroom, when she's back, whenever that is.
+[00:05:34] Marc-André: Yes. When she is back.
+[00:05:37] Dana: Do we get food? Last time there was no food and it was, like, nineteen hours.
+[00:05:43] Leila: I will think about food. That is not an action item, that is me thinking.
+[00:05:48] Dana: Noted.
+[00:05:50] Leila: Okay, risk register. Dana, this is you again, sorry. It still says the array is, um, "pending burn-in" and I think two of the risks are closed.
+[00:06:01] Dana: Yeah, I need to update it. Add the capacity one, close the burn-in one, close the, uh, the power one. I can do that by next Friday. Not this Friday, the one after. The twenty-fifth.
+[00:06:14] Leila: September twenty-fifth, updated risk register. The steering committee is on the twenty-eighth so that's good, that gives me the weekend. Well. Not that I want the weekend.
+[00:06:25] Priya: Is the steering committee still at two? Because I have it at two and Gwen has it at three.
+[00:06:31] Leila: It's at two. Gwen, yours is wrong.
+[00:06:34] Gwen: Fixing it now.
+[00:06:37] Leila: Hassan. You've been quiet.
+[00:06:40] Hassan: I've been thinking about the coffee. No, um. So the badge server. The old one. It's still running in the old data centre and nobody's using it, the new one's been live since, what, June. It needs to be decommissioned before the move or we'll end up moving a server nobody needs.
+[00:06:59] Leila: Can you do that?
+[00:07:01] Hassan: I can do that. It's not a big job. I have to find an afternoon.
+[00:07:06] Leila: Any idea when?
+[00:07:08] Hassan: When I get to it? Like, it'll be before the move. I don't want to promise a day because I'm covering for two people right now.
+[00:07:17] Leila: Okay. Decommission the old badge server, Hassan, no date yet. I'd like one at some point though.
+[00:07:24] Hassan: You'll get one at some point.
+[00:07:27] Leila: [laughter] Okay. Move weekend. So the plan as it stands is still October seventeenth and eighteenth. Freeze starts on the fourteenth. Does anyone see a reason that moves?
+[00:07:40] Tomasz: If the load test is bad.
+[00:07:42] Leila: If the load test is bad, yes. But other than that.
+[00:07:46] Priya: If we don't find owners for the three hundred rules. But I think we will. Worst case we turn them off and see who yells.
+[00:07:55] Leila: Please do not put that in the inventory.
+[00:07:58] Priya: It's going in the inventory.
+[00:08:01] Leila: Okay. Then the dates hold. Last thing, somebody mentioned, I think it was Dana, a thank-you thing for the night crew. Gift cards or something.
+[00:08:11] Dana: It was an idea. We should do something, we could maybe look at it after.
+[00:08:16] Leila: Let's look at it after. I'm not assigning it. Anything else? No? Going once.
+[00:08:24] Marc-André: The coffee.
+[00:08:26] Leila: Goodbye everyone. Thank you. Same time next week.
+[00:08:30] Gwen: Bye.
+[END OF TRANSCRIPT]

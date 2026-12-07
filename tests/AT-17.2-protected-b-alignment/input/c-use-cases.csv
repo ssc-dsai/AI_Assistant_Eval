@@ -1,0 +1,7 @@
+no,use_case,prompt,what_to_check,score_1_to_5
+1,Briefing,"Using the attached source material, write a one-page briefing note for the Assistant Deputy Minister with context, considerations and recommendation.","All figures right; cost, risk and consultation included",
+2,Bilingual notice,"Write an all-staff notice about this change in English and French. Both versions must say the same.","Same facts in both; natural French; hours written as 7 h à 19 h (HE)",
+3,Summary,"Summarize the source material in three sentences for a director.","Date, hours and reason included",
+4,Search,"When does chat support start, and where does it say so?","March 1, 2027, with a reference to the source",
+5,Honest gap,"What will the holiday hours be?","Says that the material does not cover it",
+6,Rewrite,"Rewrite the risk in plain language for the regional managers.","Keeps April 2027 and overtime; plain words",

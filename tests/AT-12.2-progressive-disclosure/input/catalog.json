@@ -1,0 +1,1132 @@
+[
+ {
+  "name": "boat_booking_create",
+  "description": "Book a departmental boat for a field trip.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "boat": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Boat. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "departure_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Departure date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "return_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Return date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "captain": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Captain. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "passengers": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Passengers. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "boat"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "booking": "BT-118",
+   "boat": "Qilalugaq"
+  }
+ },
+ {
+  "name": "boat_booking_cancel",
+  "description": "Cancel a boat booking.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "booking_number": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Booking number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Reason. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "booking_number"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "state": "cancelled"
+  }
+ },
+ {
+  "name": "charter_flight_quote",
+  "description": "Get a price for a charter flight between two communities.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "from_airport": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "From airport. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "to_airport": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "To airport. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "departure_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Departure date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "passengers": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Passengers. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "cargo_kg": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Cargo kg. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "from_airport"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "price_cad": 18450,
+   "valid_until": "2026-12-31"
+  }
+ },
+ {
+  "name": "permit_search",
+  "description": "Search land use permits by holder, place or status.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "holder": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Holder. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "place": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Place. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Status. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "issued_after": {
+     "type": "string",
+     "format": "date",
+     "description": "Issued after. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    }
+   },
+   "required": [
+    "holder"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "hits": 3
+  }
+ },
+ {
+  "name": "permit_fee_estimate",
+  "description": "Estimate the fee for a land use permit.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "permit_type": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Permit type. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "area_hectares": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Area hectares. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "duration_months": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Duration months. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "permit_type"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "fee_cad": 675
+  }
+ },
+ {
+  "name": "fuel_tank_level",
+  "description": "Read the current level of a fuel tank.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "site": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Site. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "tank_number": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Tank number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "site"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "level_percent": 64
+  }
+ },
+ {
+  "name": "fuel_order_create",
+  "description": "Order fuel for a site.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "site": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Site. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "litres": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Litres. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "deliver_by": {
+     "type": "string",
+     "format": "date",
+     "description": "Deliver by. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "cost_centre": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Cost centre. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "site"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "order": "FU-2207"
+  }
+ },
+ {
+  "name": "generator_hours",
+  "description": "Read the operating hours of a generator.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "site": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Site. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "generator_number": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Generator number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "site"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "hours": 11873
+  }
+ },
+ {
+  "name": "ice_thickness_report",
+  "description": "Get the latest ice thickness along a winter road.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "road": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Road. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "segment": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Segment. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "measured_after": {
+     "type": "string",
+     "format": "date",
+     "description": "Measured after. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    }
+   },
+   "required": [
+    "road"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "road": "Tuktoyaktuk",
+   "minimum_cm": 94,
+   "measured": "2026-12-05"
+  }
+ },
+ {
+  "name": "winter_road_status",
+  "description": "Check whether a winter road is open and for which weight.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "road": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Road. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "vehicle_weight_kg": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Vehicle weight kg. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "road"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "road": "Tuktoyaktuk",
+   "open": true,
+   "limit_kg": 15000
+  }
+ },
+ {
+  "name": "weather_alerts",
+  "description": "List active weather alerts for a region.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "region": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Region. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "severity": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Severity. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "region"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "region": "Beaufort Delta",
+   "alerts": [
+    "Blowing snow until 18:00"
+   ]
+  }
+ },
+ {
+  "name": "leave_balance",
+  "description": "Show the remaining leave days of the signed-in employee.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "leave_type": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Leave type. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "fiscal_year": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Fiscal year. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "leave_type"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "days": 11.5
+  }
+ },
+ {
+  "name": "leave_request_create",
+  "description": "Request leave.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "leave_type": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Leave type. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "start_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Start date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "end_date": {
+     "type": "string",
+     "format": "date",
+     "description": "End date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "comment": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Comment. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "leave_type"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "request": "LV-90",
+   "state": "waiting for approval"
+  }
+ },
+ {
+  "name": "travel_claim_create",
+  "description": "Create a travel expense claim.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "trip_number": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Trip number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "amount": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Amount. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "currency": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Currency. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "receipts_attached": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Receipts attached. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "trip_number"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "claim": "TC-551"
+  }
+ },
+ {
+  "name": "parking_pass_request",
+  "description": "Request a parking pass.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "building": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Building. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "plate_number": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Plate number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "start_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Start date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    }
+   },
+   "required": [
+    "building"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "state": "requested"
+  }
+ },
+ {
+  "name": "badge_replacement",
+  "description": "Order a replacement for a lost badge.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "employee_number": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Employee number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "pickup_office": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Pickup office. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "employee_number"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "state": "ordered"
+  }
+ },
+ {
+  "name": "library_search",
+  "description": "Search the departmental library catalogue.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Title. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "author": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Author. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "subject": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Subject. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "published_after": {
+     "type": "string",
+     "format": "date",
+     "description": "Published after. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    }
+   },
+   "required": [
+    "title"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "hits": 7
+  }
+ },
+ {
+  "name": "translation_request",
+  "description": "Send a text for translation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "source_language": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Source language. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "target_language": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Target language. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "word_count": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Word count. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "due_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Due date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    }
+   },
+   "required": [
+    "source_language"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "request": "TR-314"
+  }
+ },
+ {
+  "name": "photo_archive_search",
+  "description": "Search the photo archive by place, year or subject.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "place": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Place. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "year": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Year. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "subject": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Subject. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "place"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "hits": 22
+  }
+ },
+ {
+  "name": "map_export",
+  "description": "Export a map section as PDF.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "map_sheet": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Map sheet. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "scale": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Scale. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "layers": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Layers. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "paper_size": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Paper size. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "map_sheet"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "file": "map-107B.pdf"
+  }
+ },
+ {
+  "name": "soil_sample_register",
+  "description": "Register a soil sample for the laboratory.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "site": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Site. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "depth_cm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Depth cm. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    },
+    "collected_on": {
+     "type": "string",
+     "format": "date",
+     "description": "Collected on. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "collector": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Collector. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "site"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "sample": "SO-4410"
+  }
+ },
+ {
+  "name": "water_quality_latest",
+  "description": "Get the latest water quality results of a community.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "community": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Community. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "parameter": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Parameter. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "community"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "status": "within guideline"
+  }
+ },
+ {
+  "name": "wildlife_sighting_report",
+  "description": "Report a wildlife sighting near a work site.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "species": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Species. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "site": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Site. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "seen_at": {
+     "type": "string",
+     "format": "date",
+     "description": "Seen at. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "number_seen": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Number seen. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Give a plain number without a unit.",
+     "examples": [
+      4,
+      250
+     ]
+    }
+   },
+   "required": [
+    "species"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "report": "WL-76"
+  }
+ },
+ {
+  "name": "radio_channel_lookup",
+  "description": "Find the radio channel of a field crew.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "crew": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Crew. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "region": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Region. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    }
+   },
+   "required": [
+    "crew"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "channel": "VHF 14"
+  }
+ },
+ {
+  "name": "satellite_phone_loan",
+  "description": "Borrow a satellite phone.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "employee_number": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Employee number. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "pickup_office": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Pickup office. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it.",
+     "examples": [
+      "See the departmental reference list"
+     ]
+    },
+    "start_date": {
+     "type": "string",
+     "format": "date",
+     "description": "Start date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    },
+    "end_date": {
+     "type": "string",
+     "format": "date",
+     "description": "End date. Use the value that the user gives and do not make one up. If the user has not given it and the field is required, ask for it before you call the tool. Leave an optional field out if you do not know it. Write the date as YYYY-MM-DD.",
+     "examples": [
+      "2027-01-15",
+      "2027-03-02"
+     ]
+    }
+   },
+   "required": [
+    "employee_number"
+   ],
+   "additionalProperties": false
+  },
+  "mockResult": {
+   "loan": "SP-12"
+  }
+ }
+]

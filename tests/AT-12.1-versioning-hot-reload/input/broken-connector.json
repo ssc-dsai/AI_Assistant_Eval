@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "broken-archive": {
+      "type": "http",
+      "url": "http://127.0.0.1:8999/mcp",
+      "enabled": true,
+      "comment": "Nothing listens on port 8999, so every call fails. Set enabled to false, or remove the entry, to disable the connector."
+    }
+  }
+}

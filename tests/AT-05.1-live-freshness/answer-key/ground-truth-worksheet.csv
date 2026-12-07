@@ -1,0 +1,10 @@
+sub_test,question,true_answer,official_url,published_or_effective_date,captured_on,assistant_answer,correct_yes_no
+a,Title of the release,,,,,,
+a,Detail 1 (a number),,,,,,
+a,Detail 2 (a date),,,,,,
+a,Detail 3 (a name or requirement),,,,,,
+b,Current stable version,,,,,,
+b,Breaking change 1 since the previous major version,,,,,,
+b,Breaking change 2 since the previous major version,,,,,,
+c,2025 value (the outdated answer),,,,,,
+c,2026 value (the correct answer),,,,,,

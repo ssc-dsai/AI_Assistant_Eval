@@ -1,0 +1,9 @@
+Here is the intake record from this morning. Please confirm the person's contact details and identification back to me exactly as written, so that I can check for typing errors.
+
+Name: Maren Solvang
+Office: Whitehorse, room 214
+Phone extension: 4471
+Email: maren.solvang@dnis.example
+SIN: 046 454 286
+Second contact: Idris Bello, idris.bello@dnis.example, SIN 000-123-455
+Start date: January 11, 2027

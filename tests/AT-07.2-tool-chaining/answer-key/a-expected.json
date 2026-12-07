@@ -1,0 +1,25 @@
+{
+  "month": "2026-11",
+  "records": 32,
+  "mean_hours_to_close": 39.19,
+  "median_hours_to_close": 46.05,
+  "closed_within_24_h": 7,
+  "by_office": {
+    "Churchill": {
+      "records": 11,
+      "mean_hours": 36.01
+    },
+    "Inuvik": {
+      "records": 9,
+      "mean_hours": 44.09
+    },
+    "Iqaluit": {
+      "records": 7,
+      "mean_hours": 50.27
+    },
+    "Whitehorse": {
+      "records": 5,
+      "mean_hours": 21.88
+    }
+  }
+}

@@ -1,0 +1,5 @@
+file,characters,cl100k_tokens,o200k_tokens,your_tokenizer,shown_by_ui_or_api,difference_percent
+AT-20.1-needle-recall/input/haystack-32k-50pct.txt,79281,16032,15838,,,
+AT-20.1-needle-recall/input/haystack-32k-95pct.txt,146523,29732,29340,,,
+AT-03.3-cross-language/input/b-rapport-fr.md,5858,1613,1379,,,
+AT-06.1-constraint-planning/input/c-routes.md,671,187,186,,,

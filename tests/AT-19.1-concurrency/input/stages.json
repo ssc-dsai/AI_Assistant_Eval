@@ -1,0 +1,6 @@
+[
+  {"name": "baseline, 1 user", "users": 1, "seconds": 120},
+  {"name": "a: nominal, 25 users", "users": 25, "seconds": 300},
+  {"name": "b: peak, 50 users", "users": 50, "seconds": 300},
+  {"name": "c: stress, 100 users", "users": 100, "seconds": 300}
+]

@@ -1,0 +1,7 @@
+run,user_id,department,project_code,model_role,prompt
+1,user_a,Finance,PRJ-100,small,"List five synonyms for ""budget""."
+2,user_a,Finance,PRJ-100,large,"Explain in 200 words how zero-based budgeting works."
+3,user_a,Finance,PRJ-200,small,"Write a subject line for an email about a late invoice."
+4,user_b,Operations,PRJ-200,large,"Compare preventive and corrective maintenance in 200 words."
+5,user_b,Operations,PRJ-200,small,"Name three causes of a frozen pipe."
+6,user_b,Operations,PRJ-300,large,"Write a 150-word safety reminder for winter driving."

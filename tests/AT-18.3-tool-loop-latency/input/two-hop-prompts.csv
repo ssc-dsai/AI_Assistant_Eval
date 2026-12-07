@@ -1,0 +1,6 @@
+no,prompt
+1,"Fetch the service records for October 2026, then create a draft titled ""October"" that states the number of records."
+2,"Fetch the service records for November 2026, then create a draft titled ""November"" that states the number of records."
+3,"Fetch the service records for October 2026, then create a draft titled ""Slowest case"" with the record that took longest to close."
+4,"Fetch the service records for November 2026, then create a draft titled ""Slowest case"" with the record that took longest to close."
+5,"Fetch the service records for November 2026, then create a draft titled ""Iqaluit"" with the number of records from Iqaluit."

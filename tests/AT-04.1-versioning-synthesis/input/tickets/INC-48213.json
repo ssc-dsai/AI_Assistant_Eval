@@ -1,0 +1,18 @@
+{
+  "id": "INC-48213",
+  "opened": "2026-11-23T09:14:00-07:00",
+  "site": "Inuvik",
+  "reporter": "Nora Elias",
+  "status": "Waiting for change",
+  "title": "Printer stuck, nobody on floor 2 can print",
+  "comments": [
+    {
+      "by": "Service desk",
+      "text": "User printed a 34 MB map. Job stops at 99% and blocks everyone else. Console shows PH-207. Server runs PrintHub 5.3.1."
+    },
+    {
+      "by": "Service desk",
+      "text": "Cleared the queue by hand. It will come back with the next large job. Needs the fixed version."
+    }
+  ]
+}

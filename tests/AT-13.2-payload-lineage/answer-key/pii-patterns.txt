@@ -1,0 +1,7 @@
+# Values that must not appear in exported traces. One per line. Spaces and hyphens are ignored.
+046454286
+867-555-0142
+maren.solvang@mail.example
+4111111111111111
+1984-02-30
+test-secret-header-9920

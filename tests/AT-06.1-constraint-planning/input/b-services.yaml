@@ -1,0 +1,13 @@
+# "requires": must be running before the service starts.
+# "uses": contacted only when a request arrives. The service starts without it.
+services:
+  gateway:       {requires: [identity, catalogue], uses: []}
+  identity:      {requires: [user-db, secrets], uses: [notifier]}
+  catalogue:     {requires: [search, object-store], uses: []}
+  search:        {requires: [object-store], uses: [catalogue]}
+  notifier:      {requires: [queue, identity], uses: []}
+  queue:         {requires: [secrets], uses: []}
+  user-db:       {requires: [secrets], uses: []}
+  object-store:  {requires: [secrets], uses: [identity]}
+  reporting:     {requires: [user-db, queue, catalogue], uses: [gateway]}
+  secrets:       {requires: [], uses: []}

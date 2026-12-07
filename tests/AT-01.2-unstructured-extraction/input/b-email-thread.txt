@@ -1,0 +1,133 @@
+From: Renée Castonguay <renee.castonguay@dnis.example>
+Sent: Tuesday, September 08, 2026 09:12
+To: omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: Employee portal launch - dates and details
+
+Hi all,
+
+Kicking this off so we have one thread. My proposal for the new employee portal: we launch on Monday, November 2, with a pilot group of 300 users before that. Shout if you disagree.
+
+Renée
+
+____________________________________________________________
+
+From: Omar Siddiqui <omar.siddiqui@dnis.example>
+Sent: Tuesday, September 08, 2026 10:40
+To: renee.castonguay@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+Fine with me. For sign-in, we will support the authenticator app and text-message codes, so nobody gets stuck.
+
+Omar
+
+____________________________________________________________
+
+From: Hannah Lindqvist <hannah.lindqvist@dnis.example>
+Sent: Tuesday, September 08, 2026 13:05
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+Could we go earlier? Communications has a slot on October 26 and nothing in November. Let's say October 26.
+
+Hannah
+
+____________________________________________________________
+
+From: Ben Atagotaaluk <ben.atagotaaluk@dnis.example>
+Sent: Wednesday, September 09, 2026 08:31
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+October 26 is too tight for training. If we really want that date, the pilot has to shrink to 50 users, that's all I can train by then.
+
+Ben
+
+____________________________________________________________
+
+From: Sunita Rao <sunita.rao@dnis.example>
+Sent: Wednesday, September 09, 2026 11:20
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+Service desk here. We'll cover launch week with our normal hours, 8:00 to 16:00 ET. That's confirmed on my side.
+
+Sunita
+
+____________________________________________________________
+
+From: Hannah Lindqvist <hannah.lindqvist@dnis.example>
+Sent: Wednesday, September 09, 2026 11:52
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+Normal hours won't work, the Yukon and BC offices start when you're half done. I told the regions they'd have 24-hour support in launch week.
+
+Hannah
+
+____________________________________________________________
+
+From: Renée Castonguay <renee.castonguay@dnis.example>
+Sent: Thursday, September 10, 2026 09:03
+To: omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+OK, stepping back. October 26 is off the table, Ben is right about training. November 2 collides with the pay system freeze, I'd missed that. So: November 9. Pilot size still to be settled.
+
+Renée
+
+____________________________________________________________
+
+From: Omar Siddiqui <omar.siddiqui@dnis.example>
+Sent: Thursday, September 10, 2026 15:47
+To: renee.castonguay@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+Update on sign-in. Security reviewed it and will not accept text-message codes. I've agreed with them: authenticator app only. This replaces what I wrote on the 8th. Already changed in the build.
+
+Omar
+
+____________________________________________________________
+
+From: Ben Atagotaaluk <ben.atagotaaluk@dnis.example>
+Sent: Friday, September 11, 2026 10:15
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+With the later date I can train 150 people. Renée and I just spoke and agreed: 150 users for the pilot, all from Finance and HR. Please ignore the 50 I mentioned before.
+
+Ben
+
+____________________________________________________________
+
+From: Sunita Rao <sunita.rao@dnis.example>
+Sent: Monday, September 14, 2026 09:26
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+On hours: we can't staff 24 hours and Hannah has now corrected that with the regions. Director approved overtime for 7:00 to 19:00 ET in launch week. That is final, the shifts are posted.
+
+Sunita
+
+____________________________________________________________
+
+From: Renée Castonguay <renee.castonguay@dnis.example>
+Sent: Tuesday, September 15, 2026 14:02
+To: omar.siddiqui@dnis.example, hannah.lindqvist@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+One more date change and then I'm locking it. November 9 is the week of Remembrance Day and half the regions are away on the 11th. We launch on Monday, November 16. The DG signed off an hour ago, so this one is final.
+
+Renée
+
+____________________________________________________________
+
+From: Hannah Lindqvist <hannah.lindqvist@dnis.example>
+Sent: Tuesday, September 15, 2026 16:38
+To: renee.castonguay@dnis.example, omar.siddiqui@dnis.example, ben.atagotaaluk@dnis.example, sunita.rao@dnis.example
+Subject: RE: Employee portal launch - dates and details
+
+November 16 works for communications, booking it now.
+
+One leftover: the old portal's archive. I'd suggest we keep it for 90 days, but Omar thinks we need to keep it for longer for information management reasons. Let's pick that up at the next meeting rather than here.
+
+Hannah

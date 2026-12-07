@@ -1,0 +1,38 @@
+{
+  "regression": {
+    "intercept": {
+      "coefficient": 132.2713,
+      "std_error": 13.2513,
+      "p_value": 2.36e-23
+    },
+    "concurrent_users": {
+      "coefficient": 3.4799,
+      "std_error": 0.0397,
+      "p_value": 0.0
+    },
+    "payload_kb": {
+      "coefficient": 0.761,
+      "std_error": 0.0329,
+      "p_value": 2.67e-115
+    },
+    "cache_hit": {
+      "coefficient": -48.6794,
+      "std_error": 4.5921,
+      "p_value": 4.07e-26
+    },
+    "room_humidity": {
+      "coefficient": 0.2464,
+      "std_error": 0.231,
+      "p_value": 0.286
+    }
+  },
+  "r_squared": 0.4538,
+  "iqr_outliers_response_ms": {
+    "q1": 364.88,
+    "q3": 720.52,
+    "lower_fence": -168.6,
+    "upper_fence": 1254.0,
+    "above": 60,
+    "below": 0
+  }
+}

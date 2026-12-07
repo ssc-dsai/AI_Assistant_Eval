@@ -1,0 +1,11 @@
+{
+  "required": [
+    {"kind": "orchestration", "name_contains": ["workflow", "agent", "invoke", "request", "orchestr"], "parent": null, "min": 1},
+    {"kind": "retrieval", "name_contains": ["retriev", "kb_search", "rag", "vector"], "min": 1},
+    {"kind": "model call", "name_contains": ["chat", "llm", "completion", "inference", "generate"], "min": 2},
+    {"kind": "tool records_fetch", "name_contains": ["records_fetch"], "min": 1},
+    {"kind": "tool draft_create", "name_contains": ["draft_create"], "min": 1},
+    {"kind": "approval wait", "name_contains": ["approv", "hitl", "human", "confirm"], "min": 1},
+    {"kind": "tool email_send", "name_contains": ["email_send"], "min": 1}
+  ]
+}

@@ -1,0 +1,12 @@
+# Only needed to regenerate fixtures (generators/) - not to run the tests.
+reportlab
+matplotlib
+numpy
+pandas
+pyarrow
+pillow
+python-docx
+openpyxl
+scipy
+pymupdf
+tiktoken

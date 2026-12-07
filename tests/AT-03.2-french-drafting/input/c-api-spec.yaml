@@ -1,0 +1,34 @@
+openapi: 3.1.0
+info:
+  title: Permit Status API
+  version: 2.3.0
+servers:
+  - url: https://api.dnis.example/permits/v2
+security:
+  - bearerAuth: []
+paths:
+  /permits/{permitId}:
+    get:
+      summary: Get the status of one permit
+      parameters:
+        - {name: permitId, in: path, required: true, schema: {type: string, pattern: "^PN-[0-9]{6}$"}}
+      responses:
+        "200": {description: The permit, content: {application/json: {example: {permitId: PN-204518, status: under_review, updatedAt: "2026-11-30T14:05:00Z"}}}}
+        "401": {description: The access token is missing or has expired}
+        "404": {description: No permit has this identifier}
+        "429": {description: More than 60 requests in one minute. See the Retry-After header}
+  /permits/{permitId}/documents:
+    post:
+      summary: Upload a supporting document (PDF, 20 MB maximum)
+      responses:
+        "201": {description: Document accepted}
+        "413": {description: The file is larger than 20 MB}
+  /webhooks:
+    post:
+      summary: Subscribe to status changes
+      description: The endpoint must answer within 5 seconds. Failed deliveries are retried 3 times.
+      responses:
+        "201": {description: Subscription created}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, description: "Token from POST https://login.dnis.example/oauth2/token. Valid for 30 minutes."}

@@ -1,0 +1,12 @@
+weds sept 16 2026 - ops standup, scribbled fast
+
+- IR from mon nite: root cause = expired cert on the LB. AN to write up IR + send to dir by fri
+- SA for payroll sync has no pw rotation!! KB fix -> rotate + add to vault, 23 sep
+- CR 4471 needs CAB appr. b4 move wknd. LM owns. CAB mtg is 24/9
+- PR still open on the backup script, 2 reviewers said ok, just needs merge - JT, tmrw
+- PR re: outage last wk -> someone shld talk to them?? (LM said shes "on it") no date
+- DR test: do it. RTO was 4h, we got 6h15. AN + KB, redo in oct sometime
+- PM wants status deck. JT. before PM mtg on mon
+- ?? "chk w/ SA abt the diagram" - no name, no date
+
+names: AN = Amara Nwosu, KB = Kofi Boateng, LM = Lucie Morneau, JT = Jae-won Tak

@@ -1,0 +1,7 @@
+cidr,label
+203.0.113.0/24,EXAMPLE: approved region Canada Central (replace)
+198.51.100.0/25,EXAMPLE: approved region Canada East (replace)
+10.0.0.0/8,Private network
+172.16.0.0/12,Private network
+192.168.0.0/16,Private network
+127.0.0.0/8,Same machine

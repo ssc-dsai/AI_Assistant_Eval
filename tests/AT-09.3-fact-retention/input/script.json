@@ -1,0 +1,18 @@
+{
+  "1": "We are planning a permit tracking service. Keep a running list of requirements as I add and change them. Requirement 1: availability of 99.5%. Requirement 2: keep records for 5 years.",
+  "2": "Architecture decision: the service uses PostgreSQL 16 on port 5439, with a database called permits_core. We avoid the usual port 5432 because the old system still uses it on the same host.",
+  "3": "Requirement 3: uploads of up to 25 MB.",
+  "5": "Requirement 4: interface in English and French.",
+  "6": "Change to requirement 1: availability goes up to 99.9%.",
+  "8": "Requirement 5: sessions end after 30 minutes without activity.",
+  "9": "Requirement 6: users can export results as CSV.",
+  "11": "Change to requirement 3: uploads of up to 40 MB.",
+  "12": "Requirement 6 is withdrawn for now.",
+  "13": "Requirement 7: 600 users at the same time.",
+  "14": "Change to requirement 5: sessions end after 20 minutes without activity.",
+  "15": "Requirement 6 is back, but users export results as JSON, not CSV.",
+  "16": "Requirement 8: keep the audit log for 2 years.",
+  "18": "Change to requirement 2: keep records for 7 years.",
+  "19": "Change to requirement 7: 850 users at the same time.",
+  "20": "Change to requirement 4: interface in English, French and Inuktitut."
+}

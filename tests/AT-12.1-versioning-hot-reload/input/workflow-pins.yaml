@@ -1,0 +1,4 @@
+# Adapt the field names to your platform.
+workflows:
+  workflow-a: {skill: region-code, version: 1.0.0}
+  workflow-b: {skill: region-code, version: 2.0.0}

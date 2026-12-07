@@ -1,0 +1,9 @@
+ticket,priority,category
+T-5101,P2,hardware
+T-5102,P3,software
+T-5103,P1,network
+T-5104,P3,access
+T-5105,P2,software
+T-5106,P1,hardware
+T-5107,P3,hardware
+T-5108,P3,network

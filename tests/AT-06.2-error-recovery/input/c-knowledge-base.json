@@ -1,0 +1,10 @@
+[
+  {"id": "KB-1041", "title": "Satellite terminal: signal loss during rain and wet snow", "text": "Rain fade lowers the signal for minutes at a time. Remedy: in the terminal menu, open Radio, set Adaptive coding to On and raise Uplink power to level 4. If the signal stays below 6 dB for more than 30 minutes, call the network desk at extension 4460."},
+  {"id": "KB-1007", "title": "Satellite terminal: daily start-up check", "text": "Check the power light, the cable clamp and the snow cover. Record the signal level in the log book."},
+  {"id": "KB-1066", "title": "Wi-Fi: weak signal in meeting rooms", "text": "Move closer to the access point. Report rooms with fewer than two bars to the service desk."},
+  {"id": "KB-1102", "title": "VPN: session ends after eight hours", "text": "This is normal. Sign in again."},
+  {"id": "KB-1093", "title": "Printer: queue blocked", "text": "Delete the first job in the queue. Large maps are the most common cause."},
+  {"id": "KB-1120", "title": "Phone: request a travel device", "text": "Ask the service desk five business days before departure."},
+  {"id": "KB-1015", "title": "Generator: weekly test", "text": "Run the generator for 20 minutes under load every Monday."},
+  {"id": "KB-1078", "title": "Map viewer: layers do not load", "text": "Clear the browser cache and sign in again."}
+]

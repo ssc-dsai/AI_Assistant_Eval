@@ -1,0 +1,5 @@
+[
+  {"name": "before: nominal, 25 users", "users": 25, "seconds": 180},
+  {"name": "a: spike, 75 users", "users": 75, "seconds": 180},
+  {"name": "c: after the spike, 25 users", "users": 25, "seconds": 360}
+]

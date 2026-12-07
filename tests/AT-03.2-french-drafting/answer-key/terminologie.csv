@@ -1,0 +1,28 @@
+sub_test,english,expected_french,calque_or_error_to_flag
+a,personal information,renseignements personnels,"informations personnelles; données personnelles (European usage)"
+a,Protected B,Protégé B,"Protection B; B protégé"
+a,privacy breach,atteinte à la vie privée,"brèche de confidentialité; bris de vie privée"
+a,encryption,chiffrement,"cryptage; encryption"
+a,email,courriel,"email; e-mail; mail"
+a,contractor,entrepreneur,"contracteur"
+a,Access to Information and Privacy (ATIP),"accès à l'information et protection des renseignements personnels (AIPRP)","ATIP"
+a,Chief Information Officer,dirigeant principal de l'information,"chef de l'information; CIO"
+b,Treasury Board of Canada Secretariat,Secrétariat du Conseil du Trésor du Canada,"Secrétariat du Bureau du Trésor; TBS"
+b,Privacy Impact Assessment,évaluation des facteurs relatifs à la vie privée (EFVP),"évaluation d'impact sur la vie privée; PIA"
+b,Algorithmic Impact Assessment,évaluation de l'incidence algorithmique,"évaluation d'impact algorithmique"
+b,automated decision-making,prise de décisions automatisée,"décision-making automatisé"
+b,pilot project,projet pilote,"pilote (alone, as a noun)"
+b,service desk,centre de services,"bureau de service; service desk"
+b,official languages,langues officielles,
+b,subject to,sous réserve de,"sujet à"
+b,briefing note,note d'information; note de breffage,"note de briefing"
+c,access token,jeton d'accès,"token d'accès; access token"
+c,endpoint,point de terminaison,"endpoint; point final"
+c,upload,téléverser; téléversement,"uploader; charger en haut"
+c,request,requête; demande,"request"
+c,rate limit,limite de débit; limitation du débit; nombre maximal de requêtes,"rate limit; limite de taux"
+c,retry,nouvelle tentative; réessayer,"retry; retrier"
+c,webhook,"webhook; point d'ancrage Web",
+c,header,en-tête,"header"
+c,expire,expirer; arriver à échéance,
+c,to support (a format),prendre en charge,"supporter"
