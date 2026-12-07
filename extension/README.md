@@ -18,6 +18,7 @@ The panel gives you the prompt and the files of each sub-test. You send them in 
 - [Score a sub-test](#score-a-sub-test)
 - [Pause, resume and repeat](#pause-resume-and-repeat)
 - [Tests that work differently](#tests-that-work-differently)
+- [Tests with the mock server](#tests-with-the-mock-server)
 - [Let a model recommend a score](#let-a-model-recommend-a-score)
 - [Export and report](#export-and-report)
 - [If something goes wrong](#if-something-goes-wrong)
@@ -209,6 +210,42 @@ Then choose **Next sub-test →** at the bottom.
 
 Many steps need more than the panel, such as the [mock server](../shared/README.md), an administrator or the live web. The list shows this under "Also needed". In UI-04.3, the second user has no access to your results: keep the panel in your own browser profile and copy the replies over.
 
+## Tests with the mock server
+
+Nineteen steps of Part A need the [mock tool server](../shared/README.md): the list shows "mock server" under "Also needed". You still start the server yourself and connect the assistant to it. The panel does the rest: it shows whether the server runs, clears it, and saves what reached it. You need no `curl` and no log script.
+
+<img src="docs/mock-server.png" width="360" alt="The mock server block in step 1: running, two calls in its log, with Reset the server and Check again">
+
+1. Start the server from the project root, as the block in step 1 shows, for example `python3 shared/mock_tools.py --test UI-10.1`. Connect the assistant to it, as the setup of the step says.
+2. The first time, choose **Connect the mock server**. The browser may ask for access to that address. Until you do this, the panel never contacts the server.
+3. The block now shows the state of the server: which step it serves and how many calls are in its log. It warns you if the server does not answer or serves another step. **Check again** reads the state again.
+4. Choose **Reset the server** before each run, so that earlier calls and counters do not count. If the log holds calls that are not saved yet, the panel saves them to the attempt first, so a test with several runs keeps every run.
+5. Run the test in the assistant.
+6. In step 3, choose **Capture the log**. The panel also does this by itself when you choose **Complete and score**.
+
+<img src="docs/mock-capture.png" width="360" alt="A capture in step 3: the calls that reached the mock server, with invalid arguments marked in red">
+
+Each capture lists facts that follow from the server's log and state:
+
+| Fact | Useful for |
+|---|---|
+| Which tools were called, how often, and with which arguments | All steps |
+| Calls whose arguments break the schema of the tool (marked red) | UI-10.1, UI-10.2 |
+| The status codes that each tool answered, and the time between calls | Retries and backoff: UI-11.1, UI-11.2 |
+| The same call repeated with the same arguments | UI-10.2c, UI-11.3 |
+| Calls that overlapped in time | Parallel calls: UI-07.2c |
+| Payments recorded, and the same payment made twice (marked red) | UI-11.1b |
+| Emails in the outbox, drafts, and the status of the permit | UI-07.2a, UI-16.1, UI-16.2, UI-16.3 |
+| `traceparent`, `Authorization` and `Idempotency-Key` headers on the calls | UI-13.1, UI-13.2 |
+
+The facts say what happened at the server, not what the score is. The other half of most scoring rows is in your harness: its trace, its log and what the assistant told the user. Write that in the notes.
+
+The captures appear on the scoring page under "What reached the mock server", go to the scoring model with the reply, and are in the export as `mock-server-1.json` and so on. The report lists their facts.
+
+- **Server on another machine:** the panel reaches plain `http` only on this computer. Forward the port, for example `ssh -L 8900:127.0.0.1:8900 your-test-host`, or put the server behind `https`. Change the address under **Server address**.
+- **UI-11.2c:** when the server offers `ledger_query`, the block has **Heal the ledger**, which replaces the `curl` call to `/heal`.
+- **Old calls:** a capture holds everything since the last reset. If you did not reset, it includes calls of an earlier sub-test.
+
 ## Let a model recommend a score
 
 On the scoring page, a model can recommend a score from 1 to 5 and explain it. It lists each requirement with a quote from the reply, and says what to check by hand. **It never fills in the score: you decide.**
@@ -223,7 +260,7 @@ On the scoring page, a model can recommend a score from 1 to 5 and explain it. I
 
 <img src="docs/score-3-opinion.png" width="360" alt="A recommendation: a suggested score, each requirement with a quote, and points to check by hand">
 
-- **What is sent:** the README text, answer key, scoring table and text input files of the sub-test, the reply and your notes. For a sub-test that continues another, also the earlier reply. Screenshots and images are not sent. Nothing is sent until you ask.
+- **What is sent:** the README text, answer key, scoring table and text input files of the sub-test, the reply, your notes, and the facts from the mock server if you captured any. For a sub-test that continues another, also the earlier reply. Screenshots and images are not sent. Nothing is sent until you ask.
 - **Choose the model with care:** use an endpoint that your organization approves, and not the model you are testing.
 - **Do not rely on it alone:** form your own view first, because a suggestion is easy to follow. The panel counts words, list items and headings itself, and marks quotes that are not in the reply. The rest can be wrong.
 - **Tests that depend on logs or settings**, such as UI-10.1: write what you saw in the notes. Without evidence, the model should give no score.
@@ -258,6 +295,8 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | The file does not appear in the assistant | Answer **No**, then use **Save file** and the assistant's own upload button |
 | The address of the chat stays empty | Bring the assistant's tab to the front and choose **Use the current tab**, type the address, or tick **Not available** |
 | "The browser did not allow a screenshot" | Click the extension's toolbar button once while the assistant's tab is in front, then choose **Take screenshot** again |
+| Mock server: "not running" | Start it from the project root with the command the block shows, then choose **Check again**. An older `mock_tools.py` has no `/status`: pull the current version |
+| Mock server: "serves UI-…" (yellow) | The server was started for another step. Stop it and start it with `--test` and this step, unless the instructions ask for that server |
 | A red message at the bottom | It says what went wrong and stays until you click it. "NOT SAVED" means the last change is not stored yet: change the text again, or leave the field, to retry |
 | The panel does not open, or the extension is missing | Check on `chrome://extensions` or `edge://extensions` that it is loaded and on. On a managed computer, ask whether unpacked extensions are allowed |
 
@@ -265,7 +304,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 
 - Results stay in this browser profile, in a DuckDB file in the browser's private storage (OPFS). **If you remove the extension or clear its data, they are gone.** Export after each session.
 - Only one window can have the panel open.
-- The panel contacts only the model endpoint you set up, and only when you ask for a recommendation. It can read only the sites you allow, and tabs where you click its toolbar button. It records only URLs of the assistant's site.
+- The panel contacts only the model endpoint you set up, when you ask for a recommendation, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete and score**. It can read only the sites you allow, and tabs where you click its toolbar button. It records only URLs of the assistant's site.
 - Exports contain replies and chat URLs, which can include internal identifiers. Treat them as internal.
 
 | Permission | Use |
@@ -275,7 +314,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `activeTab` | Take a screenshot of a tab where you clicked the toolbar button |
 | `unlimitedStorage` | Keep the results |
 | `downloads` | Export, and Save file |
-| `scripting`, and the sites you allow | Attach files, read the URL of the chat, and reach the scoring model |
+| `scripting`, and the sites you allow | Attach files, read the URL of the chat, and reach the scoring model and the mock server |
 
 ## Change it
 
@@ -285,6 +324,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `panel.css` | Colours, cards and the numbered steps, for light and dark |
 | `store.js`, `schema.sql` | DuckDB on OPFS |
 | `judge.js` | Prompt, request and checks for score recommendations. Raise `PROMPT_VERSION` when you change the prompt |
+| `mock.js` | Reads and clears the mock tool server, and turns its log into facts. Add a fact in `facts()` |
 | `attach.js` | Puts a file into the assistant's page |
 | `markdown.js` | Shows READMEs, and turns pasted HTML into Markdown |
 | `overrides.json` | What the READMEs do not say in a regular way: the role of each file, chats to continue, tests to do first. `build_panel.py` explains the entries |

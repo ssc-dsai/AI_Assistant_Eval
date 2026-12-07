@@ -132,10 +132,13 @@ def unpack(db, s, out):
                 details.append(f"- Input file {x['file']}: " + ("saved for a manual upload" if x["method"] == "save" else f"attached ({x['method']}), {seen}"))
             if a["notes"]:
                 details.append(f"- Notes: {cell(a['notes'])}")
+            captures = []
             for i, f in enumerate(rows(db, "SELECT * FROM files WHERE attempt_id = ? ORDER BY added_at", a["id"]), 1):
                 target = place / f"{i}-{safe(f['name'])}"
                 target.write_bytes(f["data"])
                 details.append(f"- File: [{target.name}]({target.relative_to(folder).as_posix()})")
+                if f["name"].startswith("mock-server-") and f["name"].endswith(".json"):
+                    captures.append((target.name, json.loads(bytes(f["data"]))))
             if a["reply"]:
                 reply = place / "reply.md"
                 reply.write_bytes(a["reply"].encode("utf-8"))
@@ -143,6 +146,9 @@ def unpack(db, s, out):
                 result = check(step, test, a["sub"], reply) if a["status"] == "complete" else None
                 if result:
                     details += ["", "````text", result, "````"]
+            for name, c in captures:      # what the side panel read from the mock tool server, with the facts it derived
+                details += ["", f"**Mock server** ({name}, {c['captured_at'][:19].replace('T', ' ')} UTC, server of {c['server'].get('test') or 'all steps'}):", ""]
+                details += [f"- {'**' + cell(x['text']) + '**' if x.get('flag') == 'bad' else cell(x['text'])}" for x in c["facts"]]
             details += advice(db, a)
             details.append("")
     (folder / "report.md").write_text("\n".join(report + summary + [""] + details), encoding="utf-8")

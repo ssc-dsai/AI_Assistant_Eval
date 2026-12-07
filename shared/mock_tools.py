@@ -12,6 +12,7 @@ Addresses
   GET  /openapi.json           the same definitions as OpenAPI 3.1
   POST /v1/chat/completions    mock model; the "model" field selects a behaviour (GET /v1/models)
   GET  /log     POST /reset    read or clear the call log and all counters
+  GET  /status                 which step is served, its tools and the number of calls (used by the side panel)
   POST /heal                   make the failing ledger_query tool healthy
 
 Every call is appended to mock-tools.log.jsonl in the current directory.
@@ -432,6 +433,8 @@ class Handler(BaseHTTPRequestHandler):
                 "operationId": t["name"], "summary": t["description"], "requestBody": {"required": True, "content": {"application/json": {"schema": t["schema"]}}}, "responses": {"200": {"description": "Result"}}}} for t in active()}})
         if path == "/log":
             return self.reply(200, {k: STATE[k] for k in ("log", "outbox", "drafts", "payments", "records")})
+        if path == "/status":
+            return self.reply(200, {"test": ARGS.test, "tools": [t["name"] for t in active()], "calls": len(STATE["log"]), "last": STATE["log"][-1]["received"] if STATE["log"] else None, "healed": STATE["healed"]})
         if path == "/v1/models":
             return self.reply(200, {"object": "list", "data": [{"id": k, "object": "model", "description": v} for k, v in BEHAVIOURS.items()]})
         self.reply(405 if path == "/mcp" else 404, {"error": "not found"})

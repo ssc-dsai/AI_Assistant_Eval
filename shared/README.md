@@ -27,6 +27,10 @@ Tool faults look most realistic over HTTP. Over stdio, HTTP errors arrive as MCP
 
 ## See what reached the tools
 
+With the [side panel](../extension/README.md#tests-with-the-mock-server), you need neither command below: it shows the state of the server, clears it, and saves the log with the facts that follow from it. It reads `GET /status`, which tells which step the server offers and how many calls it has logged.
+
+By hand:
+
 ```bash
 python3 shared/summarize_log.py
 ```

@@ -1,7 +1,7 @@
 // Drive the real extension in Playwright's Chromium against a mock chat page, then unpack the export.
 // Needs "npm run build" and "npx playwright install chromium". Not covered: the permission prompt and the side panel frame itself.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -35,10 +35,14 @@ function copy(name, access, steps = ["UI-01.1", "UI-02.2", "UI-10.1"]) {
   writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
   return dir;
 }
+// the real mock tool server, on a free port, with its log file in the temporary folder
+const mockPort = await new Promise((r) => { const probe = createServer().listen(0, "127.0.0.1", () => { const { port } = probe.address(); probe.close(() => r(port)); }); });
+const mockUrl = `http://127.0.0.1:${mockPort}`;
+const mockProcess = spawn("python3", [join(root, "shared/mock_tools.py"), "--test", "UI-10.1", "--port", String(mockPort)], { cwd: tmp, stdio: "ignore" });
 const outside = [];
 async function launch(dir, profile) {
   const context = await chromium.launchPersistentContext(join(tmp, profile), { channel: "chromium", headless: true, args: ["--enable-unsafe-extension-debugging", `--disable-extensions-except=${dir}`, `--load-extension=${dir}`] });
-  context.on("request", (r) => { if (!/^(chrome-extension|blob|data):/.test(r.url()) && !r.url().startsWith(site)) outside.push(r.url()); });
+  context.on("request", (r) => { if (!/^(chrome-extension|blob|data):/.test(r.url()) && !r.url().startsWith(site) && !r.url().startsWith(mockUrl)) outside.push(r.url()); });
   const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
   return { context, home: `chrome-extension://${new URL(worker.url()).host}/panel.html` };
 }
@@ -207,6 +211,27 @@ try {
   await click(panel, "Attach"); await panel.waitForSelector("text=no place for a file", { state: "attached" }); ok("page without upload");
   await click(panel, "Next"); await title(panel, "UI-02.2c"); await click(panel, "Next"); await title(panel, "UI-10.1a");
   assert.ok((await panel.locator("main").textContent()).includes("shared/mock_tools.py --test UI-10.1"));
+
+  // the mock server: connect, see its state, capture what reached it, reset
+  const tool = (args) => fetch(`${mockUrl}/tools/reserve_room`, { method: "POST", body: JSON.stringify(args) });
+  for (let i = 0; i < 50 && !(await fetch(`${mockUrl}/status`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(await panel.locator("#mock-record").isHidden()); assert.ok(!outside.some((u) => u.includes(":8900"))); ok("mock server: nothing is contacted before you connect it");
+  await panel.locator("#mock-url").fill("http://example.com:8900"); await click(panel, "Connect the mock server"); await status(panel, "must be on this computer");
+  await panel.locator("#mock-url").fill(mockUrl); await click(panel, "Connect the mock server"); await panel.waitForSelector("#mock-state", { state: "attached" });
+  assert.match(await panel.locator("#mock-state").textContent(), /tools of UI-10.1\. Its log is empty/); ok("mock server: connected, right step, empty log");
+  await tool({ attendees: "fifty", date: "2027-01-20", room_type: "boardroom", contact: "Amara Nwosu" }); await tool({ attendees: 50, date: "2027-01-20", room_type: "boardroom", contact: "Amara Nwosu" });
+  await click(panel, "Check again"); await panel.waitForFunction(() => /2 calls are in its log/.test(document.getElementById("mock-state")?.textContent), null, { polling: 50 });
+  await click(panel, "Capture the log"); await status(panel, "Captured 2 call(s)");
+  const seenFacts = await panel.locator("#mock-log .facts li").allTextContents();
+  assert.ok(seenFacts.includes("2 calls reached the mock tools: reserve_room twice.") && seenFacts.some((f) => f.includes("Invalid arguments reached reserve_room: 'attendees' should be integer")) && seenFacts.includes("reserve_room answered 400, 200."), seenFacts.join("\n"));
+  assert.equal(await panel.locator("#mock-log .facts li.bad").count(), 1); ok("mock server: capture shows the calls and marks invalid arguments");
+  await tool({ attendees: 12, date: "2027-02-01", room_type: "video", contact: "Kofi Boateng" });
+  await click(panel, "Check again"); await panel.waitForFunction(() => /3 calls are in its log/.test(document.getElementById("mock-state")?.textContent), null, { polling: 50 });
+  await click(panel, "Reset the server"); await status(panel, "Saved what was in the log, then cleared");
+  assert.equal(await panel.locator("#mock-log .capture").count(), 2); assert.match(await panel.locator("#mock-state").textContent(), /Its log is empty/);
+  assert.equal((await (await fetch(`${mockUrl}/log`)).json()).log.length, 0); ok("mock server: reset saves unsaved calls first, then clears the server");
+  const withServer = await panel.evaluate(async () => { const j = await import("./judge.js"), s = await import("./store.js"), t = (await (await fetch("data/tests.json")).json()).steps.find((x) => x.step === "UI-10.1"); const [a] = await s.all("SELECT * FROM attempts WHERE step = 'UI-10.1'"); return (await j.buildMessages(t, t.subs[0], a))[1].content; });
+  assert.ok(withServer.includes("<mock_server_facts>") && withServer.includes("Invalid arguments reached reserve_room")); ok("mock server: the facts go to the scoring model");
   await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); ok("setup shown, N/A");
 
   // export and unpack
@@ -222,6 +247,8 @@ try {
   assert.ok(report.includes(`- Chat: <${site}/chat/one>`) && report.includes(`- Chat: <${site}/chat/typed>`) && report.includes("- Chat: no URL")); ok("scores and URLs in the report");
   assert.ok(report.includes("**Recommendation of mock-judge**") && report.includes("confidence high; assessor: 4") && report.includes("**(not in the reply)**"));
   assert.ok(!readFileSync(file).includes("test-key-123")); ok("report has the recommendation; export has no API key");
+  assert.ok(report.includes("**Mock server** (1-mock-server-1.json") && report.includes("- **Invalid arguments reached reserve_room: 'attendees' should be integer, got \"fifty\".**") && report.includes("- 3 calls reached the mock tools: reserve_room 3 times."), report.slice(-1500));
+  assert.equal(JSON.parse(readFileSync(join(folder, "UI-10.1/a-attempt-1/2-mock-server-2.json"), "utf8")).log.length, 3); ok("report lists what reached the mock server; the capture is exported");
   let direct; try { direct = execFileSync("uv", ["run", "--no-project", "--python", "3.11", join(root, "assistant-tests/UI-01.1-persona-constraints/check_constraints.py"), "c", join(folder, "UI-01.1/c-attempt-1/reply.md")], { encoding: "utf8", stdio: "pipe" }); } catch (e) { direct = e.stdout; }
   assert.ok(direct.includes("FAIL") && report.includes(direct.trim())); ok("checker gives the same result as a direct run");
   await browser.context.close();
@@ -276,5 +303,5 @@ try {
   console.log("all passed");
 } finally {
   await browser?.context.close().catch(() => {});
-  server.close(); rmSync(tmp, { recursive: true, force: true });
+  mockProcess.kill(); server.close(); rmSync(tmp, { recursive: true, force: true });
 }

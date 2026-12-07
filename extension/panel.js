@@ -2,6 +2,7 @@ import { attach } from "./attach.js";
 import { h, link } from "./dom.js";
 import * as judge from "./judge.js";
 import { fromClipboard, render } from "./markdown.js";
+import * as mock from "./mock.js";
 import * as store from "./store.js";
 
 const bar = document.getElementById("bar"), main = document.getElementById("main"), status = document.getElementById("status");
@@ -276,6 +277,82 @@ async function testView(t, s, number) {
   return [common, finished ? await resultView(t, s, a, attempts) : await workView(t, s, a, attempts), end];
 }
 
+// ---------------------------------------------------------------- mock server
+
+const decode = (bytes) => JSON.parse(new TextDecoder().decode(bytes));
+
+/** What was captured from the mock server for an attempt: when, from which server, and the facts. */
+async function captureList(attemptId, redraw) {
+  const rows = attemptId ? await store.all("SELECT id, name, data FROM files WHERE attempt_id = ? AND name LIKE ? ORDER BY added_at", attemptId, `${mock.PREFIX}%`) : [];
+  return rows.map((r, i) => { const c = decode(r.data); return h("div", { className: "capture" }, h("div", { className: "capture-head" }, h("strong", {}, `Capture ${i + 1}`),
+      h("span", { className: "dim" }, ` · ${new Date(`${c.captured_at}Z`).toLocaleTimeString()} · ${c.server.test ? `server of ${c.server.test}` : "server of all steps"} · ${r.name}`)),
+    h("ul", { className: "facts" }, c.facts.map((f) => h("li", { className: f.flag }, f.text))),
+    redraw && button("Remove", async () => { await store.change("DELETE FROM files WHERE id = ?", r.id); await redraw(); }, { className: "quiet" })); });
+}
+
+/**
+ * The mock tool server of a step that needs one. Step 1 shows whether it runs and clears it; step 3 saves what reached it.
+ * The panel contacts the server only after the assessor has connected it once.
+ */
+async function mockServer(t, current, attempt) {
+  const box = h("div", { className: "set", id: "mock" }), log = h("div", { id: "mock-log" }), record = h("div", { id: "mock-record", hidden: true });
+  let url = await mock.address(), on = await mock.connected(), state = null, problem = "";
+  const command = () => h("pre", {}, `python3 shared/mock_tools.py --test ${t.step}`), host = () => new URL(url).host;
+  const saved = async () => { const id = current()?.id; return id ? (await store.all("SELECT name, data FROM files WHERE attempt_id = ? AND name LIKE ? ORDER BY added_at", id, `${mock.PREFIX}%`)).map((r) => ({ name: r.name, ...decode(r.data) })) : []; };
+  const drawLog = async () => log.replaceChildren(...(await captureList(current()?.id, drawLog)));
+
+  async function check() {
+    state = null; problem = "";
+    if (on && !(await chrome.permissions.contains({ origins: [sitePattern(url)] }))) problem = "access";
+    else if (on) try { state = await mock.status(url); } catch (e) { problem = e.message; }
+    draw();
+  }
+
+  /** Save the state of the server with the attempt. Without "always", only if it holds something that is not saved yet. */
+  async function capture(always, needCalls = false) {
+    const c = await mock.capture(url), list = await saved(), last = list.at(-1), key = (x) => JSON.stringify([x.log.length, x.log.at(-1)?.received, x.outbox, x.payments, x.records, x.drafts]);
+    if (!always && ((last && key(last) === key(c)) || (needCalls && !c.log.length))) return false;
+    const number = Math.max(0, ...list.map((x) => parseInt(x.name.slice(mock.PREFIX.length), 10) || 0)) + 1;
+    await store.change("INSERT INTO files VALUES (?, ?, ?, ?, ?, ?::TIMESTAMP)", store.newId(), (await attempt()).id, `${mock.PREFIX}${number}.json`, "application/json", new TextEncoder().encode(JSON.stringify(c, null, 1)), store.now());
+    await drawLog();
+    return c;
+  }
+
+  const again = () => button("Check again", check);
+  function draw() {
+    const input = h("input", { id: "mock-url", type: "url", value: url, placeholder: mock.DEFAULT });
+    const use = async () => { const next = mock.checkUrl(input.value), ok = await chrome.permissions.request({ origins: [sitePattern(next)] }); url = next; on = true; await mock.connect(url); await check(); if (!ok) say("The panel has no access to that address yet.", true); };
+    const where = (text) => h("details", {}, h("summary", {}, "Server address"), field("Address of the mock server", input, "On this computer it is http://127.0.0.1:8900. For a server on another machine, forward its port to this computer, or use an https address."), button(text, use));
+    record.hidden = !on;
+    if (!on) return box.replaceChildren(h("h3", {}, "Mock server"), hint("This step needs the mock tool server. Start it from the project root and connect your assistant to it, as the setup says:"), command(),
+      hint("Then connect the panel. It can show whether the server runs, clear it before a run, and save what reached it, so you need no curl and no log script."),
+      field("Address of the mock server", input, "Leave it as it is if the server runs on this computer."), button("Connect the mock server", use, { className: "main" }));
+    if (problem === "access") return box.replaceChildren(h("h3", {}, "Mock server"), h("div", { className: "note" }, h("strong", {}, "The panel has no access to the mock server"), `The browser has to allow the panel to reach ${host()}. `,
+      button("Allow access to the server", async () => { await chrome.permissions.request({ origins: [sitePattern(url)] }); await check(); })), where("Use this address"));
+    if (problem) return box.replaceChildren(h("h3", {}, "Mock server ", h("span", { className: "chip bad" }, "not running")), h("div", { className: "note stop" }, h("strong", {}, "The mock server does not answer"), `The panel got ${problem}. Start the server from the project root, then check again:`, command()),
+      h("div", { className: "buttons" }, again()), where("Use this address"));
+    const other = state.test && state.test !== t.step;
+    box.replaceChildren(...[h("h3", {}, "Mock server ", h("span", { className: `chip ${other ? "warn" : "good"}` }, other ? `serves ${state.test}` : "running")),
+      h("p", { id: "mock-state" }, `${host()} offers ${state.test ? `the tools of ${state.test}` : "the tools of all steps"}. `, state.calls ? h("strong", {}, `${state.calls} ${state.calls === 1 ? "call is" : "calls are"} in its log.`) : "Its log is empty."),
+      other && h("div", { className: "note" }, h("strong", {}, `This step is ${t.step}`), `If the instructions do not ask for the server of ${state.test}, stop it and start it again:`, command()),
+      h("div", { className: "buttons" }, button("Reset the server", async () => {
+        const kept = state.calls ? await capture(false, true) : false;
+        await mock.reset(url); await check();
+        say(kept ? "Saved what was in the log, then cleared the server." : "The mock server is cleared.");
+      }, { className: state.calls ? "main" : "" }), again(),
+        state.tools?.includes("ledger_query") && button(state.healed ? "Ledger is healthy" : "Heal the ledger", async () => { await mock.heal(url); await check(); say("ledger_query answers again."); }, { disabled: !!state.healed, title: "Makes the failing ledger_query tool healthy, for the circuit breaker test" })),
+      hint("Reset clears the log and the counters of the server. Do it before each run, so that earlier calls do not count. Calls that are not saved yet are saved to this attempt first."), where("Use this address")].filter(Boolean));
+  }
+
+  record.append(h("span", { className: "label" }, "What reached the mock server"),
+    hint("Saves the calls that the server logged, and the facts that follow from them, with this attempt. The panel also does this when you choose Complete and score."),
+    h("div", { className: "buttons" }, button("Capture the log", async () => { const c = await capture(true); await check(); say(`Captured ${c.log.length} call(s) from the mock server.`); }, { id: "capture" })), log);
+  await check(); await drawLog();
+  /** For Complete: save what is new. Returns a remark if the server could not be read. */
+  const finish = async () => { if (!on) return ""; try { await capture(false); return ""; } catch { return " The mock server did not answer, so its log was not captured."; } };
+  return { prepare: box, record, finish };
+}
+
 async function workView(t, s, existing, attempts) {
   let a = existing, creating, timer, dirty = false;
   const files = h("div"), warning = h("div"), converted = h("div");
@@ -397,11 +474,12 @@ async function workView(t, s, existing, attempts) {
     }
     dirty = true;
     await save();
+    const remark = newStatus === "complete" && server ? await server.finish() : "";
     if (newStatus === "complete") await keepChat();
     await store.change("UPDATE attempts SET status = ?, reason = ?, finished_at = ?::TIMESTAMP WHERE id = ?", newStatus, reason, store.now(), a.id);
     if (newStatus === "complete") await store.change("DELETE FROM final_scores WHERE session_id = ? AND step = ? AND sub = ?", session.id, t.step, s.sub);
     await show(testView, t, s);
-    say(newStatus === "complete" ? "Reply locked. Now score it." : "Saved.");
+    say(newStatus === "complete" ? `Reply locked. Now score it.${remark}` : "Saved.");
   }
   const reason = h("input", { id: "reason", placeholder: "For example: uploads are switched off" });
   const blocked = () => { if (!reason.value.trim()) { reason.focus(); throw new Error("give a reason for Blocked"); } return finish("blocked", reason.value.trim()); };
@@ -412,10 +490,12 @@ async function workView(t, s, existing, attempts) {
   await drawFiles(); await drawChats(); await checkUrl(); showConverted();
   const drop = { ondragover: (e) => e.preventDefault(), ondrop: act((e) => { e.preventDefault(); return addFiles([...e.dataTransfer.files]); }) };
   const what = s.evidence ? "what you saw" : several ? "the replies" : "the reply";
+  const server = t.also.includes("mock server") ? await mockServer(t, () => a, attempt) : null;
   const prepare = [needs.length > 0 && h("div", { className: "note", id: "needs" }, h("strong", {}, "Do these first: "), needs, hint("This sub-test uses their results.")),
     h("div", { className: s.continues || s.chat ? "note" : "info", id: "chat" }, s.chat ?? (s.continues ? `Stay in the chat of test ${s.continues}.` : "Start a new chat."), before && [" ", link(before.final_url, `Open the chat of test ${s.continues}`)]),
     h("details", { open: t.about.includes("```text") }, h("summary", {}, "About this step"), render(t.about, prompt)),
     t.setup && h("details", { open: true }, h("summary", {}, "Setup"), render(t.setup, prompt)),
+    server?.prepare,
     fileSet("Files to load before the test", "Load these where the setup says, such as a document repository. Do not attach them to the chat.", t.step, s.setup_files),
     fileSet("Worksheets", "Forms to fill in during the test. Add the finished file in step 4.", t.step, t.worksheets)];
   recorded = step(3, `Record ${what}`, s.evidence ? "The result of this sub-test comes from logs, settings or the interface. Describe it, or paste the log or trace."
@@ -423,7 +503,7 @@ async function workView(t, s, existing, attempts) {
     reply, converted,
     field(s.evidence ? "Address of the page or chat" : "Address of the chat", url, s.evidence ? "Lets a reviewer open the same page later. You can leave it empty." : "Lets a reviewer open the same chat later. The panel reads it from the tab in front when you paste.", s.evidence),
     h("div", { className: "buttons" }, button("Use the current tab", () => readUrl(true), { title: "Read the address again from the tab in front" })),
-    h("label", { className: "check" }, noUrl, "Not available: this assistant has no address for each chat"), warning, chats);
+    h("label", { className: "check" }, noUrl, "Not available: this assistant has no address for each chat"), warning, chats, server?.record);
   mark();
   return [step(1, "Prepare", "Get the assistant ready before you send anything.", prepare),
     step(2, "Run the test", "Do this in the assistant. The panel never sends anything itself: you copy, paste and send.",
@@ -541,7 +621,7 @@ function preview(f) {
 }
 
 async function savedFiles(attemptId, redraw) {
-  const rows = await store.all("SELECT id, name, type, octet_length(data)::INTEGER AS size, CASE WHEN type LIKE 'image/%' THEN data END AS image FROM files WHERE attempt_id = ? ORDER BY added_at", attemptId);
+  const rows = await store.all("SELECT id, name, type, octet_length(data)::INTEGER AS size, CASE WHEN type LIKE 'image/%' THEN data END AS image FROM files WHERE attempt_id = ? AND name NOT LIKE ? ORDER BY added_at", attemptId, `${mock.PREFIX}%`);
   return rows.map((f) => h("div", { className: "file" }, h("span", { className: "name" }, f.name), h("span", { className: "dim" }, ` · ${size(f.size)} `), f.image && preview(f), redraw && button("Remove", async () => { await store.change("DELETE FROM files WHERE id = ?", f.id); await redraw(); })));
 }
 
@@ -575,6 +655,8 @@ async function resultView(t, s, a, attempts) {
     : "Starts this sub-test again with an empty record. This one is kept."));
   const saved = [a.reply && [h("h3", {}, s.evidence ? "What you saw" : "Reply"), replyBox(a.reply)],
     h("p", {}, h("strong", {}, "Chat: "), a.final_url ? link(a.final_url) : "no URL"), await chatList(a.id), a.notes && h("p", {}, h("strong", {}, "Notes: "), a.notes), await savedFiles(a.id)];
+  const captures = await captureList(a.id);
+  if (captures.length) saved.push(h("h3", {}, "What reached the mock server"), hint("Measured by the mock tool server during the test. Compare it with the scoring table."), captures);
   if (a.status !== "complete") return [h("div", { className: a.status === "na" ? "info" : "note stop" }, h("strong", {}, a.status === "na" ? "Marked N/A" : "Blocked"),
       a.status === "na" ? "This sub-test is left out of the score and counts as finished." : "This sub-test stays unfinished, and its step has no score, until an attempt is completed.", a.reason && h("p", {}, `Reason: ${a.reason}`)),
     h("div", { className: "card" }, h("h2", {}, "What was recorded"), saved), repeat && h("div", { className: "card" }, repeat)];
