@@ -39,6 +39,10 @@ Not every test has every part. Some use the files of another test, and their REA
 
 A [browser extension](extension/README.md) for Chrome and Edge shows each test beside the assistant. It copies prompts, attaches files, and records replies, chat URLs and scores on your computer. If you set up a model, it can also recommend scores. It covers all 157 sub-tests of Part A. You can still run every test by hand from its README.
 
+![The panel beside SSC's North assistant](extension/docs/north.png)
+
+The [extension's README](extension/README.md) explains how to install it and walks through a sub-test with screenshots.
+
 ## Part A: assistant interface
 
 1. UI-01 to UI-06 need little setup and quickly show the quality of the model. Only UI-03.1, UI-05.4 and UI-06.2 need a local server.
