@@ -31,7 +31,7 @@ function copy(name, access, steps = ["UI-01.1", "UI-02.2", "UI-10.1"]) {
   cpSync(source, dir, { recursive: true, filter: (p) => !["node_modules", "tests", "data"].includes(basename(p)) });
   execFileSync("uv", ["run", "--python", "3.11", "--no-project", join(root, "generators/build_panel.py"), "--out", join(dir, "data"), ...(steps ? ["--steps", ...steps] : [])], { stdio: ["ignore", "ignore", "inherit"] });
   const m = JSON.parse(readFileSync(join(dir, "manifest.json")));
-  if (access) m.host_permissions = ["http://127.0.0.1/*"];
+  if (access) { m.host_permissions = ["http://127.0.0.1/*"]; m.permissions.push("nativeMessaging"); }      // a test cannot answer the prompt for the optional permission either
   writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
   return dir;
 }
@@ -231,6 +231,14 @@ try {
   assert.equal(await panel.locator("#mock-log .capture").count(), 2); assert.match(await panel.locator("#mock-state").textContent(), /Its log is empty/);
   assert.equal((await (await fetch(`${mockUrl}/log`)).json()).log.length, 0); ok("mock server: reset saves unsaved calls first, then clears the server");
   const withServer = await panel.evaluate(async () => { const j = await import("./judge.js"), s = await import("./store.js"), t = (await (await fetch("data/tests.json")).json()).steps.find((x) => x.step === "UI-10.1"); const [a] = await s.all("SELECT * FROM attempts WHERE step = 'UI-10.1'"); return (await j.buildMessages(t, t.subs[0], a))[1].content; });
+  // start and stop through the launcher: first without it, then installed for this browser profile
+  mockProcess.kill(); await click(panel, "Check again"); await click(panel, "Start the server"); await panel.waitForSelector("#mock-install", { state: "attached" });
+  assert.ok((await panel.locator("#mock-install").textContent()).includes("python3 shared/install_launcher.py")); ok("mock server: without the launcher, the panel says how to install it");
+  execFileSync("python3", [join(root, "shared/install_launcher.py"), "--dir", join(tmp, "profile/NativeMessagingHosts")], { stdio: "ignore" });
+  await click(panel, "Start the server"); await status(panel, "The mock server runs for UI-10.1");
+  assert.match(await panel.locator("#mock-state").textContent(), /tools of UI-10.1\. Its log is empty/); assert.equal((await (await fetch(`${mockUrl}/status`)).json()).test, "UI-10.1"); ok("mock server: the panel starts it for this step");
+  await click(panel, "Stop the server"); await status(panel, "The mock server is stopped");
+  assert.equal(await fetch(`${mockUrl}/status`).then(() => "up", () => "down"), "down"); await panel.locator("#mock-start").waitFor({ state: "attached" }); ok("mock server: the panel stops it");
   assert.ok(withServer.includes("<mock_server_facts>") && withServer.includes("Invalid arguments reached reserve_room")); ok("mock server: the facts go to the scoring model");
   await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); ok("setup shown, N/A");
 
@@ -303,5 +311,6 @@ try {
   console.log("all passed");
 } finally {
   await browser?.context.close().catch(() => {});
-  mockProcess.kill(); server.close(); rmSync(tmp, { recursive: true, force: true });
+  mockProcess.kill(); execFileSync("python3", ["-c", `import sys; sys.path.insert(0, ${JSON.stringify(join(root, "shared"))}); import panel_launcher; panel_launcher.stop(${mockPort})`]);
+  server.close(); rmSync(tmp, { recursive: true, force: true });
 }

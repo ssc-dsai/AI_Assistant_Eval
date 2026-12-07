@@ -37,6 +37,33 @@ export async function capture(url) {
   return { ...c, facts: facts(c) };
 }
 
+// ---------------------------------------------------------------- start and stop
+// A browser extension cannot start a program. shared/panel_launcher.py can, once shared/install_launcher.py has told the browser about it.
+
+const HOST = "assistant_eval.mock_server";                 // shared/install_launcher.py uses the same name
+export class NotInstalled extends Error {}
+
+/** The panel can only start a server on this computer. */
+export const local = (url) => { const u = new URL(url); return u.protocol === "http:" && ["localhost", "127.0.0.1"].includes(u.hostname); };
+
+async function launcher(url, message) {
+  if (!chrome.runtime.sendNativeMessage) throw new Error("the browser did not allow the panel to start programs");
+  let answer;
+  try { answer = await chrome.runtime.sendNativeMessage(HOST, { ...message, port: +new URL(url).port || 80 }); } catch (e) {
+    if (/not found|forbidden/i.test(e.message)) throw new NotInstalled("the launcher is not installed");
+    throw new Error(`the launcher did not work (${e.message}). Run python3 shared/install_launcher.py again`);
+  }
+  if (!answer?.ok) throw new Error(answer?.error ?? "the launcher gave no answer");
+  return answer;
+}
+
+/** Start the server for a step. A server that the launcher started before on this port is stopped first. */
+export const start = (url, test) => launcher(url, { cmd: "start", test });
+/** Stop the server. The answer says whether the launcher had started one. */
+export const stop = (url) => launcher(url, { cmd: "stop" });
+
+// ---------------------------------------------------------------- facts
+
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const short = (x, n = 90) => { const text = typeof x === "string" ? x : JSON.stringify(x); return text.length > n ? `${text.slice(0, n)}…` : text; };

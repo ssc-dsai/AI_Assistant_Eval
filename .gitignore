@@ -9,3 +9,4 @@ node_modules/
 extension/data/
 extension/vendor/
 results/
+shared/.launcher/

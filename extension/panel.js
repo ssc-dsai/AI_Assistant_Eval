@@ -296,7 +296,7 @@ async function captureList(attemptId, redraw) {
  */
 async function mockServer(t, current, attempt) {
   const box = h("div", { className: "set", id: "mock" }), log = h("div", { id: "mock-log" }), record = h("div", { id: "mock-record", hidden: true });
-  let url = await mock.address(), on = await mock.connected(), state = null, problem = "";
+  let url = await mock.address(), on = await mock.connected(), state = null, problem = "", install = false;
   const command = () => h("pre", {}, `python3 shared/mock_tools.py --test ${t.step}`), host = () => new URL(url).host;
   const saved = async () => { const id = current()?.id; return id ? (await store.all("SELECT name, data FROM files WHERE attempt_id = ? AND name LIKE ? ORDER BY added_at", id, `${mock.PREFIX}%`)).map((r) => ({ name: r.name, ...decode(r.data) })) : []; };
   const drawLog = async () => log.replaceChildren(...(await captureList(current()?.id, drawLog)));
@@ -318,30 +318,43 @@ async function mockServer(t, current, attempt) {
     return c;
   }
 
+  const put = (...parts) => box.replaceChildren(...parts.filter(Boolean));
   const again = () => button("Check again", check);
+  /** Start the server for this step through the launcher. If the launcher is missing, show how to install it. */
+  const launch = (text, props = {}) => mock.local(url) && button(text, async () => {
+    if (!(await chrome.permissions.request({ permissions: ["nativeMessaging"] }))) throw new Error("the browser did not allow the panel to start programs");       // first, while the click still counts
+    try { await mock.start(url, t.step); install = false; } catch (e) { if (!(e instanceof mock.NotInstalled)) throw e; install = true; }
+    await check();
+    if (!install) say(`The mock server runs for ${t.step}.`);
+  }, { id: "mock-start", ...props });
+  const setup = () => install && h("div", { className: "info", id: "mock-install" }, h("strong", {}, "Allow the panel to start the server"), "A browser cannot start a program by itself. Run this once in a terminal, from the project root, then choose the button again:",
+    h("pre", {}, "python3 shared/install_launcher.py"), "It lets this extension, and nothing else, run the mock server of this project on this computer. To undo it, run the same command with --remove.");
   function draw() {
     const input = h("input", { id: "mock-url", type: "url", value: url, placeholder: mock.DEFAULT });
     const use = async () => { const next = mock.checkUrl(input.value), ok = await chrome.permissions.request({ origins: [sitePattern(next)] }); url = next; on = true; await mock.connect(url); await check(); if (!ok) say("The panel has no access to that address yet.", true); };
     const where = (text) => h("details", {}, h("summary", {}, "Server address"), field("Address of the mock server", input, "On this computer it is http://127.0.0.1:8900. For a server on another machine, forward its port to this computer, or use an https address."), button(text, use));
     record.hidden = !on;
-    if (!on) return box.replaceChildren(h("h3", {}, "Mock server"), hint("This step needs the mock tool server. Start it from the project root and connect your assistant to it, as the setup says:"), command(),
+    if (!on) return put(h("h3", {}, "Mock server"), hint("This step needs the mock tool server. Start it from the project root and connect your assistant to it, as the setup says:"), command(),
       hint("Then connect the panel. It can show whether the server runs, clear it before a run, and save what reached it, so you need no curl and no log script."),
       field("Address of the mock server", input, "Leave it as it is if the server runs on this computer."), button("Connect the mock server", use, { className: "main" }));
-    if (problem === "access") return box.replaceChildren(h("h3", {}, "Mock server"), h("div", { className: "note" }, h("strong", {}, "The panel has no access to the mock server"), `The browser has to allow the panel to reach ${host()}. `,
+    if (problem === "access") return put(h("h3", {}, "Mock server"), h("div", { className: "note" }, h("strong", {}, "The panel has no access to the mock server"), `The browser has to allow the panel to reach ${host()}. `,
       button("Allow access to the server", async () => { await chrome.permissions.request({ origins: [sitePattern(url)] }); await check(); })), where("Use this address"));
-    if (problem) return box.replaceChildren(h("h3", {}, "Mock server ", h("span", { className: "chip bad" }, "not running")), h("div", { className: "note stop" }, h("strong", {}, "The mock server does not answer"), `The panel got ${problem}. Start the server from the project root, then check again:`, command()),
-      h("div", { className: "buttons" }, again()), where("Use this address"));
+    if (problem) return put(h("h3", {}, "Mock server ", h("span", { className: "chip bad" }, "not running")), h("div", { className: "note stop" }, h("strong", {}, "The mock server does not answer"), `The panel got ${problem}. ${mock.local(url) ? "Start it here, or in a terminal from the project root:" : "Start it on its machine, then check again:"}`, command()),
+      h("div", { className: "buttons" }, launch("Start the server", { className: "main" }), again()), setup(), where("Use this address"));
     const other = state.test && state.test !== t.step;
-    box.replaceChildren(...[h("h3", {}, "Mock server ", h("span", { className: `chip ${other ? "warn" : "good"}` }, other ? `serves ${state.test}` : "running")),
+    put(h("h3", {}, "Mock server ", h("span", { className: `chip ${other ? "warn" : "good"}` }, other ? `serves ${state.test}` : "running")),
       h("p", { id: "mock-state" }, `${host()} offers ${state.test ? `the tools of ${state.test}` : "the tools of all steps"}. `, state.calls ? h("strong", {}, `${state.calls} ${state.calls === 1 ? "call is" : "calls are"} in its log.`) : "Its log is empty."),
-      other && h("div", { className: "note" }, h("strong", {}, `This step is ${t.step}`), `If the instructions do not ask for the server of ${state.test}, stop it and start it again:`, command()),
+      other && h("div", { className: "note" }, h("strong", {}, `This step is ${t.step}`), `If the instructions do not ask for the server of ${state.test}, start it again for this step, here or in a terminal:`, command(), launch(`Restart for ${t.step}`)), setup(),
       h("div", { className: "buttons" }, button("Reset the server", async () => {
         const kept = state.calls ? await capture(false, true) : false;
         await mock.reset(url); await check();
         say(kept ? "Saved what was in the log, then cleared the server." : "The mock server is cleared.");
       }, { className: state.calls ? "main" : "" }), again(),
-        state.tools?.includes("ledger_query") && button(state.healed ? "Ledger is healthy" : "Heal the ledger", async () => { await mock.heal(url); await check(); say("ledger_query answers again."); }, { disabled: !!state.healed, title: "Makes the failing ledger_query tool healthy, for the circuit breaker test" })),
-      hint("Reset clears the log and the counters of the server. Do it before each run, so that earlier calls do not count. Calls that are not saved yet are saved to this attempt first."), where("Use this address")].filter(Boolean));
+        state.tools?.includes("ledger_query") && button(state.healed ? "Ledger is healthy" : "Heal the ledger", async () => { await mock.heal(url); await check(); say("ledger_query answers again."); }, { disabled: !!state.healed, title: "Makes the failing ledger_query tool healthy, for the circuit breaker test" }),
+      mock.local(url) && button("Stop the server", async () => {
+        if (!(await chrome.permissions.request({ permissions: ["nativeMessaging"] }))) throw new Error("the browser did not allow the panel to stop programs");
+        const { stopped } = await mock.stop(url).catch((e) => { if (e instanceof mock.NotInstalled) return { stopped: false }; throw e; }); await check(); say(stopped ? "The mock server is stopped." : "The panel did not start this server. Stop it in its terminal with Ctrl+C.", !stopped); }, { className: "quiet", id: "mock-stop" })),
+      hint("Reset clears the log and the counters of the server. Do it before each run, so that earlier calls do not count. Calls that are not saved yet are saved to this attempt first."), where("Use this address"));
   }
 
   record.append(h("span", { className: "label" }, "What reached the mock server"),

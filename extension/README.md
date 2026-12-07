@@ -212,18 +212,40 @@ Many steps need more than the panel, such as the [mock server](../shared/README.
 
 ## Tests with the mock server
 
-Nineteen steps of Part A need the [mock tool server](../shared/README.md): the list shows "mock server" under "Also needed". You still start the server yourself and connect the assistant to it. The panel does the rest: it shows whether the server runs, clears it, and saves what reached it. You need no `curl` and no log script.
+Nineteen steps of Part A need the [mock tool server](../shared/README.md): the list shows "mock server" under "Also needed". You connect the assistant to the server, as the setup of each step says. The panel does the rest: it starts the server for the step, shows whether it runs, clears it, and saves what reached it. You need no `curl` and no log script.
 
 <img src="docs/mock-server.png" width="360" alt="The mock server block in step 1: running, two calls in its log, with Reset the server and Check again">
 
-1. Start the server from the project root, as the block in step 1 shows, for example `python3 shared/mock_tools.py --test UI-10.1`. Connect the assistant to it, as the setup of the step says.
-2. The first time, choose **Connect the mock server**. The browser may ask for access to that address. Until you do this, the panel never contacts the server.
+1. The first time, choose **Connect the mock server**. The browser may ask for access to that address. Until you do this, the panel never contacts the server.
+2. Choose **Start the server** ([set this up once](#let-the-panel-start-the-server)), or start it in a terminal from the project root, for example `python3 shared/mock_tools.py --test UI-10.1`. Connect the assistant to it, as the setup of the step says.
 3. The block now shows the state of the server: which step it serves and how many calls are in its log. It warns you if the server does not answer or serves another step. **Check again** reads the state again.
 4. Choose **Reset the server** before each run, so that earlier calls and counters do not count. If the log holds calls that are not saved yet, the panel saves them to the attempt first, so a test with several runs keeps every run.
 5. Run the test in the assistant.
 6. In step 3, choose **Capture the log**. The panel also does this by itself when you choose **Complete and score**.
 
 <img src="docs/mock-capture.png" width="360" alt="A capture in step 3: the calls that reached the mock server, with invalid arguments marked in red">
+
+### Let the panel start the server
+
+A browser extension cannot start a program by itself. Chrome and Edge can start a small helper for it, if you allow that once. From the project root:
+
+```bash
+python3 shared/install_launcher.py
+```
+
+<img src="docs/mock-start.png" width="360" alt="The mock server block when the server does not answer: Start the server, and how to install the launcher">
+
+- **Start the server** then starts the mock server for the step you are in, on the port of the server address. On another step, **Restart for UI-…** starts it again with the tools of that step. **Stop the server** stops it.
+- The first time, the browser asks whether the panel may "communicate with cooperating native applications". That is this helper.
+- The server keeps running when you close the panel. Stop it with **Stop the server**. The panel stops only a server that it started: stop one from a terminal with Ctrl+C.
+- The assistant must still be connected to the server. If it remembers the list of tools, reconnect it or start a new session after a restart for another step.
+- To undo the setup: `python3 shared/install_launcher.py --remove`. Run the install again if you move the project or change Python.
+
+What the setup does: it writes one small file for Chrome, Edge and Chromium in your user account (on Windows, a registry entry for your user). The file says that this extension, and no other, may start `shared/panel_launcher.py`. That script can only run `shared/mock_tools.py` of this project, on `127.0.0.1`, for one step and one port. On a managed computer, your organization may block such helpers: then start the server in a terminal.
+
+Start the server in a terminal yourself when you need an option, such as `--hang 90` in UI-11.1b or `--host 0.0.0.0` for an assistant on another machine, and for UI-12.3, where the server should run in a container.
+
+### What a capture shows
 
 Each capture lists facts that follow from the server's log and state:
 
@@ -295,8 +317,10 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | The file does not appear in the assistant | Answer **No**, then use **Save file** and the assistant's own upload button |
 | The address of the chat stays empty | Bring the assistant's tab to the front and choose **Use the current tab**, type the address, or tick **Not available** |
 | "The browser did not allow a screenshot" | Click the extension's toolbar button once while the assistant's tab is in front, then choose **Take screenshot** again |
-| Mock server: "not running" | Start it from the project root with the command the block shows, then choose **Check again**. An older `mock_tools.py` has no `/status`: pull the current version |
-| Mock server: "serves UI-…" (yellow) | The server was started for another step. Stop it and start it with `--test` and this step, unless the instructions ask for that server |
+| Mock server: "not running" | Choose **Start the server**, or start it from the project root with the command the block shows and choose **Check again**. An older `mock_tools.py` has no `/status`: pull the current version |
+| **Start the server** shows "Allow the panel to start the server" | The launcher is not installed for this browser. Run `python3 shared/install_launcher.py` from the project root, then choose the button again |
+| "a mock server that the panel did not start is running" | A server from a terminal uses the port. Stop it there with Ctrl+C, then choose **Start the server** |
+| Mock server: "serves UI-…" (yellow) | The server was started for another step. Choose **Restart for UI-…**, or stop it and start it with `--test` and this step, unless the instructions ask for that server |
 | A red message at the bottom | It says what went wrong and stays until you click it. "NOT SAVED" means the last change is not stored yet: change the text again, or leave the field, to retry |
 | The panel does not open, or the extension is missing | Check on `chrome://extensions` or `edge://extensions` that it is loaded and on. On a managed computer, ask whether unpacked extensions are allowed |
 
@@ -314,6 +338,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `activeTab` | Take a screenshot of a tab where you clicked the toolbar button |
 | `unlimitedStorage` | Keep the results |
 | `downloads` | Export, and Save file |
+| `nativeMessaging` (optional, asked on **Start the server**) | Start and stop the mock server through `shared/panel_launcher.py` |
 | `scripting`, and the sites you allow | Attach files, read the URL of the chat, and reach the scoring model and the mock server |
 
 ## Change it
@@ -324,7 +349,8 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `panel.css` | Colours, cards and the numbered steps, for light and dark |
 | `store.js`, `schema.sql` | DuckDB on OPFS |
 | `judge.js` | Prompt, request and checks for score recommendations. Raise `PROMPT_VERSION` when you change the prompt |
-| `mock.js` | Reads and clears the mock tool server, and turns its log into facts. Add a fact in `facts()` |
+| `mock.js` | Reads, clears, starts and stops the mock tool server, and turns its log into facts. Add a fact in `facts()` |
+| `../shared/panel_launcher.py`, `../shared/install_launcher.py` | The helper that the browser starts to run the mock server, and its setup |
 | `attach.js` | Puts a file into the assistant's page |
 | `markdown.js` | Shows READMEs, and turns pasted HTML into Markdown |
 | `overrides.json` | What the READMEs do not say in a regular way: the role of each file, chats to continue, tests to do first. `build_panel.py` explains the entries |

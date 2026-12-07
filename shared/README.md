@@ -12,6 +12,8 @@ python3 shared/mock_tools.py --test UI-10.1
 
 Only the tools of that step are offered. Stop the server with Ctrl+C.
 
+The [side panel](../extension/README.md#let-the-panel-start-the-server) can start and stop the server for you, after you run `python3 shared/install_launcher.py` once.
+
 ## Connect the assistant
 
 | Your platform accepts | Use |
@@ -63,4 +65,5 @@ Some faults cannot be produced reliably by asking a real model, such as a tool c
 | `loadgen.py` | Measures latency and throughput of a model endpoint (Part B, API-01 to API-05) |
 | `converse.py` | Sends the messages of a conversation automatically and times each turn (UI-09) |
 | `haystack.py` | Builds long documents with hidden facts (UI-09, API-03, API-04) |
+| `install_launcher.py`, `panel_launcher.py` | Let the side panel start and stop the mock server. Run `install_launcher.py` once; the browser runs the other |
 | `unpack_results.py` | Turns an export of the [side panel](../extension/README.md) into folders and a report. Run it with `uv`, which installs its one package, `duckdb` |

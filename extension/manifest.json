@@ -6,6 +6,7 @@
   "minimum_chrome_version": "121",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA9FYXLrFAYZZDCZXS9bdHQAIDZnsrTM31zN6o0nGvjFeZBfmRLmYozkCW341EycXTHPhXlshXHT0UT2Pngs1zchhJ+uUNl+9LeLwwf8/PzTzhHP3vZ6goCzkEiVHae412oipEGojwuZesr5knGii7FAe1lA2C3wB3UiowgO/9dO6EJVq34iVyyJQF2mymzP41DymUVyGapAmiGjn7H4VlIrrLkVnEICoU3dqw4IRscRWqrcDl1DNPI/tqlK5pe9O29FLLWYefNbQNrI9soXRD5h9Y89fp6ppKMjFpos7/U8YFqSgwlbUPKn6xA/15b+AFHI1SNknv5+DqSXZN2VuMwwIDAQAB",
   "permissions": ["activeTab", "sidePanel", "unlimitedStorage", "scripting", "downloads", "storage"],
+  "optional_permissions": ["nativeMessaging"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Open the evaluation panel" },
