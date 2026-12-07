@@ -18,7 +18,8 @@ const server = createServer(async (req, res) => {
   let body = ""; for await (const c of req) body += c;
   body = JSON.parse(body); asked.push(body);
   if (req.headers.authorization !== "Bearer test-key-123") return res.writeHead(401).end("{}");
-  const content = { "mock-prose": "I would say 4.", "mock-null": JSON.stringify({ ...answer, score: null }) }[body.model] ?? "```json\n" + JSON.stringify(answer) + "\n```";
+  if (body.model === "mock-missing") return res.writeHead(404).end("model not found");
+  const content = { "mock-prose": "I would say 4.", "mock-null": JSON.stringify({ ...answer, score: null }), "mock-test": '{"ok": true}' }[body.model] ?? "```json\n" + JSON.stringify(answer) + "\n```";
   res.setHeader("Content-Type", "application/json").end(JSON.stringify({ choices: [{ message: { content } }] }));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -121,7 +122,23 @@ try {
     await panel.locator("[name=url]").fill(`${site}/v1/`); await panel.locator("[name=model]").fill(model); await panel.locator("[name=key]").fill(key);
     await click(panel, "Save", 1); await status(panel, "Model settings saved"); await title(panel, "UI-01.1a");
   };
-  await click(panel, "Set up a model"); await setUp("mock-judge", "wrong"); assert.equal(asked.length, 0);
+  await click(panel, "Set up a model");
+  const tryOut = async (address, model, key, expected) => {
+    await panel.locator("[name=url]").fill(address); await panel.locator("[name=model]").fill(model); await panel.locator("[name=key]").fill(key);
+    assert.equal(await panel.locator("#test-result").textContent(), ""); await click(panel, "Test connection");
+    await panel.waitForFunction((t) => document.getElementById("test-result").textContent.includes(t), expected, { polling: 50 });
+  };
+  await tryOut(`${site}/v1`, "mock-judge", "wrong", "Check the API key");
+  await tryOut(`${site}/v1`, "mock-missing", "test-key-123", "Check the model name");
+  await tryOut("http://127.0.0.1:9/v1", "mock-judge", "test-key-123", "cannot reach 127.0.0.1:9");
+  await tryOut("http://example.com/v1", "mock-judge", "test-key-123", "must start with https://");
+  await tryOut(`${site}/v1`, "mock-prose", "test-key-123", "did not follow the request for JSON");
+  await tryOut(`${site}/v1/chat/completions`, "mock-test", "test-key-123", "Connected: mock-test answered in");
+  assert.equal(await panel.locator("#test-result").getAttribute("class"), "good");
+  assert.ok(asked.every((q) => q.messages.length === 1 && q.messages[0].content.startsWith("This is a connection test")));
+  assert.deepEqual(await panel.evaluate(async () => (await import("./judge.js")).settings()), { url: null, model: null, key: "" }); ok("connection test: explains each fault, sends no test data, saves nothing");
+  asked.length = 0;
+  await setUp("mock-judge", "wrong"); assert.equal(asked.length, 0);
   await click(panel, "Recommend a score"); await status(panel, "Check the API key"); ok("nothing is sent before you ask; wrong key is explained");
   await click(panel, "Settings"); await setUp("mock-prose", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "did not answer with JSON");
   await click(panel, "Settings"); await setUp("mock-judge", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "Recommendation saved");
@@ -254,7 +271,7 @@ try {
   execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });
   const second2 = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "report.md"), "utf8");
   for (const x of ["**2 of 157 sub-tests finished (1%).**", `- Also used: <${site}/chat/1>`, "- Messages copied from turns-32k: 2", "| UI-16.3 | a: needs score, b: not started, c: not started | unfinished |"]) assert.ok(second2.includes(x), x + second2.slice(0, 1500)); ok("report shows completeness, chats and messages");
-  assert.deepEqual(outside, []); ok("no request left the browser");
+  assert.deepEqual(outside, ["http://127.0.0.1:9/v1/chat/completions"]); ok("no request to other addresses, apart from the dead one in the connection test");
   console.log("all passed");
 } finally {
   await browser?.context.close().catch(() => {});

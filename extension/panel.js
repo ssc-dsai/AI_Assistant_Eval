@@ -145,8 +145,21 @@ async function judgeSummary() {
 }
 
 async function settingsView(back) {
-  const j = await judge.settings();
-  const form = h("form", { onsubmit: act(async (e) => {
+  const j = await judge.settings(), result = h("p", { id: "test-result", role: "status" });
+  let run = 0;                                                              // a result for values that have changed since is not shown
+  const test = button("Test connection", async () => {
+    if (!form.reportValidity()) return;
+    const mine = ++run, f = Object.fromEntries(new FormData(form)), tell = (text, className) => { if (mine === run) { result.textContent = text; result.className = className; } };
+    test.disabled = true;
+    try {
+      const url = judge.checkUrl(f.url), access = askAccess(url);           // ask directly, while the click still counts
+      tell("Testing…", "dim");
+      if (!(await access)) throw new Error("the panel needs access to this address to reach the model");
+      const r = await judge.testConnection({ url, model: f.model.trim(), key: f.key.trim() });
+      tell(`Connected: ${f.model.trim()} answered in ${r.seconds.toFixed(1)} s.${r.json ? "" : " It did not follow the request for JSON, so recommendations may fail."}`, r.json ? "good" : "bad");
+    } catch (e) { tell(`Not connected: ${e.message}`, "bad"); } finally { test.disabled = false; }
+  }, { id: "test" });
+  const form = h("form", { oninput: () => { run++; result.textContent = ""; }, onsubmit: act(async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form)), url = judge.checkUrl(f.url);
     if (!(await askAccess(url))) throw new Error("the panel needs access to this address to reach the model");
@@ -158,7 +171,7 @@ async function settingsView(back) {
     h("label", {}, "API key", h("input", { name: "key", type: "password", autocomplete: "off", value: j.key })),
     h("p", { className: "dim" }, "The key is kept in memory until you close the browser. It is never stored in the results or the export. Leave it empty if the endpoint needs none."),
     h("div", { className: "note" }, "When you ask for a recommendation, the reply, your notes, the answer key and the text files of that sub-test go to this address. Use an endpoint that your organization approves, and not the model you are testing."),
-    h("div", { className: "buttons" }, h("button", { className: "main" }, "Save"), button("Cancel", back)));
+    h("div", { className: "buttons" }, h("button", { className: "main" }, "Save"), test, button("Cancel", back)), result);
   return [h("h1", {}, "Model settings"), form];
 }
 

@@ -85,18 +85,36 @@ export function parse(content, reply) {
       quote_found: !text(f.quote) || squash(reply).includes(squash(f.quote)) })) };
 }
 
+/** Send messages and return the text of the answer. Errors say what to change. */
+async function chat({ url, model, key }, messages, seconds) {
+  const host = new URL(url).host;
+  let response;
+  try {
+    response = await fetch(`${url}/chat/completions`, { method: "POST", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(seconds * 1000),
+      headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ model, messages }) });
+  } catch (e) { throw new Error(e.name === "TimeoutError" ? `the model did not answer within ${seconds} seconds` : `cannot reach ${host}. Check the address and your network or VPN`); }
+  if (!response.ok) {
+    const hint = { 401: "Check the API key in the settings", 403: "Check the API key in the settings, and that it may use this model", 404: "Check the model name, and that the address is complete (it often ends in /v1)", 429: "The limit of this key is reached. Try again later" }[response.status];
+    const detail = (await response.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    throw new Error(`${host} answered ${response.status}. ${hint ?? ""}${detail && ![401, 403].includes(response.status) ? ` (${detail})` : ""}`.trim());
+  }
+  const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
+  if (typeof content !== "string") throw new Error(`${host} did not return a chat completion. Check that the address is that of an OpenAI-compatible API`);
+  return content;
+}
+
+/** Try settings before they are saved. Sends one short message and no test data. Returns the time in seconds and whether the model can answer in JSON. */
+export async function testConnection(settings) {
+  const start = performance.now(), content = await chat(settings, [{ role: "user", content: 'This is a connection test. Answer with this JSON object and nothing else: {"ok": true}' }], 60);
+  let json = false;
+  try { json = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)).ok === true; } catch { /* the model answered with something else */ }
+  return { seconds: (performance.now() - start) / 1000, json };
+}
+
 /** Ask for a recommendation and store it. */
 export async function recommend(t, s, a, earlier) {
   const { url, model, key } = await settings();
-  const messages = await buildMessages(t, s, a, earlier);
-  let response;
-  try {
-    response = await fetch(`${url}/chat/completions`, { method: "POST", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(180000),
-      headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ model, messages }) });
-  } catch (e) { throw new Error(e.name === "TimeoutError" ? "the model did not answer within 3 minutes" : `cannot reach ${new URL(url).host}`); }
-  if (!response.ok) throw new Error(`the model endpoint answered ${response.status}${[401, 403].includes(response.status) ? ". Check the API key in the settings" : `: ${(await response.text()).slice(0, 200)}`}`);
-  const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
-  if (typeof content !== "string") throw new Error("the endpoint did not return a chat completion");
+  const content = await chat({ url, model, key }, await buildMessages(t, s, a, earlier), 180);
   const r = parse(content, `${a.reply ?? ""}\n${a.notes ?? ""}`);
   await store.change("INSERT INTO recommendations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::TIMESTAMP)", store.newId(), a.id, model, new URL(url).host, PROMPT_VERSION, r.score, r.explanation,
     JSON.stringify({ confidence: r.confidence, findings: r.findings, check: r.check }), store.now());

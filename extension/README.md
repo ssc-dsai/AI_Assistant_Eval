@@ -56,6 +56,7 @@ After **Complete**, a model can recommend a score from 1 to 5 and explain it. It
 
 1. Choose **Set up a model** on the scoring page, or **Model settings** on the start page.
 2. Enter the address of an OpenAI-compatible endpoint (for example `https://your-gateway/v1`, or `http://localhost:11434/v1` for a local model), the model name and the API key. You enter the key again after you restart the browser.
+   **Test connection** tries these values before you save them. It sends one short message and no test data.
 3. On the scoring page, choose **Recommend a score**.
 
 - **What is sent:** the README text, answer key, scoring table and text input files of the sub-test, the reply and your notes. For a sub-test that continues another, also the earlier reply. Screenshots and images are not sent. Nothing is sent until you ask.
