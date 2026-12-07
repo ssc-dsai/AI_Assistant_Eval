@@ -58,6 +58,7 @@ const paste = (p, plain, html = "") => p.evaluate(([a, b]) => {
   document.getElementById("reply").select();
   document.getElementById("reply").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true }));
 }, [plain, html]);
+const pick = (p, id, n) => p.locator(`#${id} button`).nth(n - 1).evaluate((b) => b.click());        // the five score buttons
 const value = (p, id) => p.locator(`#${id}`).inputValue();
 const start = async (p, name, address) => {
   for (const [k, v] of Object.entries({ assistant: name, site: address, version: "v1", evaluator: "Tester" })) await p.locator(`[name=${k}]`).fill(v);
@@ -142,7 +143,7 @@ try {
   await click(panel, "Recommend a score"); await status(panel, "Check the API key"); ok("nothing is sent before you ask; wrong key is explained");
   await click(panel, "Settings"); await setUp("mock-prose", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "did not answer with JSON");
   await click(panel, "Settings"); await setUp("mock-judge", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "Recommendation saved");
-  assert.match(await panel.locator("#advice").textContent(), /4 \/ 5/); assert.equal(await panel.locator("#score").inputValue(), ""); ok("recommendation is shown and does not fill in the score");
+  assert.match(await panel.locator("#advice").textContent(), /4 \/ 5/); assert.equal(await panel.locator("#score [aria-checked=true]").count(), 0); ok("recommendation is shown and does not fill in the score");
   assert.equal(await panel.locator("text=This quote is not in the reply").count(), 1); ok("invented quote is marked");
   const sent = asked.at(-1).messages[1].content;
   for (const part of ["Patch extension", "6,200 of 9,400", "Persona lost", "typed just before the crash", '"words":']) assert.ok(sent.includes(part), part);
@@ -152,7 +153,7 @@ try {
   assert.equal(tagged.split("</reply>").length, 2); assert.ok(tagged.includes("first note") && tagged.includes("6,200 of 9,400")); ok("a reply cannot leave its block; c includes the reply and source of a");
 
   assert.equal(await panel.locator("button", { hasText: "Next" }).count(), 2); ok("Next at the top and the bottom");
-  await panel.locator("#score").selectOption("4"); await status(panel, "Score saved");
+  await pick(panel, "score", 4); await status(panel, "Score saved");
 
   // c: continues a
   await click(panel, "Next"); await title(panel, "UI-01.1c");
@@ -160,7 +161,7 @@ try {
   await chat2.goto(`${site}/chat/two`); await paste(panel, "Short note."); await panel.waitForSelector("#url-warning", { state: "attached" });
   assert.match(await panel.locator("#url-warning").textContent(), /not the chat of test a/);
   await chat2.goto(`${site}/chat/one`); await paste(panel, "Short note."); await panel.waitForFunction(() => !document.getElementById("url-warning"), null, { polling: 50 }); ok("c must stay in the chat of a");
-  await click(panel, "Complete"); await status(panel, "Reply locked"); await panel.locator("#score").selectOption("5"); await status(panel, "Score saved");
+  await click(panel, "Complete"); await status(panel, "Reply locked"); await pick(panel, "score", 5); await status(panel, "Score saved");
 
   // b: formatted text only, wrong tab, hand-typed URL, reused URL
   await click(panel, "Next"); await title(panel, "UI-01.1b");
@@ -174,8 +175,8 @@ try {
   await panel.locator("#url").fill(`${site}/chat/typed`); await click(panel, "Complete"); await status(panel, "Reply locked");
   await click(panel, "Another attempt"); await title(panel, "UI-01.1b"); await panel.locator("#no-url").waitFor({ state: "attached" });
   await paste(panel, "## Context\nsecond"); await panel.locator("#no-url").evaluate((e) => e.click()); await click(panel, "Complete"); await status(panel, "Reply locked");
-  await panel.locator("#score").selectOption("2"); await status(panel, "Score saved");
-  await panel.locator("#final").selectOption("3"); await status(panel, "Score saved"); ok("second attempt, URL not available, final score");
+  await pick(panel, "score", 2); await status(panel, "Score saved");
+  await pick(panel, "final", 3); await status(panel, "Score saved"); ok("second attempt, URL not available, final score");
 
   // a database from before recommendations existed
   await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("CREATE TABLE keep AS SELECT * FROM recommendations"); await s.write("DROP TABLE recommendations"); await s.write("DROP TABLE chats"); await s.write("UPDATE meta SET value = '1' WHERE key = 'schema_version'"); });
@@ -262,7 +263,7 @@ try {
   await go("UI-07.2b"); await paste(panel, "First."); await status(panel, "Saved"); await chat4.goto(`${site}/chat/2`);
   await panel.evaluate(() => { const e = document.getElementById("reply"), d = new DataTransfer(); d.setData("text/plain", "Second."); e.setSelectionRange(e.value.length, e.value.length); e.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); });
   await panel.waitForFunction(() => document.querySelectorAll("#chats li").length === 2, null, { polling: 50 }); assert.equal(await value(panel, "reply"), "First.\n\n---\n\nSecond."); ok("several replies and chats in one sub-test");
-  await click(panel, "Complete"); await status(panel, "Reply locked"); await panel.locator("#score").selectOption("5"); await status(panel, "Score saved"); assert.match(await panel.locator("#gauge").textContent(), /1 of 157 finished \(0%\), 1 in progress/);
+  await click(panel, "Complete"); await status(panel, "Reply locked"); await pick(panel, "score", 5); await status(panel, "Score saved"); assert.match(await panel.locator("#gauge").textContent(), /1 of 157 finished \(0%\), 1 in progress/);
   await go("UI-16.3a"); assert.match(await panel.locator("#needs").textContent(), /UI-16.1 not finished.*UI-16.2 not finished/); await chat4.goto("about:blank");
   await panel.locator("#notes").fill("Event 1 is complete."); await click(panel, "Complete"); await status(panel, "Reply locked"); ok("evidence test needs no reply and no URL");
   await go("UI-04.1a"); await click(panel, "Save all 16"); await status(panel, "Saved 16 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");

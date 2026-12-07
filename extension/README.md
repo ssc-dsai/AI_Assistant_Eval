@@ -25,15 +25,17 @@ After an update or a change to a test, run `npm run build` again and reload the 
 3. Use **Attach** for the files and check that they appear. If they do not, use **Save file** and the assistant's own upload button.
 4. Use **Copy prompt**, paste it into the assistant and send it. The panel never sends anything.
 5. Copy the reply with the assistant's **Copy** button and paste it into the panel. Text that you select by hand loses headings and lists. The panel rebuilds them and marks the reply.
-6. Check the URL of the chat. The panel reads it from the tab in front when you paste. If the assistant has no URL for each chat, tick **not available**.
+6. Check the URL of the chat. The panel reads it from the tab in front when you paste. If the assistant has no URL for each chat, tick **Not available**.
 7. Optional: choose **Take screenshot** to save the visible part of the tab in front. If the browser refuses, click the extension's toolbar button once while that tab is in front. The permission ends when the tab goes to another site.
-8. Choose **Complete**. The reply is locked, and the answer key and scoring table appear. Enter a score.
+8. Choose **Complete and score**. The reply is locked, and the answer key and scoring table appear. Choose a score from 1 to 5: the panel shows what that score means in this step.
 
 The panel saves as you work. **Save and pause** returns to the start page, where **Resume** opens the sub-test you were in. Closing the panel or the browser is also safe once the status line says "Saved".
 
 A sub-test that continues the chat of another comes directly after it, so UI-01.1 runs a, c, b. The letters are those of the rubric.
 
 The gauge at the top shows how complete the session is, and each domain has its own. Green is finished: scored or N/A. Orange is in progress: started, blocked or not scored yet.
+
+Each sub-test is a page of five numbered steps: prepare, run the test, record the reply, add notes and evidence, finish. Each step says what to do and why.
 
 Choose **N/A** if the assistant does not have the feature, or **Blocked** if something prevented the test. For a repeat, choose **Another attempt**. After two or more completed attempts, you enter the final score yourself.
 
@@ -52,7 +54,7 @@ Many steps need more than the panel, such as the mock server, an administrator o
 
 ## Let a model recommend a score
 
-After **Complete**, a model can recommend a score from 1 to 5 and explain it. It lists each requirement with a quote from the reply, and says what to check by hand. **It never fills in the score: you decide.**
+After **Complete and score**, a model can recommend a score from 1 to 5 and explain it. It lists each requirement with a quote from the reply, and says what to check by hand. **It never fills in the score: you decide.**
 
 1. Choose **Set up a model** on the scoring page, or **Model settings** on the start page.
 2. Enter the address of an OpenAI-compatible endpoint (for example `https://your-gateway/v1`, or `http://localhost:11434/v1` for a local model), the model name and the API key. You enter the key again after you restart the browser.
