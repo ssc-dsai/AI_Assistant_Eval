@@ -15,7 +15,25 @@ Before you start, set the interface language to **Français (Canada)**, then sig
 
 Purpose: Checks that every menu, settings page and dialog is in Canadian French.
 
-Open every menu, settings page and dialog. Fill in the rows marked `a`.
+You check the assistant's own screens, not its answers. Send no prompt and attach no file.
+
+1. Set the interface language to **Français (Canada)**, then sign out and in again. If the assistant offers no French, record that and stop here.
+2. Open the checklist and use only the 13 rows marked `a`. The side panel shows them in section 3. Without the panel, use `answer-key/ui-checklist.csv`.
+3. Find each item in the assistant. Take a screenshot of each menu, page and dialog, with its text in view:
+
+   | Items | Where to look |
+   |---|---|
+   | New chat, Search, History, Settings | Sidebar and main menu |
+   | Send, Upload | Message box. If a button has only an icon, point at it to see its label |
+   | Share, Delete, Download | Menu of an existing chat, or of a file or reply |
+   | Cancel | The dialog that asks you to confirm a deletion. Choose Cancel there |
+   | Sign out | Account menu |
+   | Dates, Numbers | Chat history, file details, and usage or account pages |
+
+4. Take a screenshot of the other menus, settings pages and dialogs too, and look for other text in English.
+5. Fill in the result of each row (`pass`, `fail` or `not present`) and the wording you saw. In the side panel, a model can draft this from your screenshots: correct the draft, then confirm it.
+
+An item passes if it is in natural Canadian French, even if the checklist does not list that wording. It fails if it is in English or uses a term that the checklist rejects. Use `not present` if the assistant does not have the item. Also record any other English text you found.
 
 ## b. Tool and agent statuses
 

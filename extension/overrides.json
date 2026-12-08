@@ -6,7 +6,7 @@
     "b": { "chat": "Start a new chat for the first three messages, and another one for the control question." }
   },
   "UI-03.1": {
-    "step": { "worksheets": ["ui-checklist.csv"] },
+    "step": { "checklist": "ui-checklist.csv" },
     "a": { "files": [], "evidence": true, "chat": "This test looks at the interface. It needs no chat." },
     "b": { "files": ["guide-teletravail.md", "demandes-mensuelles.csv"] },
     "c": { "files": [], "evidence": true }

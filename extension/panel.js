@@ -1,4 +1,5 @@
 import { attach } from "./attach.js";
+import * as checks from "./checklist.js";
 import { h, link } from "./dom.js";
 import * as judge from "./judge.js";
 import { fromClipboard, render } from "./markdown.js";
@@ -179,7 +180,7 @@ async function settingsView(back) {
       tell("Testing…", "dim");
       if (!(await access)) throw new Error("the panel needs access to this address to reach the model");
       const r = await judge.testConnection({ url, model: f.model.trim(), key: f.key.trim() });
-      tell(`Connected: ${f.model.trim()} answered in ${r.seconds.toFixed(1)} s.${r.json ? "" : " It did not follow the request for JSON, so recommendations may fail."}`, r.json ? "good" : "bad");
+      tell(`Connected: ${f.model.trim()} answered in ${r.seconds.toFixed(1)} s.${r.json ? "" : " It did not follow the request for JSON, so recommendations may fail."} ${r.pictures ? "It can read pictures." : "It did not read a test picture, so it cannot draft a checklist from screenshots."}`, r.json ? "good" : "bad");
     } catch (e) { tell(`Not connected: ${e.message}`, "bad"); } finally { test.disabled = false; }
   }, { id: "test" });
   const form = h("form", { oninput: () => { run++; result.textContent = ""; }, onsubmit: act(async (e) => {
@@ -192,11 +193,11 @@ async function settingsView(back) {
   }) }, field("Address of the endpoint", h("input", { name: "url", type: "url", required: true, value: j.url ?? "", placeholder: "https://…/v1" }), "An OpenAI-compatible API. The address often ends in /v1, for example https://your-gateway/v1, or http://localhost:11434/v1 for a local model."),
     field("Model", h("input", { name: "model", required: true, autocomplete: "off", value: j.model ?? "", placeholder: "Name of the model, as the endpoint knows it" }), "Choose a model other than the one you are testing."),
     field("API key", h("input", { name: "key", type: "password", autocomplete: "off", value: j.key }), "Kept in this browser profile on this computer, also after a restart. It is never stored in the results or the export. To remove it, empty this field and save. Leave it empty if the endpoint needs none.", true),
-    h("div", { className: "note" }, h("strong", {}, "What is sent, and when"), "Only when you ask for a recommendation: the reply, your notes, the answer key and the text files of that sub-test go to this address. Screenshots are not sent. Use an endpoint that your organization approves."),
-    h("div", { className: "info" }, h("strong", {}, "Try it before you save"), "Test connection sends one short message and no test data.", h("div", { className: "buttons" }, test), result),
+    h("div", { className: "note" }, h("strong", {}, "What is sent, and when"), "Only when you ask. For a recommendation: the reply, your notes, the checklist, the answer key and the text files of that sub-test. For a draft of a checklist: the screenshots that you choose, after you have seen them. Use an endpoint that your organization approves."),
+    h("div", { className: "info" }, h("strong", {}, "Try it before you save"), "Test connection sends two short messages, one with a small picture of a number, and no test data.", h("div", { className: "buttons" }, test), result),
     h("div", { className: "buttons" }, h("button", { className: "main" }, "Save settings"), button("Cancel", back)));
   return [h("p", { className: "eyebrow" }, "Scoring help · optional"), h("h1", {}, "Model settings"),
-    h("p", { className: "lead" }, "Connect a model that recommends a score for each reply and explains it. The recommendation is a second opinion: it never fills in the score."), h("div", { className: "card" }, form)];
+    h("p", { className: "lead" }, "Connect a model that recommends a score for each reply and explains it. The recommendation is a second opinion: it never fills in the score. A model that can read pictures can also draft a checklist from your screenshots."), h("div", { className: "card" }, form)];
 }
 
 /** The section on the scoring page. The recommendation never fills in the score. */
@@ -221,7 +222,7 @@ async function recommendation(t, s, a) {
         f.quote && h("blockquote", {}, f.quote), !f.quote_found && h("div", { className: "bad" }, "This quote is not in the reply.")))) ],
       r.check.length > 0 && [h("h3", {}, "Check by hand"), hint("The model could not judge these points. Look at them yourself."), h("ul", {}, r.check.map((c) => h("li", {}, c)))]],
     h("div", { className: "buttons" }, ready && ask, button(ready ? "Settings" : "Set up a model", () => show(settingsView, () => show(testView, t, s, a.number)))),
-    ready && hint(`Sends the reply, your notes, the answer key and the text files to ${new URL(j.url).host}. Screenshots are not sent.`),
+    ready && hint(`Sends the reply, your notes, ${s.checklist.length ? "the checklist, " : ""}the answer key and the text files to ${new URL(j.url).host}. Screenshots are not sent.`),
     ].flat(Infinity).filter(Boolean));
   }
   await draw();
@@ -377,15 +378,15 @@ async function mockServer(t, current, attempt) {
 }
 
 async function workView(t, s, existing, attempts) {
-  let a = existing, creating, timer, dirty = false;
+  let a = existing, creating, timer, dirty = false, list = null;
   const files = h("div"), warning = h("div"), converted = h("div");
   const prompts = (s.body.match(/```text/g) ?? []).length, several = prompts > 1 || s.send.length > 0 || !!s.chat;        // more than one reply to paste
   const chats = h("div");
-  const reply = h("textarea", { className: "reply", id: "reply", value: a?.reply ?? "", placeholder: s.evidence ? "Describe what you saw, or paste the log, trace or reply." : several ? "Paste each reply here, one after the other." : "Paste the reply here." });
+  const reply = h("textarea", { className: "reply", id: "reply", value: a?.reply ?? "", placeholder: s.evidence && s.checklist.length ? "Anything the checklist does not cover, such as other text in the wrong language." : s.evidence ? "Describe what you saw, or paste the log, trace or reply." : several ? "Paste each reply here, one after the other." : "Paste the reply here." });
   const notes = h("textarea", { id: "notes", value: a?.notes ?? "", placeholder: "Anything a reviewer should know: what you checked, what went wrong, how long it took." });
   const url = h("input", { id: "url", type: "url", value: a?.final_url ?? "", placeholder: "Filled in when you paste the reply" });
   let recorded;                                                                 // the step that turns green when it has what Complete needs
-  const mark = () => recorded?.classList.toggle("done", !!(reply.value.trim() || (s.evidence && notes.value.trim())) && !!(s.evidence || url.value.trim() || noUrl.checked));
+  const mark = () => recorded?.classList.toggle("done", !!(reply.value.trim() || (s.evidence && (notes.value.trim() || list?.filled()))) && !list?.unconfirmed() && !!(s.evidence || url.value.trim() || noUrl.checked));
   const noUrl = h("input", { id: "no-url", type: "checkbox", checked: !!a?.url_unavailable });
   const state = { converted: !!a?.reply_converted, edited: !!a?.url_edited };
 
@@ -408,7 +409,7 @@ async function workView(t, s, existing, attempts) {
     } catch (e) { dirty = true; throw new Error(`NOT SAVED. ${e.message}`); }
   }
   const touch = () => { dirty = true; mark(); say("Saving…"); clearTimeout(timer); timer = setTimeout(act(save), 500); };
-  leave = async () => { watch?.dispose(); await save(); };
+  leave = async () => { watch?.dispose(); await list?.flush(); await save(); };
 
   async function checkUrl() {
     const others = await store.all("SELECT step, sub, final_url FROM attempts WHERE session_id = ? AND id <> ? AND final_url IS NOT NULL", session.id, a?.id ?? "");
@@ -459,7 +460,7 @@ async function workView(t, s, existing, attempts) {
   }
   /** Add a line to the notes, once. */
   const remark = (text) => { if (notes.value.includes(text)) return; notes.value = `${notes.value.trim() ? `${notes.value.trimEnd()}\n` : ""}${text}`; touch(); };
-  const drawFiles = async () => files.replaceChildren(...(a ? await savedFiles(a.id, drawFiles) : []));
+  const drawFiles = async () => { files.replaceChildren(...(a ? await savedFiles(a.id, drawFiles) : [])); await list?.refresh(); };
 
   const pasteFiles = (e) => {
     const list = [...e.clipboardData.files];
@@ -494,11 +495,13 @@ async function workView(t, s, existing, attempts) {
 
   async function finish(newStatus, reason = null) {
     if (newStatus === "complete") {
-      if (!reply.value.trim() && !notes.value.trim()) throw new Error("paste the reply or write down what you saw, or choose N/A or Blocked");
+      if (list?.unconfirmed()) throw new Error("check the drafted rows of the checklist, then choose Confirm");
+      if (!reply.value.trim() && !notes.value.trim() && !(s.evidence && list?.filled())) throw new Error("paste the reply or write down what you saw, or choose N/A or Blocked");
       if (!url.value || url.value === a?.start_url) await readUrl();               // some assistants assign the address late
       if (!url.value.trim() && !noUrl.checked && !s.evidence) throw new Error("enter the URL of the chat, or tick \"not available\"");
     }
     dirty = true;
+    await list?.flush();
     await save();
     if (a) await watch.finish();
     const remark = newStatus === "complete" && server ? await server.finish() : "";
@@ -518,6 +521,9 @@ async function workView(t, s, existing, attempts) {
   await drawFiles(); await drawChats(); await checkUrl(); showConverted();
   const drop = { ondragover: (e) => e.preventDefault(), ondrop: act((e) => { e.preventDefault(); return addFiles([...e.dataTransfer.files]); }) };
   const what = s.evidence ? "what you saw" : several ? "the replies" : "the reply";
+  if (s.checklist.length) list = await checks.checklist({ list: s.checklist, current: () => a, attempt, changed: mark, button, say,
+    host: async () => { const j = await judge.settings(); return j.url && j.model ? new URL(j.url).host : null; }, draft: (pictures) => judge.draftChecklist(s, pictures), setUp: () => show(settingsView, () => show(testView, t, s)),
+    add: (lines) => { const fresh = lines.filter((x) => !reply.value.includes(x)); if (fresh.length) { reply.value = [reply.value.trimEnd(), ...fresh].filter(Boolean).join("\n"); touch(); } else say("These are in the record already."); } });
   const server = t.also.includes("mock server") ? await mockServer(t, () => a, attempt) : null;
   const prepare = [needs.length > 0 && h("div", { className: "note", id: "needs" }, h("strong", {}, "Do these first: "), needs, hint("This sub-test uses their results.")),
     h("div", { className: s.continues || s.chat ? "note" : "info", id: "chat" }, s.chat ?? (s.continues ? `Stay in the chat of test ${s.continues}.` : "Start a new chat."), before && [" ", link(before.final_url, `Open the chat of test ${s.continues}`)]),
@@ -527,17 +533,17 @@ async function workView(t, s, existing, attempts) {
     fileSet("Files to load before the test", "Load these where the setup says, such as a document repository. Do not attach them to the chat.", t.step, s.setup_files),
     fileSet("Worksheets", "Forms to fill in during the test. Add the finished file in step 3.", t.step, t.worksheets)];
   const step = section("run");
-  recorded = step(3, `Record ${what}`, s.evidence ? "The result of this sub-test comes from logs, settings or the interface. Describe it, or paste the log or trace."
+  const shots = h("div", { className: "drop", ...drop }, h("span", { className: "label" }, "Screenshots and output files ", !list && h("small", {}, "(optional)")),
+    h("div", { className: "buttons" }, button("Take screenshot", screenshot, { id: "screenshot" }),
+      h("label", { className: "button" }, "Add files", h("input", { type: "file", id: "add-files", className: "sr", multiple: true, onchange: act(async (e) => { await addFiles([...e.target.files]); e.target.value = ""; }) }))),
+    hint("The screenshot shows the visible part of the tab in front. You can also drop files here, or paste an image into the notes."), files);
+  recorded = step(3, `Record ${what}`, list ? "Take a screenshot of each menu, page or message that the checklist asks about. Then fill in the checklist, or let a model draft it from the screenshots." : s.evidence ? "The result of this sub-test comes from logs, settings or the interface. Describe it, or paste the log or trace."
     : `Copy ${several ? "each reply" : "the reply"} with the assistant's own Copy button and paste ${several ? "them" : "it"} here. That keeps headings and lists; text selected by hand loses them.`,
-    reply, converted,
+    list && [shots, list.box], list ? field(s.evidence ? "What else you saw" : "Replies", reply, "", s.evidence) : reply, converted,
     field(s.evidence ? "Address of the page or chat" : "Address of the chat", url, s.evidence ? "Lets a reviewer open the same page later. You can leave it empty." : "Lets a reviewer open the same chat later. The panel reads it from the tab in front when you paste.", s.evidence),
     h("div", { className: "buttons" }, button("Use the current tab", () => readUrl(true), { title: "Read the address again from the tab in front" })),
     h("label", { className: "check" }, noUrl, "Not available: this assistant has no address for each chat"), warning, chats, server?.record,
-    field("Notes", notes, "", !s.evidence),
-    h("div", { className: "drop", ...drop }, h("span", { className: "label" }, "Screenshots and output files ", h("small", {}, "(optional)")),
-      h("div", { className: "buttons" }, button("Take screenshot", screenshot, { id: "screenshot" }),
-        h("label", { className: "button" }, "Add files", h("input", { type: "file", id: "add-files", className: "sr", multiple: true, onchange: act(async (e) => { await addFiles([...e.target.files]); e.target.value = ""; }) }))),
-      hint("The screenshot shows the visible part of the tab in front. You can also drop files here, or paste an image into the notes."), files));
+    field("Notes", notes, "", !s.evidence || !!list), !list && shots);
   mark();
   return [step(1, "Prepare", "Get the assistant ready before you send anything.", prepare),
     step(2, "Follow the instructions", "Do this in the assistant. The panel never sends anything itself: you copy, paste and send.",
@@ -695,6 +701,7 @@ async function resultView(t, s, a, attempts, scored) {
     : "Starts this sub-test again with an empty record. This one is kept."));
   const saved = [a.reply && [h("h3", {}, s.evidence ? "What you saw" : "Reply"), replyBox(a.reply)],
     h("p", {}, h("strong", {}, "Chat: "), a.final_url ? link(a.final_url) : "no URL"), await chatList(a.id), await timing.times(a.id), a.notes && h("p", {}, h("strong", {}, "Notes: "), a.notes), await savedFiles(a.id)];
+  if (s.checklist.length) saved.unshift(await checks.finished(s.checklist, a.id));
   const captures = await captureList(a.id);
   if (captures.length) saved.push(h("h3", {}, "What reached the mock server"), hint("Measured by the mock tool server during the test. Compare it with the scoring table."), captures);
   // the comment of an attempt that could not run can still change; Blocked keeps one

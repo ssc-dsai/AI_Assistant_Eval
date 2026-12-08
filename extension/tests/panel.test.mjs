@@ -13,13 +13,18 @@ const source = dirname(dirname(fileURLToPath(import.meta.url))), root = dirname(
 const tmp = mkdtempSync(join(tmpdir(), "panel-test-"));
 const asked = [];                        // requests to the mock model
 const answer = { score: 4, confidence: "high", explanation: "Five of six rules hold.", findings: [{ requirement: "No bullets", verdict: "not met", quote: "line with ? marks", comment: "It has a list." }, { requirement: "Persona", verdict: "met", quote: "words that nobody wrote", comment: "" }], check: ["Count the mitigations"] };
+// a draft of the checklist of UI-03.1a: row 1 is wrong on purpose, row 3 has no picture, row 4 names a picture that was not sent
+const draft = { rows: [{ item: 1, result: "pass", seen: "Nouveau chat", picture: 1 }, { item: 2, result: "pass", seen: "Paramètres", picture: 2 }, { item: 3, result: "pass", seen: "Rechercher", picture: null }, { item: 4, result: "pass", seen: "Historique", picture: 9 }, { item: 5, result: "pass", seen: "Envoyer", picture: 1 }, { item: 6, result: "not seen", seen: "", picture: null }, { item: 14, result: "pass", seen: "Row of b", picture: 1 }], other: [{ picture: 2, text: "Upgrade plan" }] };
+let hold = false, release = () => {};   // lets a test act while the model is reading
 const server = createServer(async (req, res) => {
   if (!req.url.startsWith("/v1/")) return res.setHeader("Content-Type", "text/html").end(readFileSync(join(source, "tests/mock-chat.html")));
   let body = ""; for await (const c of req) body += c;
   body = JSON.parse(body); asked.push(body);
   if (req.headers.authorization !== "Bearer test-key-123") return res.writeHead(401).end("{}");
   if (body.model === "mock-missing") return res.writeHead(404).end("model not found");
-  const content = { "mock-prose": "I would say 4.", "mock-null": JSON.stringify({ ...answer, score: null }), "mock-test": '{"ok": true}' }[body.model] ?? "```json\n" + JSON.stringify(answer) + "\n```";
+  if (body.model === "mock-blind" && body.messages.some((m) => Array.isArray(m.content))) return res.writeHead(400).end("image input is not supported");
+  if (body.model === "mock-vision" && body.messages[0].role === "system" && body.messages[0].content.startsWith("You read screenshots")) { await new Promise((r) => { if (hold) release = r; else r(); }); return res.setHeader("Content-Type", "application/json").end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(draft) } }] })); }
+  const content = { "mock-vision": Array.isArray(body.messages[0].content) ? "7351" : '{"ok": true}', "mock-prose": "I would say 4.", "mock-null": JSON.stringify({ ...answer, score: null }), "mock-test": '{"ok": true}' }[body.model] ?? "```json\n" + JSON.stringify(answer) + "\n```";
   res.setHeader("Content-Type", "application/json").end(JSON.stringify({ choices: [{ message: { content } }] }));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -154,7 +159,9 @@ try {
   await tryOut(`${site}/v1`, "mock-prose", "test-key-123", "did not follow the request for JSON");
   await tryOut(`${site}/v1/chat/completions`, "mock-test", "test-key-123", "Connected: mock-test answered in");
   assert.equal(await panel.locator("#test-result").getAttribute("class"), "good");
-  assert.ok(asked.every((q) => q.messages.length === 1 && q.messages[0].content.startsWith("This is a connection test")));
+  assert.match(await panel.locator("#test-result").textContent(), /did not read a test picture/);
+  await tryOut(`${site}/v1`, "mock-vision", "test-key-123", "It can read pictures"); await tryOut(`${site}/v1`, "mock-blind", "test-key-123", "did not read a test picture");
+  assert.ok(asked.every((q) => q.messages.length === 1 && (q.messages[0].content[0].text ?? q.messages[0].content).startsWith("This is a connection test")));
   assert.deepEqual(await panel.evaluate(async () => (await import("./judge.js")).settings()), { url: null, model: null, key: "" }); ok("connection test: explains each fault, sends no test data, saves nothing");
   asked.length = 0;
   await setUp("mock-judge", "wrong"); assert.equal(asked.length, 0);
@@ -203,7 +210,7 @@ try {
   // a database from before recommendations existed
   await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("CREATE TABLE keep AS SELECT * FROM recommendations"); await s.write("DROP TABLE recommendations"); await s.write("DROP TABLE chats"); await s.write("UPDATE meta SET value = '1' WHERE key = 'schema_version'"); });
   await panel.reload(); await panel.waitForSelector("#resume");
-  assert.deepEqual(await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("INSERT INTO recommendations SELECT * FROM keep"); await s.write("DROP TABLE keep"); return [await s.getMeta("schema_version"), (await s.all("SELECT count(*)::INTEGER AS n FROM attempts"))[0].n]; }), ["4", 4]); ok("older database is upgraded without loss");
+  assert.deepEqual(await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("INSERT INTO recommendations SELECT * FROM keep"); await s.write("DROP TABLE keep"); return [await s.getMeta("schema_version"), (await s.all("SELECT count(*)::INTEGER AS n FROM attempts"))[0].n]; }), ["5", 4]); ok("older database is upgraded without loss");
   await panel.locator("#resume").evaluate((b) => b.click()); await title(panel, "UI-01.1b");
 
   // pause with text that was typed a moment ago
@@ -320,12 +327,43 @@ try {
   await click(panel, "Complete"); await status(panel, "Reply locked"); await pick(panel, "score", 5); await status(panel, "Score saved"); assert.match(await panel.locator("#gauge").textContent(), /1 of 157 finished \(0%\), 1 in progress/);
   await go("UI-16.3a"); assert.match(await panel.locator("#needs").textContent(), /UI-16.1 not finished.*UI-16.2 not finished/); await chat4.goto("about:blank");
   await panel.locator("#notes").fill("Event 1 is complete."); await click(panel, "Complete"); await status(panel, "Reply locked"); ok("evidence test needs no reply and no URL");
+
+  // UI-03.1a: a checklist that a model drafts from screenshots
+  await go("UI-03.1a"); assert.equal(await panel.locator(".check-row").count(), 13); assert.ok(await panel.locator("#draft-setup").count()); ok("checklist: the 13 rows of this sub-test, also without a model");
+  const row = (n) => panel.locator(".check-row").nth(n - 1), rowState = (n) => row(n).evaluate((e) => [e.querySelector("select").value, e.querySelector("input").value]), choose = (n, v) => row(n).locator("select").evaluate((e, x) => { e.value = x; e.dispatchEvent(new Event("change")); }, v);
+  await panel.evaluate(async (url) => (await import("./judge.js")).saveSettings({ url, model: "mock-blind", key: "test-key-123" }), `${site}/v1`);
+  await go("UI-03.1a"); assert.ok(await panel.locator("#draft").isDisabled());
+  await panel.locator("#add-files").setInputFiles(["menu", "private", "settings"].map((name) => ({ name: `${name}.png`, mimeType: "image/png", buffer: png }))); await status(panel, "Saved 3 file");
+  await choose(2, "fail"); await row(2).locator("input").fill("Settings"); await status(panel, "Saved");
+  asked.length = 0; await click(panel, "Draft from screenshots"); await panel.waitForSelector("#choose", { state: "attached" }); assert.equal(asked.length, 0); assert.equal(await panel.locator("#choose img").count(), 3);
+  await panel.locator("#choose input").nth(1).evaluate((e) => e.click()); assert.equal(await panel.locator("#send-pictures").textContent(), `Send 2 pictures to ${new URL(site).host}`); ok("checklist: pictures are shown before anything is sent");
+  await click(panel, "Send 2 pictures"); await status(panel, "may not accept pictures"); ok("checklist: a model without vision is explained");
+  assert.deepEqual(await panel.locator("#choose input").evaluateAll((l) => l.map((e) => e.checked)), [true, false, true]);
+  await panel.evaluate(async (url) => (await import("./judge.js")).saveSettings({ url, model: "mock-vision", key: "test-key-123" }), `${site}/v1`);
+  asked.length = 0; hold = true; await click(panel, "Send 2 pictures"); for (let i = 0; i < 100 && !asked.length; i++) await new Promise((r) => setTimeout(r, 50));
+  await choose(5, "fail"); await new Promise((r) => setTimeout(r, 200)); hold = false; release(); await status(panel, "1 row drafted");
+  const pictureParts = asked[0].messages[1].content.filter((c) => c.type === "image_url"); assert.equal(pictureParts.length, 2); assert.ok(pictureParts.every((c) => c.image_url.url.startsWith("data:image/jpeg;base64,")));
+  assert.ok(asked[0].messages[1].content[0].text.includes("1. Navigation, New chat. Good: Nouvelle conversation") && !asked[0].messages[1].content[0].text.includes("Web search running")); ok("checklist: only the chosen pictures and the rows of this sub-test are sent");
+  assert.deepEqual(await rowState(1), ["fail", "Nouveau chat"]); ok("checklist: rejected wording fails, whatever the model says");
+  assert.deepEqual([await rowState(2), await rowState(5)], [["fail", "Settings"], ["fail", ""]]); ok("checklist: a draft keeps what the assessor entered, also while the model was reading");
+  assert.deepEqual([await rowState(3), await rowState(4), await rowState(6)], [["", ""], ["", ""], ["", ""]]); ok("checklist: no result without a picture that was sent");
+  await click(panel, "Show picture 1"); assert.equal(await row(1).locator("img").getAttribute("alt"), "menu.png");
+  await click(panel, "Complete"); await status(panel, "check the drafted rows"); ok("checklist: Complete needs your confirmation of the draft");
+  await click(panel, "Draft again"); assert.deepEqual(await panel.locator("#choose input").evaluateAll((l) => l.map((e) => e.checked)), [true, false, true]); await click(panel, "Cancel"); ok("checklist: a picture that was left out stays left out");
+  await click(panel, "Confirm 1 row"); await status(panel, "Checklist confirmed"); await click(panel, "Add to the record"); await status(panel, "Saved"); assert.equal(await value(panel, "reply"), "- “Upgrade plan” (settings.png)");
+  await choose(6, "not present"); await row(3).locator("input").fill("Rechercher"); await choose(3, "pass"); await click(panel, "Complete"); await status(panel, "Reply locked");
+  assert.match(await panel.locator("#checked").textContent(), /1 of 13 rows pass, 3 fail, 1 not present, 8 not checked/); assert.equal(await panel.locator("#checked select").count(), 0); ok("checklist: part of the locked record, with the text typed a moment before");
+  const judged = await panel.evaluate(async () => { const j = await import("./judge.js"), s = await import("./store.js"), t = (await (await fetch("data/tests.json")).json()).steps.find((x) => x.step === "UI-03.1"); const [a] = await s.all("SELECT * FROM attempts WHERE step = 'UI-03.1'"); return (await j.buildMessages(t, t.subs[0], a))[1].content; });
+  assert.ok(typeof judged === "string" && judged.includes('- Navigation, New chat: fail; wording seen: "Nouveau chat" (menu.png)')); ok("checklist: goes to the scoring model as text, without pictures");
+  await go("UI-03.1c"); assert.equal(await panel.locator(".check-row").count(), 5);
   await go("UI-04.1a"); await click(panel, "Save all 16"); await status(panel, "Saved 16 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
-  await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 2 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
+  await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 3 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
   await click(panel, "Export"); await status(panel, "Exported");
   execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });
   const second2 = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "report.md"), "utf8");
   for (const x of ["**2 of 157 sub-tests finished (1%).**", `- Also used: <${site}/chat/1>`, "- Messages copied from turns-32k: 2", "| UI-16.3 | a: needs score, b: not started, c: not started | unfinished |"]) assert.ok(second2.includes(x), x + second2.slice(0, 1500)); ok("report shows completeness, chats and messages");
+  for (const x of ["| Navigation: New chat | fail | Nouveau chat | 1-menu.png | model, confirmed |", "| Navigation: Settings | fail | Settings |  | assessor |", "from 1-menu.png, 3-settings.png"]) assert.ok(second2.includes(x), x + second2.slice(second2.indexOf("**Checklist**"), second2.indexOf("**Checklist**") + 1500));
+  const filledIn = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "UI-03.1/a-attempt-1/checklist.csv"), "utf8"); assert.ok(filledIn.includes("New chat; Nouveau chat,fail,Nouveau chat; 1-menu.png")); ok("report has the checklist, and the worksheet is filled in");
   assert.deepEqual(outside, ["http://127.0.0.1:9/v1/chat/completions"]); ok("no request to other addresses, apart from the dead one in the connection test");
   console.log("all passed");
 } finally {

@@ -13,7 +13,8 @@ to show; the panel shows that line above the instructions. extension/overrides.j
   chat       text to show instead of "Start a new chat"
   evidence   true if the result comes from logs, settings or the interface, so there may be no reply and no chat
   needs      steps or sub-tests to do first
-"step" holds setup and needs for all sub-tests, "worksheets" (files in answer-key/ to fill in during the test) and
+"step" holds setup and needs for all sub-tests, "worksheets" (files in answer-key/ to fill in during the test),
+"checklist" (a .csv in answer-key/ that the panel shows as a form; its rows belong to the sub-test in the column "sub_test") and
 "hide_keys" (files in answer-key/ that only scripts use). "UI-04.5/name" takes a file from another step, a name with a
 final "/" a whole folder, and "name.zip" the folder of that name as an archive.
 """
@@ -33,7 +34,7 @@ from common import ROOT, UI, test_dir
 OUT = ROOT / "extension" / "data"
 SUB = re.compile(r"([a-z])\. (.+)")
 RULES = {"files", "setup", "send", "continues", "chat", "evidence", "needs"}
-STEP_RULES = {"setup", "needs", "worksheets", "hide_keys"}
+STEP_RULES = {"setup", "needs", "worksheets", "checklist", "hide_keys"}
 
 
 class BuildError(Exception):
@@ -72,6 +73,17 @@ def answer_key(folder, letter, hidden):
                 text = "\n\n".join([general] * bool(general) + [f"## {h}\n\n{b}" for h, b in parts_of_key if not SUB.match(h) or h[0] == letter])
         parts.append({"name": name, "markdown": f.suffix == ".md", "text": text})
     return parts
+
+
+def checklist(path, letters):
+    """The rows of a checklist for each sub-test. Their numbers are those of the rows in the file."""
+    rows = {x: [] for x in letters}
+    with path.open(newline="", encoding="utf-8") as fh:
+        for i, r in enumerate(csv.DictReader(fh), 1):
+            if r["sub_test"] not in rows:
+                raise BuildError(f"{path.name}: row {i} belongs to no sub-test")
+            rows[r["sub_test"]].append({"item": i, "area": r["area"], "what": r["what_to_check"], "accept": next(v for k, v in r.items() if k.startswith("acceptable")), "reject": r["reject_if_seen"]})
+    return rows
 
 
 def in_running_order(subs):
@@ -162,6 +174,7 @@ def build_step(step, overrides):
     worksheets = [files.add(f"worksheets/{n}", folder / "answer-key" / n) for n in general.get("worksheets", [])]
     result = {"step": step, "title": re.sub(r"^# \S+ — ", "", title), "about": about.strip(),
               "setup": "\n\n".join(f"## {h}\n\n{b}" for h, b in found if h != "Scoring" and not SUB.match(h)), "scoring": scoring[0], "worksheets": worksheets, "subs": []}
+    checks = checklist(folder / "answer-key" / general["checklist"], letters) if "checklist" in general else {}
     for m, body in subs:
         letter, rule = m[1], overrides.get(m[1], {})
         purpose = re.match(r"Purpose: (.+)\n*", body)
@@ -176,7 +189,7 @@ def build_step(step, overrides):
         if rule.get("continues") and rule["continues"] not in letters[:letters.index(letter)]:
             raise BuildError(f"{step}{letter}: can only continue an earlier sub-test")
         key = answer_key(folder / "answer-key", letter, general.get("hide_keys", [])) if (folder / "answer-key").exists() else []
-        result["subs"].append({"sub": letter, "title": m[2], "purpose": purpose[1].strip(), "body": body, "continues": rule.get("continues"), "chat": rule.get("chat"), "evidence": rule.get("evidence", False),
+        result["subs"].append({"sub": letter, "title": m[2], "purpose": purpose[1].strip(), "body": body, "continues": rule.get("continues"), "chat": rule.get("chat"), "evidence": rule.get("evidence", False), "checklist": checks.get(letter, []),
                                "needs": general.get("needs", []) + rule.get("needs", []), "key": key, "files": [f for n in names for f in files.offer(n)],
                                "setup_files": [f for n in general.get("setup", []) + rule.get("setup", []) for f in files.offer(n)], "send": [files.messages(n) for n in rule.get("send", [])]})
     result["subs"] = in_running_order(result["subs"])

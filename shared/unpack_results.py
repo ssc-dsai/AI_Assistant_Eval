@@ -10,6 +10,7 @@
 Each session gets its own folder with report.md and, for each attempt, the reply and the files.
 """
 import argparse
+import csv
 import json
 import re
 import subprocess
@@ -93,6 +94,32 @@ def advice(db, attempt):
     return out
 
 
+def checklist(db, attempt, test, place, names):
+    """The checklist of an attempt: the worksheet of the test, filled in as checklist.csv, and its rows for the report."""
+    found = {r["item"]: r for r in rows(db, "SELECT * FROM checks WHERE attempt_id = ? AND result IS NOT NULL", attempt["id"])} if has(db, "checks") else {}
+    source = next((test / "answer-key").glob("*checklist*.csv"), None)
+    if not found or not source:
+        return []
+    with source.open(newline="", encoding="utf-8") as fh:
+        sheet = [(i, r) for i, r in enumerate(csv.DictReader(fh), 1) if r["sub_test"] == attempt["sub"]]
+    out = ["", f"**Checklist** ([checklist.csv]({place.parent.name}/{place.name}/checklist.csv)): {sum(r['result'] == 'pass' for r in found.values())} of {len(sheet)} rows pass", "", "| Row | Result | Wording seen | Picture | Filled in by |", "|---|---|---|---|---|"]
+    for i, r in sheet:
+        c = found.get(i, {})
+        draft = json.loads(c["drafted"]) if c.get("drafted") else None
+        by = "" if not c else "assessor" if not draft else "model, **not confirmed**" if not c["confirmed"] else "model, confirmed" if (draft["result"], draft["seen"]) == (c["result"], c["seen"]) else f"assessor; the draft said {draft['result']}, {cell(draft['seen'])}"
+        picture = names.get(c.get("picture"), "")
+        r["result"], r["evidence"] = c.get("result") or "", "; ".join(x for x in (c.get("seen"), picture) if x)
+        out.append(f"| {cell(r['area'])}: {cell(r['what_to_check'])} | {r['result'] or 'not checked'} | {cell(c.get('seen'))} | {picture} | {by} |")
+    with (place / "checklist.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, sheet[0][1].keys())
+        w.writeheader()
+        w.writerows(r for _, r in sheet)
+    for d in rows(db, "SELECT * FROM drafts WHERE attempt_id = ? ORDER BY created_at", attempt["id"]):
+        sent = [names.get(p["id"], p["name"]) for p in json.loads(d["pictures"]) if p["sent"]]
+        out += ["", f"Drafted by {cell(d['model'])} ({cell(d['endpoint'])}, prompt {d['prompt_version']}) from {', '.join(sent)}"]
+    return out
+
+
 def unpack(db, s, out):
     folder = out / safe(f"{s['assistant']}-{s['started_at']:%Y%m%d-%H%M}-{s['id'][:8]}")
     if folder.exists():
@@ -137,10 +164,11 @@ def unpack(db, s, out):
                                    + f", started by {t['started_by']}, {how.get(t['stopped_by'], 'stopped')}" + (f"; {t['after_sent']:.1f} s after the last click or Enter in the assistant" if t["after_sent"] is not None else ""))
             if a["notes"]:
                 details.append(f"- Notes: {cell(a['notes'])}")
-            captures = []
+            captures, names = [], {}
             for i, f in enumerate(rows(db, "SELECT * FROM files WHERE attempt_id = ? ORDER BY added_at", a["id"]), 1):
                 target = place / f"{i}-{safe(f['name'])}"
                 target.write_bytes(f["data"])
+                names[f["id"]] = target.name
                 details.append(f"- File: [{target.name}]({target.relative_to(folder).as_posix()})")
                 if f["name"].startswith("mock-server-") and f["name"].endswith(".json"):
                     captures.append((target.name, json.loads(bytes(f["data"]))))
@@ -151,6 +179,7 @@ def unpack(db, s, out):
                 result = check(step, test, a["sub"], reply) if a["status"] == "complete" else None
                 if result:
                     details += ["", "````text", result, "````"]
+            details += checklist(db, a, test, place, names)
             for name, c in captures:      # what the side panel read from the mock tool server, with the facts it derived
                 details += ["", f"**Mock server** ({name}, {c['captured_at'][:19].replace('T', ' ')} UTC, server of {c['server'].get('test') or 'all steps'}):", ""]
                 details += [f"- {'**' + cell(x['text']) + '**' if x.get('flag') == 'bad' else cell(x['text'])}" for x in c["facts"]]
@@ -169,8 +198,8 @@ def main():
         sys.exit(f"{a.export} does not exist")
     with duckdb.connect(str(a.export), read_only=True) as db:
         version = rows(db, "SELECT value FROM meta WHERE key = 'schema_version'")[0]["value"]
-        if version not in ("1", "2", "3", "4"):
-            sys.exit(f"the export has schema version {version}; this script reads versions 1 to 4")
+        if version not in ("1", "2", "3", "4", "5"):
+            sys.exit(f"the export has schema version {version}; this script reads versions 1 to 5")
         for s in rows(db, "SELECT * FROM sessions ORDER BY started_at"):
             print(unpack(db, s, a.out) / "report.md")
 

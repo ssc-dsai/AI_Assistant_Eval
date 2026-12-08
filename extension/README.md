@@ -19,6 +19,7 @@ The panel gives you the prompt and the files of each sub-test. You send them in 
 - [Pause, resume and repeat](#pause-resume-and-repeat)
 - [Tests that work differently](#tests-that-work-differently)
 - [Tests with the mock server](#tests-with-the-mock-server)
+- [Fill in a checklist from screenshots](#fill-in-a-checklist-from-screenshots)
 - [Let a model recommend a score](#let-a-model-recommend-a-score)
 - [Export and report](#export-and-report)
 - [If something goes wrong](#if-something-goes-wrong)
@@ -227,6 +228,7 @@ Then choose **Next sub-test →** at the bottom.
 | **… messages to send one by one** | Prompts or long conversations to send one after the other. **Copy message 1 of 20** copies the next one, and the panel remembers where you are, also after a pause |
 | **Record the replies** | Paste each reply at the end of the box. The panel separates them and lists every chat they came from |
 | **Record what you saw** | The result comes from logs, settings or the interface. An address is optional. If there is nothing to paste, use the notes |
+| **Checklist** | Rows to fill in, by hand or [from screenshots](#fill-in-a-checklist-from-screenshots). UI-03.1 has one |
 | **Worksheets** | Forms to fill in during the test. Add the finished file in section 3 |
 | **Do these first** | Tests whose results this one uses |
 
@@ -290,6 +292,29 @@ The captures appear on the scoring page under "What reached the mock server", go
 - **UI-11.2c:** when the server offers `ledger_query`, the block has **Heal the ledger**, which replaces the `curl` call to `/heal`.
 - **Old calls:** a capture holds everything since the last reset. If you did not reset, it includes calls of an earlier sub-test.
 
+## Fill in a checklist from screenshots
+
+UI-03.1 checks the interface of the assistant against a checklist. The panel shows the rows of the sub-test in section 3. You can fill them in by hand, or let a model that can read pictures draft them from your screenshots.
+
+1. Set up a model under **Model settings**, as described [below](#let-a-model-recommend-a-score). **Test connection** says whether it can read pictures.
+2. In the assistant, open each menu, page or dialog and choose **Take screenshot** in the panel. If the browser closes the menu or dialog when you click the panel, take the picture with the screenshot tool of your computer and use **Add files**.
+3. Choose **Draft from screenshots**. The panel shows every picture first. Clear the box of a picture that must not leave this computer, then choose **Send … pictures**. A picture that you left out stays left out the next time.
+
+<img src="docs/checklist-choose.png" width="360" alt="Two screenshots with a check box each, a warning to look at them first, and the button Send 2 pictures">
+
+4. Compare each drafted row with its picture: **Show picture** opens it in the row. Change what is wrong, then choose **Confirm … rows**. You cannot complete phase 1 before that.
+5. Rows that no picture shows stay "not checked". Take more screenshots and choose **Draft again**, or fill them in yourself.
+6. **The model also noticed** lists other text that may be wrong. **Add to the record** copies it to **What else you saw**, where you can edit it.
+
+<img src="docs/checklist-draft.png" width="360" alt="Drafted rows: New chat fails with the wording Nouveau chat, Settings passes, each with a button to show its picture">
+
+- **Your entries stay.** A draft never replaces a row that you filled in or confirmed. To let the model fill in such a row again, set it to "not checked" and empty its wording.
+- **What the panel checks itself:** a result counts only with its wording and a picture that was sent, and wording that the checklist rejects always fails. The model never says "not present": only you can.
+- **What is sent:** the pictures you chose, at most 20 and reduced to 2000 pixels, with the instructions and the checklist rows of the sub-test.
+- **Limits:** a model can misread small text, and an icon has no wording to read. The panel takes single pictures, not video, so messages that appear only briefly (UI-03.1b) are easy to miss: use a screen recorder, and add pictures from the recording.
+
+The checklist is part of the locked record and goes to the scoring model as text. The report shows each row, its picture, and whether the model or you filled it in. The export also gives you the filled-in `checklist.csv`.
+
 ## Let a model recommend a score
 
 On the scoring page, a model can recommend a score from 1 to 5 and explain it. It lists each requirement with a quote from the reply, and says what to check by hand. **It never fills in the score: you decide.**
@@ -298,13 +323,13 @@ On the scoring page, a model can recommend a score from 1 to 5 and explain it. I
 
 1. Choose **Set up a model** on the scoring page, or **Model settings** on the start page.
 2. Enter the address of an OpenAI-compatible endpoint (for example `https://your-gateway/v1`, or `http://localhost:11434/v1` for a local model), the model name and the API key. The panel keeps the key in this browser profile, also after a restart; to remove it, empty the field and save.
-3. Choose **Test connection**. It tries these values before you save them, with one short message and no test data. If it fails, it says what to change.
+3. Choose **Test connection**. It tries these values before you save them, with two short messages, one of them with a small picture of a number, and no test data. If it fails, it says what to change.
 4. Choose **Save settings**.
 5. In phase 2, open **Second opinion** under the score and choose **Recommend a score**.
 
 <img src="docs/score-3-opinion.png" width="360" alt="A recommendation: a suggested score, each requirement with a quote, and points to check by hand">
 
-- **What is sent:** the README text, answer key, scoring table and text input files of the sub-test, the reply, your notes, and the facts from the mock server if you captured any. For a sub-test that continues another, also the earlier reply. Screenshots and images are not sent. Nothing is sent until you ask.
+- **What is sent:** the README text, answer key, scoring table and text input files of the sub-test, the reply, your notes, the checklist, and the facts from the mock server if you captured any. For a sub-test that continues another, also the earlier reply. Screenshots and images are not sent: they go to the model only when you [draft a checklist](#fill-in-a-checklist-from-screenshots). Nothing is sent until you ask.
 - **Choose the model with care:** use an endpoint that your organization approves, and not the model you are testing.
 - **Do not rely on it alone:** form your own view first, because a suggestion is easy to follow. The panel counts words, list items and headings itself, and marks quotes that are not in the reply. The rest can be wrong.
 - **Tests that depend on logs or settings**, such as UI-10.1: write what you saw in the notes. The model always gives a score. Where the reply and the notes do not prove the result, it scores what they do show, sets its confidence to low and lists the missing evidence under **Check by hand**. Treat such a score as an estimate.
@@ -340,6 +365,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | The assistant refuses the type of a file, such as `.py` | Choose **Attach as .txt**. It is there for files that hold text. The notes then say that the assistant could not take that type |
 | The address of the chat stays empty | Bring the assistant's tab to the front and choose **Use the current tab**, type the address, or tick **Not available** |
 | "The browser did not allow a screenshot" | Click the extension's toolbar button once while the assistant's tab is in front, then choose **Take screenshot** again |
+| "The model may not accept pictures" | Choose fewer pictures, or a model that can read them. **Test connection** in the model settings checks this |
 | Mock server: "not running" | Choose **Start the server**, or start it from the project root with the command the block shows and choose **Check again**. An older `mock_tools.py` has no `/status`: pull the current version |
 | **Start the server** shows "Allow the panel to start the server" | The launcher is not installed for this browser. Run `python3 shared/install_launcher.py` from the project root, then choose the button again |
 | "a mock server that the panel did not start is running" | A server from a terminal uses the port. Stop it there with Ctrl+C, then choose **Start the server** |
@@ -351,7 +377,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 
 - Results stay in this browser profile, in a DuckDB file in the browser's private storage (OPFS). **If you remove the extension or clear its data, they are gone.** Export after each session.
 - Only one window can have the panel open.
-- The panel contacts only the model endpoint you set up, when you ask for a recommendation, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. While a timer runs, it notes when the assistant's page last changed and when you last clicked or pressed Enter there, not what was typed or shown. It records only URLs of the assistant's site.
+- The panel contacts only the model endpoint you set up, when you test the connection, ask for a recommendation or send pictures for a checklist, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. While a timer runs, it notes when the assistant's page last changed and when you last clicked or pressed Enter there, not what was typed or shown. It records only URLs of the assistant's site.
 - Exports contain replies and chat URLs, which can include internal identifiers. Treat them as internal.
 
 | Permission | Use |
@@ -373,7 +399,8 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `panel.css` | Colours, cards, and the two phases with their tinted sections, for light and dark |
 | `timer.js` | Times a run: watches the page of the assistant and its requests, and decides when the reply has ended |
 | `store.js`, `schema.sql` | DuckDB on OPFS |
-| `judge.js` | Prompt, request and checks for score recommendations. Raise `PROMPT_VERSION` when you change the prompt |
+| `checklist.js` | The checklist of a sub-test: rows, choice of pictures, and confirmation of a draft |
+| `judge.js` | Prompts, requests and checks for score recommendations and checklist drafts. Raise `PROMPT_VERSION` or `DRAFT_VERSION` when you change a prompt |
 | `mock.js` | Reads, clears, starts and stops the mock tool server, and turns its log into facts. Add a fact in `facts()` |
 | `../shared/panel_launcher.py`, `../shared/install_launcher.py` | The helper that the browser starts to run the mock server, and its setup |
 | `attach.js` | Puts a file into the assistant's page |
