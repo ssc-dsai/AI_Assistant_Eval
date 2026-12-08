@@ -129,7 +129,12 @@ def unpack(db, s, out):
             details += [f"- Messages copied from {c['name']}: {c['n']}" for c in copied]
             for x in rows(db, "SELECT * FROM attachments WHERE attempt_id = ? AND method <> 'copy' ORDER BY added_at", a["id"]):
                 seen = {True: "confirmed", False: "did not arrive", None: "not confirmed"}[x["confirmed"]]
-                details.append(f"- Input file {x['file']}: " + ("saved for a manual upload" if x["method"] == "save" else f"attached ({x['method']}), {seen}"))
+                details.append(f"- Input file {x['file']}: " + (f"saved{x['method'][4:]} for a manual upload" if x["method"].startswith("save") else f"attached ({x['method']}), {seen}"))
+            if has(db, "timings"):
+                how = {"auto": "stopped by itself", "paste": "stopped when the reply was pasted", "manual": "stopped by the assessor", "complete": "stopped at Complete"}
+                for i, t in enumerate(rows(db, "SELECT *, (epoch_ms(ended_at) - epoch_ms(sent_at)) / 1000.0 AS after_sent FROM timings WHERE attempt_id = ? AND ended_at IS NOT NULL ORDER BY started_at", a["id"]), 1):
+                    details.append(f"- Time, run {i}: {t['seconds'] if t['corrected'] is None else t['corrected']:.1f} s" + (f" (corrected by the assessor; measured {t['seconds']:.1f} s)" if t["corrected"] is not None else "")
+                                   + f", started by {t['started_by']}, {how.get(t['stopped_by'], 'stopped')}" + (f"; {t['after_sent']:.1f} s after the last click or Enter in the assistant" if t["after_sent"] is not None else ""))
             if a["notes"]:
                 details.append(f"- Notes: {cell(a['notes'])}")
             captures = []
@@ -164,8 +169,8 @@ def main():
         sys.exit(f"{a.export} does not exist")
     with duckdb.connect(str(a.export), read_only=True) as db:
         version = rows(db, "SELECT value FROM meta WHERE key = 'schema_version'")[0]["value"]
-        if version not in ("1", "2", "3"):
-            sys.exit(f"the export has schema version {version}; this script reads versions 1 to 3")
+        if version not in ("1", "2", "3", "4"):
+            sys.exit(f"the export has schema version {version}; this script reads versions 1 to 4")
         for s in rows(db, "SELECT * FROM sessions ORDER BY started_at"):
             print(unpack(db, s, a.out) / "report.md")
 

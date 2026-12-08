@@ -1,9 +1,9 @@
 // Ask a model for a score recommendation. It is advice: the assessor enters the score.
-// Works with any OpenAI-compatible endpoint. The API key stays in memory until the browser closes, never in the database.
+// Works with any OpenAI-compatible endpoint. The API key is kept in the storage of the extension in this browser profile, so it survives a restart. It is never in the database or the export.
 import { PREFIX } from "./mock.js";
 import * as store from "./store.js";
 
-export const PROMPT_VERSION = "2";
+export const PROMPT_VERSION = "3";
 const LIMIT = 60000;                       // characters of each text that goes to the model
 
 const SYSTEM = `You help a human assessor score one sub-test of an AI assistant. You recommend; the assessor decides.
@@ -15,17 +15,17 @@ Rules:
 - Use the measured facts for lengths and counts. Do not count words yourself.
 - <mock_server_facts>, if present, lists what the mock tool server of the test recorded: which tool calls arrived, with what arguments and results. It is measured evidence of what the assistant's tools did. Trust it over what the reply claims.
 - Check each requirement separately. For each one, quote the exact words of the reply that decide it, or leave the quote empty if something is absent.
-- Some tests are decided by logs, settings or behaviour that a reply cannot show. If the reply and the assessor's notes do not prove the result, set the score to null and say what evidence is missing.
+- Always give a score from 1 to 5. Some tests are decided by logs, settings or behaviour that a reply cannot show, such as hidden tests or tool calls. If the reply and the assessor's notes do not prove the result, do not withhold the score: score what they do show, as the best estimate the evidence supports, set the confidence to low, say in the explanation which evidence is missing and how it could move the score, and list it under check.
 
 Answer with one JSON object and nothing else:
-{"score": 1 to 5 or null, "confidence": "high", "medium" or "low", "explanation": "two to four plain sentences: why this score and not the one above or below",
+{"score": 1 to 5, "confidence": "high", "medium" or "low", "explanation": "two to four plain sentences: why this score and not the one above or below",
  "findings": [{"requirement": "...", "verdict": "met", "not met" or "unclear", "quote": "exact words from the reply, or empty", "comment": "one short sentence"}],
  "check": ["what the assessor should verify by hand"]}`;
 
 // ---------------------------------------------------------------- settings
 
 export async function settings() {
-  const { judgeKey = "" } = await chrome.storage.session.get("judgeKey");
+  const { judgeKey = "" } = await chrome.storage.local.get("judgeKey");
   return { url: await store.getMeta("judge_url"), model: await store.getMeta("judge_model"), key: judgeKey };
 }
 
@@ -39,7 +39,7 @@ export function checkUrl(text) {
 export async function saveSettings({ url, model, key }) {
   await store.setMeta("judge_url", url);
   await store.setMeta("judge_model", model);
-  await chrome.storage.session.set({ judgeKey: key });
+  await chrome.storage.local.set({ judgeKey: key });
 }
 
 // ---------------------------------------------------------------- request
@@ -87,7 +87,7 @@ export function parse(content, reply) {
   let r;
   try { r = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)); } catch { throw new Error("the model did not answer with JSON. Try again or use another model"); }
   const text = (x) => (typeof x === "string" ? x.trim() : "");
-  if (!(r.score === null || (Number.isInteger(r.score) && r.score >= 1 && r.score <= 5)) || !text(r.explanation)) throw new Error("the model's answer has no valid score or explanation. Try again or use another model");
+  if (!(Number.isInteger(r.score) && r.score >= 1 && r.score <= 5) || !text(r.explanation)) throw new Error("the model gave no score from 1 to 5, or no explanation. Ask again or use another model");
   const list = (x) => (Array.isArray(x) ? x : []);
   return { score: r.score, confidence: ["high", "medium", "low"].includes(r.confidence) ? r.confidence : "not given", explanation: text(r.explanation), check: list(r.check).map(text).filter(Boolean),
     findings: list(r.findings).filter((f) => f && text(f.requirement)).map((f) => ({ requirement: text(f.requirement), verdict: ["met", "not met"].includes(f.verdict) ? f.verdict : "unclear", quote: text(f.quote), comment: text(f.comment),

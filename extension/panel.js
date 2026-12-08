@@ -4,13 +4,14 @@ import * as judge from "./judge.js";
 import { fromClipboard, render } from "./markdown.js";
 import * as mock from "./mock.js";
 import * as store from "./store.js";
+import * as timing from "./timer.js";
 
 const bar = document.getElementById("bar"), main = document.getElementById("main"), status = document.getElementById("status");
 let tests, session;
 let leave = async () => {};              // saves what the current view holds, before another view replaces it
 
-/** A short message at the bottom. Good news fades; an error stays until the next message or a click. */
-const say = (text, bad = false) => { status.replaceChildren(...(text ? [h("span", {}, text)] : [])); status.className = bad ? "bad" : ""; };
+/** A short message at the bottom. Good news fades after 6 seconds, an error after 10 or on a click. "NOT SAVED" stays, because work is at risk. */
+const say = (text, bad = false) => { status.replaceChildren(...(text ? [h("span", {}, text)] : [])); status.className = bad ? (text.includes("NOT SAVED") ? "bad keep" : "bad") : ""; };
 status.addEventListener("click", () => say(""));
 const base = (path) => path.split("/").pop();
 const size = (n) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1000))} KB` : `${(n / 1e6).toFixed(1)} MB`);
@@ -190,7 +191,7 @@ async function settingsView(back) {
     say("Model settings saved.");
   }) }, field("Address of the endpoint", h("input", { name: "url", type: "url", required: true, value: j.url ?? "", placeholder: "https://…/v1" }), "An OpenAI-compatible API. The address often ends in /v1, for example https://your-gateway/v1, or http://localhost:11434/v1 for a local model."),
     field("Model", h("input", { name: "model", required: true, autocomplete: "off", value: j.model ?? "", placeholder: "Name of the model, as the endpoint knows it" }), "Choose a model other than the one you are testing."),
-    field("API key", h("input", { name: "key", type: "password", autocomplete: "off", value: j.key }), "Kept in memory until you close the browser, so you enter it again after a restart. It is never stored in the results or the export. Leave it empty if the endpoint needs none.", true),
+    field("API key", h("input", { name: "key", type: "password", autocomplete: "off", value: j.key }), "Kept in this browser profile on this computer, also after a restart. It is never stored in the results or the export. To remove it, empty this field and save. Leave it empty if the endpoint needs none.", true),
     h("div", { className: "note" }, h("strong", {}, "What is sent, and when"), "Only when you ask for a recommendation: the reply, your notes, the answer key and the text files of that sub-test go to this address. Screenshots are not sent. Use an endpoint that your organization approves."),
     h("div", { className: "info" }, h("strong", {}, "Try it before you save"), "Test connection sends one short message and no test data.", h("div", { className: "buttons" }, test), result),
     h("div", { className: "buttons" }, h("button", { className: "main" }, "Save settings"), button("Cancel", back)));
@@ -214,7 +215,7 @@ async function recommendation(t, s, a) {
     const tone = { met: "good", "not met": "bad" };
     box.replaceChildren(...[!r && hint(ready ? "The model reads the reply and the answer key, recommends a score and explains it. Form your own view first: a suggestion is easy to follow."
       : "A model of your choice can recommend a score and explain it. It never fills in the score."),
-      r && [h("p", {}, h("strong", { id: "advice" }, r.score ? `Suggests ${r.score} / 5` : "No score: not enough evidence"), h("span", { className: "dim" }, ` · confidence ${r.confidence} · ${r.model}`)),
+      r && [h("p", {}, h("strong", { id: "advice" }, r.score ? `Suggests ${r.score} / 5` : "No score: ask again"), h("span", { className: "dim" }, ` · confidence ${r.confidence} · ${r.model}`)),
       h("p", {}, r.explanation),
       r.findings.length > 0 && [h("h3", {}, "Requirement by requirement"), h("ul", { className: "findings" }, r.findings.map((f) => h("li", {}, h("div", { className: "verdict" }, h("span", { className: `chip ${tone[f.verdict] ?? ""}` }, f.verdict), " ", h("strong", {}, f.requirement)), f.comment && h("div", { className: "dim" }, f.comment),
         f.quote && h("blockquote", {}, f.quote), !f.quote_found && h("div", { className: "bad" }, "This quote is not in the reply.")))) ],
@@ -407,7 +408,7 @@ async function workView(t, s, existing, attempts) {
     } catch (e) { dirty = true; throw new Error(`NOT SAVED. ${e.message}`); }
   }
   const touch = () => { dirty = true; mark(); say("Saving…"); clearTimeout(timer); timer = setTimeout(act(save), 500); };
-  leave = save;
+  leave = async () => { watch?.dispose(); await save(); };
 
   async function checkUrl() {
     const others = await store.all("SELECT step, sub, final_url FROM attempts WHERE session_id = ? AND id <> ? AND final_url IS NOT NULL", session.id, a?.id ?? "");
@@ -456,6 +457,8 @@ async function workView(t, s, existing, attempts) {
     await addFiles([new File([bytes], `screenshot-${store.now().slice(0, 19).replace(/[-:]/g, "").replace("T", "-")}.png`, { type: "image/png" })]);
     say("Screenshot saved.");
   }
+  /** Add a line to the notes, once. */
+  const remark = (text) => { if (notes.value.includes(text)) return; notes.value = `${notes.value.trim() ? `${notes.value.trimEnd()}\n` : ""}${text}`; touch(); };
   const drawFiles = async () => files.replaceChildren(...(a ? await savedFiles(a.id, drawFiles) : []));
 
   const pasteFiles = (e) => {
@@ -473,7 +476,7 @@ async function workView(t, s, existing, attempts) {
     reply.setRangeText((another ? "\n\n---\n\n" : "") + got.text, reply.selectionStart, reply.selectionEnd, "end");
     state.converted = got.converted || (state.converted && !whole);
     touch(); showConverted(whole ? plain : undefined);
-    await readUrl(); await keepChat();
+    await readUrl(); await keepChat(); await watch.pasted();
   }));
   notes.addEventListener("paste", pasteFiles);
   for (const el of [reply, notes]) { el.addEventListener("input", touch); el.addEventListener("blur", act(save)); }
@@ -485,6 +488,7 @@ async function workView(t, s, existing, attempts) {
     await navigator.clipboard.writeText(text);
     const { id } = await attempt();
     await store.change("UPDATE attempts SET prompt = CASE WHEN prompt IS NULL THEN ? WHEN contains(prompt, ?) THEN prompt ELSE prompt || chr(10) || '---' || chr(10) || ? END WHERE id = ?", text, text, text, id);
+    await watch.begin("copy");
     say("Prompt copied. Paste it into the assistant.");
   }, { className: "main" }));
 
@@ -496,6 +500,7 @@ async function workView(t, s, existing, attempts) {
     }
     dirty = true;
     await save();
+    if (a) await watch.finish();
     const remark = newStatus === "complete" && server ? await server.finish() : "";
     if (newStatus === "complete") await keepChat();
     await store.change("UPDATE attempts SET status = ?, reason = ?, finished_at = ?::TIMESTAMP WHERE id = ?", newStatus, reason, store.now(), a.id);
@@ -508,7 +513,8 @@ async function workView(t, s, existing, attempts) {
 
   const before = s.continues && (await attemptsOf(t.step, s.continues)).filter((x) => x.final_url).at(-1);
   const needs = await Promise.all(s.needs.map((n) => needed(n)));
-  const sends = await Promise.all(s.send.map((m) => messageList(m, a, attempt)));
+  const watch = await timing.timer({ current: () => a, attempt, tab: assistantTab, button, say });       // times each run, from Attach or Copy to the end of the reply
+  const sends = await Promise.all(s.send.map((m) => messageList(m, a, attempt, watch.begin)));
   await drawFiles(); await drawChats(); await checkUrl(); showConverted();
   const drop = { ondragover: (e) => e.preventDefault(), ondrop: act((e) => { e.preventDefault(); return addFiles([...e.dataTransfer.files]); }) };
   const what = s.evidence ? "what you saw" : several ? "the replies" : "the reply";
@@ -536,7 +542,7 @@ async function workView(t, s, existing, attempts) {
   return [step(1, "Prepare", "Get the assistant ready before you send anything.", prepare),
     step(2, "Follow the instructions", "Do this in the assistant. The panel never sends anything itself: you copy, paste and send.",
       h("div", { id: "script-hint", className: "hint" }, "Where an instruction says to save the reply and run a script, paste the reply in step 3 instead. The scripts run later, on the export."),
-      instructions(render(s.body, prompt), s.files, (f) => inputFile(f, attempt)), sends),
+      instructions(render(s.body, prompt), s.files, (f) => inputFile(f, attempt, watch.begin, remark)), sends, !s.evidence && watch.box),
     recorded,
     h("section", { className: "close" }, button("Complete phase 1 and assess →", () => finish("complete"), { className: "main big" }),
       hint(`Locks ${what} so that nothing can change afterwards. Phase 2 shows the answer key and the scoring table.`),
@@ -583,13 +589,14 @@ function fileSet(title, help, name, files) {
 }
 
 /** Messages to send one by one. The panel remembers which ones you copied, also after a pause. */
-async function messageList(m, existing, attempt) {
+async function messageList(m, existing, attempt, begin) {
   const id = (i) => `${m.name}#${i + 1}`, used = new Set(existing ? (await store.all("SELECT file FROM attachments WHERE attempt_id = ? AND method = 'copy'", existing.id)).map((r) => r.file) : []);
   const next = button("", () => copy(m.messages.findIndex((_, i) => !used.has(id(i)))), { className: "main" }), rows = h("ol");
   async function copy(i) {
     await navigator.clipboard.writeText(m.messages[i].text);
     if (!used.has(id(i))) await store.change("INSERT INTO attachments VALUES (?, ?, ?, 'copy', NULL, ?::TIMESTAMP)", store.newId(), (await attempt()).id, id(i), store.now());
     used.add(id(i)); draw();
+    await begin("copy");
     say(`Message ${i + 1} of ${m.messages.length} copied. Paste it into the assistant.`);
   }
   function draw() {
@@ -608,27 +615,39 @@ async function chatList(attemptId) {
   return rows.length > 1 ? [h("div", { id: "chats", className: "hint" }, `All ${rows.length} chats of this test:`, h("ul", {}, rows.map((r) => h("li", {}, link(r.url)))))] : [];
 }
 
-function inputFile(f, attempt) {
-  const note = h("div", { className: "dim" }), name = base(f.name);
+/** Files whose content is text, so that an assistant that refuses their type can take them as .txt. */
+const TEXT = /\.(py|md|csv|tsv|json|ya?ml|html?|xml|js|ts|sql|sh|toml|ini|cfg|log)$/i;
+
+function inputFile(f, attempt, begin, remark) {
+  const note = h("div", { className: "dim" }), name = base(f.name), type = `.${name.split(".").pop()}`, plain = TEXT.test(name);
   async function record(method, confirmed) {
     const id = store.newId();
     await store.change("INSERT INTO attachments VALUES (?, ?, ?, ?, ?, ?::TIMESTAMP)", id, (await attempt()).id, f.name, method, confirmed, store.now());
     return id;
   }
+  /** Put the file into the chat, under its own name or as "name.txt". The second leaves a line in the notes. */
+  const put = (asText) => async () => {
+    const shown = asText ? `${name}.txt` : name, said = () => asText && remark(`The assistant does not take ${type} files: ${name} was given as ${shown}.`);
+    if (!(await hasAccess()) && !(await askAccess(session.site))) {
+      if (!asText) return note.replaceChildren("No access to the site. Use Save file.");
+      await saveFile(f, shown); await record("save as .txt", null); said();
+      return note.replaceChildren(`No access to the site, so ${shown} is saved to your downloads folder. Use the assistant's own upload button to add it to the chat.`);
+    }
+    const tab = await assistantTab(), at = Date.now();
+    if (!tab) return note.replaceChildren("Bring the assistant's tab to the front, then try again.");
+    const method = await attach(tab.id, shown, await (await fetch(`data/${f.path}`)).blob());
+    if (!method) return note.replaceChildren("This page has no place for a file. Open its upload menu and try again, or use Save file.");
+    const id = await record(asText ? `${method} as .txt` : method, null);
+    await begin("attach", at); said();
+    const answer = (ok) => async () => {
+      await store.change("UPDATE attachments SET confirmed = ? WHERE id = ?", ok, id);
+      note.replaceChildren(ok ? `Attached${asText ? ` as ${shown}. The notes say so` : ""}.` : plain && !asText ? `If the assistant refuses ${type} files, try Attach as .txt. Otherwise use Save file, then the assistant's own upload button.` : "Use Save file, then the assistant's own upload button.");
+    };
+    note.replaceChildren(`Does ${asText ? shown : "the file"} appear in the assistant? `, button("Yes", answer(true)), " ", button("No", answer(false)));
+  };
   return h("div", { className: "file" }, h("span", { className: "name" }, f.name), h("span", { className: "dim" }, ` · ${size(f.size)}`), h("div", { className: "buttons" },
-    button("Attach", async () => {
-      if (!(await hasAccess()) && !(await askAccess(session.site))) return note.replaceChildren("No access to the site. Use Save file.");
-      const tab = await assistantTab();
-      if (!tab) return note.replaceChildren("Bring the assistant's tab to the front, then try again.");
-      const method = await attach(tab.id, name, await (await fetch(`data/${f.path}`)).blob());
-      if (!method) return note.replaceChildren("This page has no place for a file. Open its upload menu and try again, or use Save file.");
-      const id = await record(method, null);
-      const answer = (ok) => async () => {
-        await store.change("UPDATE attachments SET confirmed = ? WHERE id = ?", ok, id);
-        note.replaceChildren(ok ? "Attached." : "Use Save file, then the assistant's own upload button.");
-      };
-      note.replaceChildren("Does the file appear in the assistant? ", button("Yes", answer(true)), " ", button("No", answer(false)));
-    }, { className: "main", title: "Puts the file into the chat in the tab in front. You still send the message yourself." }),
+    button("Attach", put(false), { className: "main", title: "Puts the file into the chat in the tab in front. You still send the message yourself." }),
+    plain && button("Attach as .txt", put(true), { title: `For an assistant that refuses ${type} files: attaches the same content as ${name}.txt, and says so in the notes` }),
     button("Save file", async () => {
       await saveFile(f, name);
       await record("save", null);
@@ -675,7 +694,7 @@ async function resultView(t, s, a, attempts, scored) {
   const repeat = !open && h("div", { className: "choice" }, again, hint(a.status === "complete" ? "Answers vary between runs. Repeat an important test in a new chat; with two or more attempts, you set the final score yourself."
     : "Starts this sub-test again with an empty record. This one is kept."));
   const saved = [a.reply && [h("h3", {}, s.evidence ? "What you saw" : "Reply"), replyBox(a.reply)],
-    h("p", {}, h("strong", {}, "Chat: "), a.final_url ? link(a.final_url) : "no URL"), await chatList(a.id), a.notes && h("p", {}, h("strong", {}, "Notes: "), a.notes), await savedFiles(a.id)];
+    h("p", {}, h("strong", {}, "Chat: "), a.final_url ? link(a.final_url) : "no URL"), await chatList(a.id), await timing.times(a.id), a.notes && h("p", {}, h("strong", {}, "Notes: "), a.notes), await savedFiles(a.id)];
   const captures = await captureList(a.id);
   if (captures.length) saved.push(h("h3", {}, "What reached the mock server"), hint("Measured by the mock tool server during the test. Compare it with the scoring table."), captures);
   // the comment of an attempt that could not run can still change; Blocked keeps one

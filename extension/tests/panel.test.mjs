@@ -92,14 +92,24 @@ try {
   const prompt = await panel.locator(".prompt pre").textContent();
   assert.ok(prompt.startsWith("You are a Senior") && readme.includes(prompt));
   await click(panel, "Copy prompt"); await status(panel, "Prompt copied"); ok("prompt is the same as in the README");
-  assert.ok(await panel.locator("#instructions li").first().evaluate((li) => li.textContent.includes("a-vpn-facts.md") && li.querySelectorAll(".file button").length === 2));
+  assert.ok(await panel.locator("#instructions li").first().evaluate((li) => li.textContent.includes("a-vpn-facts.md") && li.querySelectorAll(".file button").length === 3));
   assert.equal(await panel.locator(".file").count(), 1); ok("Attach and Save file are under their instruction");
   await click(panel, "Attach"); await click(panel, "Yes");
   const facts = readFileSync(join(root, "assistant-tests/UI-01.1-persona-constraints/input/a-vpn-facts.md"));
   const sum = (b) => b.reduce((a, x) => (a * 31 + x) >>> 0, 7);
   await chat.waitForFunction(() => received.length);
   assert.deepEqual(await chat.evaluate(() => received), [{ how: "document field", name: "a-vpn-facts.md", type: "text/markdown", size: facts.length, sum: sum(facts) }]); ok("attach uses the matching upload field, once");
+  await click(panel, "Attach as .txt"); await chat.waitForFunction(() => received.length === 2); await click(panel, "Yes");
+  assert.deepEqual(await chat.evaluate(() => received[1]), { how: "document field", name: "a-vpn-facts.md.txt", type: "text/plain", size: facts.length, sum: sum(facts) });
+  assert.equal(await value(panel, "notes"), "The assistant does not take .md files: a-vpn-facts.md was given as a-vpn-facts.md.txt."); ok("attach as .txt: same content, and the notes say so");
   await chat.evaluate(() => send("one"));
+  // the timer: started by Copy prompt, it waits for Enter in the chat, and stops by itself when the reply has ended
+  await panel.waitForFunction(() => document.getElementById("timer-state")?.textContent.startsWith("Waiting for you to send"), null, { polling: 50 });
+  await chat.locator("#box").press("Enter"); await status(panel, "Timer stopped");
+  const timed = () => panel.evaluate(async () => (await (await import("./store.js")).all("SELECT started_by, stopped_by, seconds, corrected, (epoch_ms(ended_at) - epoch_ms(sent_at)) / 1000.0 AS after FROM timings"))[0]);
+  let t = await timed(); assert.deepEqual([t.started_by, t.stopped_by, t.corrected], ["copy", "auto", null]); assert.ok(t.after > 0.6 && t.after < 2 && t.seconds > t.after, JSON.stringify(t)); ok("timer stops by itself at the end of the reply, not 5 seconds later");
+  await click(panel, "Keep timing"); await panel.locator("#timer-stop").waitFor({ state: "attached" }); await click(panel, "Stop"); await status(panel, "Timer stopped"); t = await timed(); assert.equal(t.stopped_by, "manual");
+  await panel.locator("input.secs").fill("12.5"); await panel.locator("input.secs").blur(); await status(panel, "Corrected time saved"); t = await timed(); assert.equal(t.corrected, 12.5); assert.ok(t.seconds !== 12.5); ok("a run can go on, be stopped by hand and be corrected");
   await paste(panel, longReply); await status(panel, "Saved");
   assert.equal(await value(panel, "url"), `${site}/chat/one`); ok("URL that appears after the first message");
   assert.ok(!(await panel.content()).includes("Patch extension")); ok("answer key hidden before Complete");
@@ -118,6 +128,7 @@ try {
 
   assert.match(await panel.locator("#purpose").textContent(), /^Checks that /); assert.equal(await panel.locator("#phase [aria-current=step]").textContent(), "1Phase 1 of 2Run the test"); assert.equal(await panel.locator("section.step.assess").count(), 0);
   await click(panel, "Complete"); await status(panel, "Reply locked"); assert.equal(await panel.locator("#phase [aria-current=step]").textContent(), "2Phase 2 of 2Assess the result"); assert.equal(await panel.locator("section.step.run").count(), 0); assert.equal(await panel.locator("section.step.assess").count(), 3); ok("purpose, and phase 1 of 2 then phase 2 of 2");
+  assert.equal(await panel.locator("#times").textContent(), "Time: 12.5 s (corrected)"); ok("the time is part of the record");
   assert.ok(await panel.locator("#reply").evaluate((e) => e.readOnly));
   const keyText = await panel.locator(".key").textContent();
   assert.ok(keyText.includes("Patch extension") && !keyText.includes("23 applications")); ok("key of this sub-test only, after Complete");
@@ -148,8 +159,12 @@ try {
   asked.length = 0;
   await setUp("mock-judge", "wrong"); assert.equal(asked.length, 0);
   await click(panel, "Recommend a score"); await status(panel, "Check the API key"); ok("nothing is sent before you ask; wrong key is explained");
+  assert.equal(await panel.locator("#status.bad span").evaluate((e) => getComputedStyle(e).animationDuration), "10s"); ok("an error fades after 10 seconds");
   await click(panel, "Settings"); await setUp("mock-prose", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "did not answer with JSON");
+  await click(panel, "Settings"); await setUp("mock-null", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "gave no score from 1 to 5"); assert.equal(await panel.locator("#advice").count(), 0);
+  assert.ok(asked.at(-1).messages[0].content.includes("Always give a score from 1 to 5")); ok("the model must always give a score; an answer without one is refused");
   await click(panel, "Settings"); await setUp("mock-judge", "test-key-123"); await click(panel, "Recommend a score"); await status(panel, "Recommendation saved");
+  assert.deepEqual(await panel.evaluate(async () => [(await chrome.storage.local.get("judgeKey")).judgeKey, (await chrome.storage.session.get("judgeKey")).judgeKey]), ["test-key-123", undefined]); ok("the API key is kept for the next browser session");
   assert.match(await panel.locator("#advice").textContent(), /4 \/ 5/); assert.equal(await panel.locator("#score [aria-checked=true]").count(), 0); ok("recommendation is shown and does not fill in the score");
   assert.equal(await panel.locator("text=This quote is not in the reply").count(), 1); ok("invented quote is marked");
   const sent = asked.at(-1).messages[1].content;
@@ -188,7 +203,7 @@ try {
   // a database from before recommendations existed
   await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("CREATE TABLE keep AS SELECT * FROM recommendations"); await s.write("DROP TABLE recommendations"); await s.write("DROP TABLE chats"); await s.write("UPDATE meta SET value = '1' WHERE key = 'schema_version'"); });
   await panel.reload(); await panel.waitForSelector("#resume");
-  assert.deepEqual(await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("INSERT INTO recommendations SELECT * FROM keep"); await s.write("DROP TABLE keep"); return [await s.getMeta("schema_version"), (await s.all("SELECT count(*)::INTEGER AS n FROM attempts"))[0].n]; }), ["3", 4]); ok("older database is upgraded without loss");
+  assert.deepEqual(await panel.evaluate(async () => { const s = await import("./store.js"); await s.write("INSERT INTO recommendations SELECT * FROM keep"); await s.write("DROP TABLE keep"); return [await s.getMeta("schema_version"), (await s.all("SELECT count(*)::INTEGER AS n FROM attempts"))[0].n]; }), ["4", 4]); ok("older database is upgraded without loss");
   await panel.locator("#resume").evaluate((b) => b.click()); await title(panel, "UI-01.1b");
 
   // pause with text that was typed a moment ago
@@ -255,7 +270,7 @@ try {
   const folder = join(out, readdirSync(out)[0]), report = readFileSync(join(folder, "report.md"), "utf8");
   assert.equal(readFileSync(join(folder, "UI-01.1/a-attempt-1/reply.md"), "utf8"), longReply);
   assert.ok(readFileSync(join(folder, "UI-02.2/a-attempt-1/1-shot-1.png")).equals(png)); ok("reply and file are identical after the export");
-  assert.ok(report.includes("| UI-01.1 | a: 4, b: 3, c: 5 | 4.00 |")); assert.ok(report.includes("| UI-02.2 | a: blocked, b: not started, c: not started | unfinished |"), report.slice(0, 900));
+  assert.ok(report.includes("| UI-01.1 | a: 4, b: 3, c: 5 | 4.00 |")); assert.match(report, /- Time, run 1: 12\.5 s \(corrected by the assessor; measured [\d.]+ s\), started by copy, stopped by the assessor/); assert.ok(report.includes("| UI-02.2 | a: blocked, b: not started, c: not started | unfinished |"), report.slice(0, 900));
   assert.ok(report.includes(`- Chat: <${site}/chat/one>`) && report.includes(`- Chat: <${site}/chat/typed>`) && report.includes("- Chat: no URL")); ok("scores and URLs in the report");
   assert.ok(report.includes("**Recommendation of mock-judge**") && report.includes("confidence high; assessor: 4") && report.includes("**(not in the reply)**"));
   assert.ok(!readFileSync(file).includes("test-key-123")); ok("report has the recommendation; export has no API key");

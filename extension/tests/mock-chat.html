@@ -17,5 +17,8 @@
     zone.addEventListener("dragover", (e) => e.preventDefault());
     zone.addEventListener("drop", (e) => { e.preventDefault(); take(e.dataTransfer.files, "drop"); });
   }
+  // Enter in the box "sends": a reply then arrives word by word for about a second, as from a model that streams
+  const log = document.body.appendChild(document.createElement("div"));
+  document.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.target.id !== "box") return; e.preventDefault(); let n = 0; const t = setInterval(() => { log.append("word "); if (++n === 6) clearInterval(t); }, 150); });
   window.send = (id) => history.pushState({}, "", `/chat/${id}`);   // like many assistants: the address appears after the first message
 </script>

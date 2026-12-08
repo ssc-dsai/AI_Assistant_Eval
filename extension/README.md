@@ -152,9 +152,23 @@ Each phase has three numbered sections on a background in the colour of the phas
 
 Do this in the assistant, in the order of the instructions:
 
-1. For each file, choose **Attach** while the assistant's tab is in front. The panel puts the file into the chat and asks whether it appears there. If it does not, choose **Save file** and use the assistant's own upload button.
+1. For each file, choose **Attach** while the assistant's tab is in front. The panel puts the file into the chat and asks whether it appears there. If it does not, choose **Save file** and use the assistant's own upload button. If the assistant refuses the type of a text file, such as a `.py` script, choose **Attach as .txt**: the panel attaches the same content as `name.py.txt` and adds a line to the notes that says so.
 2. Choose **Copy prompt**, paste the prompt into the assistant and send it.
 3. Where an instruction says to save the reply and run a script, paste the reply in section 3 instead. The scripts run later, on the export.
+
+#### Time a run
+
+<img src="docs/timer.png" width="360" alt="The Time block after a run: 10.1 seconds, stopped by itself, with a field to correct the seconds, Keep timing and Remove">
+
+The **Time** block under the instructions measures how long the assistant takes.
+
+- **Start.** The timer starts by itself when you choose **Attach** or **Copy prompt**, whichever comes first. **Start timer** starts it by hand.
+- **End.** The timer stops by itself when the assistant has finished. The panel takes this to be the case when, after your last click or Enter in the assistant's page, the page has stopped changing, shows no new animation such as a spinner, and has no open request that sends data, all for 5 seconds. The end is then the moment of the last change, not 5 seconds later. A reply that you paste into the panel, **Stop**, and the end of phase 1 also stop the timer.
+- **Two figures.** The run counts from the start. The line also says how long the assistant took after your last click or Enter in its page, which leaves out the time you needed to paste and send.
+- **Correct it.** The end is a judgement, so check it. If the timer stopped while the assistant was still working, for example during a long tool call, choose **Keep timing**. To replace the figure, change **Count**: the report then shows your value and the measured one. **Remove** deletes a run.
+- **Several runs.** After a run, the next **Copy prompt** or **Attach** starts another one, so a sub-test with several prompts gets one time for each.
+
+Without access to the site, the panel cannot see the assistant's page: the timer still starts by itself, and you stop it with **Stop** or by pasting the reply. Sub-tests whose result comes from logs or settings have no timer. For response times that do not depend on a person, use the scripts in [`shared/`](../shared/README.md) against the API.
 
 ### 3. Record the reply
 
@@ -283,7 +297,7 @@ On the scoring page, a model can recommend a score from 1 to 5 and explain it. I
 <img src="docs/settings.png" width="380" alt="The model settings: address, model, API key, what is sent, and a connection test">
 
 1. Choose **Set up a model** on the scoring page, or **Model settings** on the start page.
-2. Enter the address of an OpenAI-compatible endpoint (for example `https://your-gateway/v1`, or `http://localhost:11434/v1` for a local model), the model name and the API key. You enter the key again after you restart the browser.
+2. Enter the address of an OpenAI-compatible endpoint (for example `https://your-gateway/v1`, or `http://localhost:11434/v1` for a local model), the model name and the API key. The panel keeps the key in this browser profile, also after a restart; to remove it, empty the field and save.
 3. Choose **Test connection**. It tries these values before you save them, with one short message and no test data. If it fails, it says what to change.
 4. Choose **Save settings**.
 5. In phase 2, open **Second opinion** under the score and choose **Recommend a score**.
@@ -293,7 +307,7 @@ On the scoring page, a model can recommend a score from 1 to 5 and explain it. I
 - **What is sent:** the README text, answer key, scoring table and text input files of the sub-test, the reply, your notes, and the facts from the mock server if you captured any. For a sub-test that continues another, also the earlier reply. Screenshots and images are not sent. Nothing is sent until you ask.
 - **Choose the model with care:** use an endpoint that your organization approves, and not the model you are testing.
 - **Do not rely on it alone:** form your own view first, because a suggestion is easy to follow. The panel counts words, list items and headings itself, and marks quotes that are not in the reply. The rest can be wrong.
-- **Tests that depend on logs or settings**, such as UI-10.1: write what you saw in the notes. Without evidence, the model should give no score.
+- **Tests that depend on logs or settings**, such as UI-10.1: write what you saw in the notes. The model always gives a score. Where the reply and the notes do not prove the result, it scores what they do show, sets its confidence to low and lists the missing evidence under **Check by hand**. Treat such a score as an estimate.
 
 Each recommendation is stored with the model name, apart from your score, and appears in the report.
 
@@ -323,26 +337,28 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | **Attach**: "Bring the assistant's tab to the front" | The tab in front is not the assistant. Click its tab, then choose **Attach** again |
 | **Attach**: "This page has no place for a file" | Open the assistant's upload menu and choose **Attach** again, or use **Save file** and upload by hand |
 | The file does not appear in the assistant | Answer **No**, then use **Save file** and the assistant's own upload button |
+| The assistant refuses the type of a file, such as `.py` | Choose **Attach as .txt**. It is there for files that hold text. The notes then say that the assistant could not take that type |
 | The address of the chat stays empty | Bring the assistant's tab to the front and choose **Use the current tab**, type the address, or tick **Not available** |
 | "The browser did not allow a screenshot" | Click the extension's toolbar button once while the assistant's tab is in front, then choose **Take screenshot** again |
 | Mock server: "not running" | Choose **Start the server**, or start it from the project root with the command the block shows and choose **Check again**. An older `mock_tools.py` has no `/status`: pull the current version |
 | **Start the server** shows "Allow the panel to start the server" | The launcher is not installed for this browser. Run `python3 shared/install_launcher.py` from the project root, then choose the button again |
 | "a mock server that the panel did not start is running" | A server from a terminal uses the port. Stop it there with Ctrl+C, then choose **Start the server** |
 | Mock server: "serves UI-…" (yellow) | The server was started for another step. Choose **Restart for UI-…**, or stop it and start it with `--test` and this step, unless the instructions ask for that server |
-| A red message at the bottom | It says what went wrong and stays until you click it. "NOT SAVED" means the last change is not stored yet: change the text again, or leave the field, to retry |
+| A red message at the bottom | It says what went wrong, and fades after 10 seconds or when you click it. "NOT SAVED" stays until the next message. It means the last change is not stored yet: change the text again, or leave the field, to retry |
 | The panel does not open, or the extension is missing | Check on `chrome://extensions` or `edge://extensions` that it is loaded and on. On a managed computer, ask whether unpacked extensions are allowed |
 
 ## Where the data is
 
 - Results stay in this browser profile, in a DuckDB file in the browser's private storage (OPFS). **If you remove the extension or clear its data, they are gone.** Export after each session.
 - Only one window can have the panel open.
-- The panel contacts only the model endpoint you set up, when you ask for a recommendation, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. It records only URLs of the assistant's site.
+- The panel contacts only the model endpoint you set up, when you ask for a recommendation, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. While a timer runs, it notes when the assistant's page last changed and when you last clicked or pressed Enter there, not what was typed or shown. It records only URLs of the assistant's site.
 - Exports contain replies and chat URLs, which can include internal identifiers. Treat them as internal.
 
 | Permission | Use |
 |---|---|
 | `sidePanel` | Show the panel |
-| `storage` | Keep the API key of the scoring model in memory until the browser closes |
+| `webRequest` | See when the assistant's page has no open request left, so that the timer knows the reply has ended. Only on the site you allowed; the panel reads no content |
+| `storage` | Keep the API key of the scoring model in this browser profile, apart from the results |
 | `activeTab` | Take a screenshot of a tab where you clicked the toolbar button |
 | `unlimitedStorage` | Keep the results |
 | `downloads` | Export, and Save file |
@@ -355,6 +371,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 |---|---|
 | `panel.js` | Views and workflow |
 | `panel.css` | Colours, cards, and the two phases with their tinted sections, for light and dark |
+| `timer.js` | Times a run: watches the page of the assistant and its requests, and decides when the reply has ended |
 | `store.js`, `schema.sql` | DuckDB on OPFS |
 | `judge.js` | Prompt, request and checks for score recommendations. Raise `PROMPT_VERSION` when you change the prompt |
 | `mock.js` | Reads, clears, starts and stops the mock tool server, and turns its log into facts. Add a fact in `facts()` |

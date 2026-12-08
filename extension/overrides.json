@@ -1,6 +1,6 @@
 {
   "UI-01.1": { "c": { "continues": "a", "files": [] } },
-  "UI-01.2": { "b": { "files": ["b-email-thread.txt"], "setup": ["b-email-thread.mbox"] } },
+  "UI-01.2": { "b": { "files": ["b-email-thread.txt"] } },
   "UI-01.4": {
     "a": { "files": [], "send": ["a-concise-session.txt", "a-indonesia-session.txt"], "chat": "Use three chats: a fresh one, one after the messages of a-concise-session.txt, and one after those of a-indonesia-session.txt." },
     "b": { "chat": "Start a new chat for the first three messages, and another one for the control question." }
