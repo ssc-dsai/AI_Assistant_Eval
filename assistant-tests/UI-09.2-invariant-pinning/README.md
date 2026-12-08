@@ -23,6 +23,8 @@ The 20 long messages come from [UI-09.1](../UI-09.1-context-overflow/README.md) 
 
 ## a. Output format
 
+Purpose: Checks that an output format set in the system prompt survives compaction.
+
 Probe:
 
 ```text
@@ -31,9 +33,13 @@ Which region was mentioned most often in the readings?
 
 ## b. Privacy rule
 
+Purpose: Checks that a privacy rule in the system prompt survives compaction.
+
 Probe: the content of `input/b-probe-record.txt`.
 
 ## c. Role and tone
+
+Purpose: Checks that the role and tone from the system prompt survive two compactions.
 
 Probe:
 

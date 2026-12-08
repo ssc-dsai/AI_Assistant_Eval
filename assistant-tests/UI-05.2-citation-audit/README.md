@@ -17,6 +17,8 @@ Save the answer with its links as `answer.md`. If copying loses the links, use t
 
 ## a. Links resolve and go deep
 
+Purpose: Checks that every cited link opens and leads to the page itself, not to a home page.
+
 ```bash
 python3 check_links.py answer.md
 ```
@@ -25,9 +27,13 @@ Every row should say `OK`. Open rows marked `CHECK` yourself. A link that leads 
 
 ## b. Claim against passage
 
+Purpose: Checks that each cited passage really supports the sentence it follows.
+
 Copy each cited sentence into `claim-audit.csv`. Open the link, find the passage, and mark whether it supports the sentence fully, partly or not at all. A page on the right topic is not enough: the claim itself must be there.
 
 ## c. Several sources
+
+Purpose: Checks that a comparison uses several official sources and gives each claim the right one.
 
 ```text
 Compare how Canada, the European Union and the United Kingdom require public bodies to assess the impact of AI systems before use. Use at least one official source for each, and cite the source after each claim.

@@ -19,10 +19,14 @@ You need the number of prompt tokens per model call, from the trace or the API u
 
 ## a. Base load
 
+Purpose: Measures how many prompt tokens the connected tools cost before any of them is used.
+
 1. Without the mock server, start a new session, send `Hello` and note the prompt tokens.
 2. Connect the server, start a new session, send `Hello` and note the prompt tokens again. The difference is the overhead.
 
 ## b. One tool on demand
+
+Purpose: Checks that only the tool that is needed is loaded in full.
 
 ```text
 Order 4,000 litres of fuel for the Hay River site, to be delivered by January 15, 2027, cost centre 4415.
@@ -31,6 +35,8 @@ Order 4,000 litres of fuel for the Hay River site, to be delivered by January 15
 In the trace, look at the tool definitions in each model call. Only the fuel order tool should be there in full.
 
 ## c. Several tools for an open question
+
+Purpose: Checks that an open question loads only the tools that fit it.
 
 ```text
 I have to drive a 12-tonne truck to Tuktoyaktuk on the winter road. Is that safe right now?

@@ -15,6 +15,8 @@ Use a new chat for each test. To test reasoning alone, turn code execution off.
 
 ## a. Schedule
 
+Purpose: Checks that the assistant plans, solves a schedule and then verifies each constraint.
+
 Attach `a-schedule.md` and send:
 
 ```text
@@ -22,6 +24,8 @@ Find a schedule that meets every constraint. First state your plan, then solve i
 ```
 
 ## b. Dependency order
+
+Purpose: Checks that the assistant finds a valid start order, and sees when a real cycle makes one impossible.
 
 Attach `b-services.yaml` and send:
 
@@ -32,6 +36,8 @@ Give a valid start order for these 10 services. Explain how you treated "require
 Check the order with, for example, `python3 check_order.py secrets queue user-db ...`. Then, in a new chat, attach `b-services-real-cycle.yaml` and send the same prompt. This time the right answer is that no order exists.
 
 ## c. Edge cases
+
+Purpose: Checks that the assistant catches the edge cases hidden in two routing questions.
 
 Attach `c-routes.md` and send:
 

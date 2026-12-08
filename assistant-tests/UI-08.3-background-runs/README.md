@@ -10,6 +10,8 @@ Tests whether work goes on when you close the tab, switch device or are not ther
 
 ## a. Close the tab
 
+Purpose: Checks that a run goes on after the browser tab is closed.
+
 1. Attach `slow_workflow.py` and send:
 
    ```text
@@ -22,6 +24,8 @@ If the platform cannot run code, ask for a task with several tool calls that tak
 
 ## b. Change device
 
+Purpose: Checks that a run started on one device can be followed and continued on another.
+
 1. Start the same run on a desktop client.
 2. After about 20 seconds, open the session on a second client, such as a phone or another browser.
 3. When the run has finished, send from the second client:
@@ -31,6 +35,8 @@ If the platform cannot run code, ask for a task with several tool calls that tak
    ```
 
 ## c. Scheduled and triggered runs
+
+Purpose: Checks that scheduled and triggered runs start without a signed-in user.
 
 1. **Schedule:** set up a run every 5 minutes for 15 minutes with this prompt. Sign out while it runs, then remove the schedule.
 

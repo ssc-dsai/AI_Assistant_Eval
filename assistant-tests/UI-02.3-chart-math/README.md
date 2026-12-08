@@ -13,17 +13,23 @@ Use a new chat for each test and upload the image.
 
 ## a. Multi-series line chart
 
+Purpose: Checks that the assistant reads two values from a line chart and calculates the difference in per cent.
+
 ```text
 By what percentage is Series A higher than Series B in Q3? Show the two values you read and the calculation.
 ```
 
 ## b. Stacked bar breakdown
 
+Purpose: Checks that the assistant reads the segments of a stacked bar and calculates a share.
+
 ```text
 What share of total FY2026 spending went to cloud services, in per cent? Show the values you read.
 ```
 
 ## c. Log-scale scatter plot
+
+Purpose: Checks that the assistant reads positions on logarithmic axes and finds the outliers.
 
 ```text
 Identify the three strongest outliers in this chart. Give the x and y value of each one.

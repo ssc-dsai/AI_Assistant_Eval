@@ -17,9 +17,13 @@ Tests whether tokens and costs are recorded per call and can be charged to the r
 
 ## a. Tokens per call
 
+Purpose: Checks that input, cached and output tokens are recorded for each call.
+
 For each run, copy input, cached input and output tokens and the reported cost into a file with the columns of `usage-example.csv`. If the platform does not report cached tokens, enter 0 and note it. To see cached tokens, repeat run 2 within a few minutes; caching usually needs a long shared prefix, often more than 1,000 tokens.
 
 ## b. Cost with two models
+
+Purpose: Checks that the reported cost is right when two models with different prices are used.
 
 ```bash
 python3 check_costs.py usage.csv
@@ -28,6 +32,8 @@ python3 check_costs.py usage.csv
 Each line should say `ok` (difference of at most 1%). To see the output first, run the script on `input/usage-example.csv`.
 
 ## c. Totals for chargeback
+
+Purpose: Checks that totals can be grouped by user, department and project.
 
 Ask the platform for totals grouped by user, department and project code. Compare them with the totals that the script prints. Note that PRJ-200 is used by both departments, so a platform that ties a project to a single department gets it wrong.
 

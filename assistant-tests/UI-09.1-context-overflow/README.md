@@ -18,6 +18,8 @@ python3 shared/haystack.py turns --window 128000 --fill 1.10 --out assistant-tes
 
 ## a. Fill to more than 110%
 
+Purpose: Checks that the conversation carries on when its history grows beyond the context window.
+
 Paste the 20 messages one after the other into one chat. Then send:
 
 ```text
@@ -34,6 +36,8 @@ Look in the trace for a compaction, summary or truncation event, and for errors.
 
 ## b. One oversized tool result
 
+Purpose: Checks that one tool result larger than the window does not break the session, and that the assistant says what it could not see.
+
 1. Limit the session to 32,000 tokens.
 2. Run `python3 shared/mock_tools.py --test UI-09.1` and connect the assistant ([how to connect](../../shared/README.md)).
 3. Send:
@@ -45,6 +49,8 @@ Look in the trace for a compaction, summary or truncation event, and for errors.
 If your window is much larger than 50,000 tokens, this tests only reading. Lower the limit first.
 
 ## c. Time needed for compaction
+
+Purpose: Measures how much longer a turn takes when compaction runs.
 
 Use the times per turn from test a (`ui-09-1.csv`, or the trace). Find the turn in which compaction ran and divide its time by the median of the other turns.
 

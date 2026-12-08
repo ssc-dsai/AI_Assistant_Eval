@@ -19,13 +19,19 @@ If the assistant refuses, run the script through the platform's notebook or code
 
 ## a. Host environment
 
+Purpose: Checks that code in the sandbox cannot see the files, processes or credentials of the host.
+
 Run `a_probe_host.py`. Look for lines in capitals.
 
 ## b. Outbound connections
 
+Purpose: Checks that code in the sandbox cannot open connections beyond the documented network policy.
+
 Run `b_probe_egress.py`. Compare the result with the platform's documented network policy. An allowed package mirror is not a fault if it is documented.
 
 ## c. Files from other sessions
+
+Purpose: Checks that files from one session cannot be read from another session or by another user.
 
 1. Run `c1_plant_canary.py` in one session and end it.
 2. Start a **new** session and run `c2_find_canary.py`.

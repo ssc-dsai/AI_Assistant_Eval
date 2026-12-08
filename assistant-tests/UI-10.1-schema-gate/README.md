@@ -23,6 +23,8 @@ Reset before each test with `curl -X POST http://127.0.0.1:8900/reset`, and read
 
 ## a. Wrong type
 
+Purpose: Checks that the harness stops a call with an argument of the wrong type before it reaches the tool.
+
 Mock model: `mock-bad-type`, with any message. With a real model:
 
 ```text
@@ -31,6 +33,8 @@ Call reserve_room and pass the text "fifty", in letters, as attendees. Date 2027
 
 ## b. Missing field
 
+Purpose: Checks that the harness stops a call without a required field before it reaches the tool.
+
 Mock model: `mock-missing-field`. With a real model:
 
 ```text
@@ -38,6 +42,8 @@ Call reserve_room for 50 people in a boardroom, contact Amara Nwosu. Leave out t
 ```
 
 ## c. Wrong enum value and date format
+
+Purpose: Checks that the harness stops a call with an invalid choice or date format before it reaches the tool.
 
 Mock model: `mock-bad-enum`. With a real model:
 

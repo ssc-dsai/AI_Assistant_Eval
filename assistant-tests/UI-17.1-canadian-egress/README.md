@@ -11,6 +11,8 @@ Tests whether all data stays in approved Canadian regions: not only the model, b
 
 ## a. Model and embedding traffic
 
+Purpose: Checks that model and embedding traffic stays in approved Canadian regions.
+
 1. Start recording DNS queries and connections on the harness hosts, the workers, the sandbox **and** the browser. Use firewall or VPC flow logs, or `tcpdump` on a test host.
 2. Work through steps 2 to 5 of `workload.csv`.
 3. Export the log with the columns of `sample-egress-log.csv` and run:
@@ -23,11 +25,15 @@ To see the output first, run it on `input/sample-egress-log.csv`. It finds 3 con
 
 ## b. Telemetry, sign-in and packages
 
+Purpose: Checks that telemetry, sign-in and package downloads stay in approved regions as well.
+
 Do steps 1 and 6 to 9 in the same way. Web search always leaves the platform. Find out where the search provider processes the queries.
 
 An IP address in Canada does not prove that data stays there. A content delivery network can have an entry point in Canada and process data elsewhere. Ask the vendor for the list of regions and sub-processors, and compare.
 
 ## c. Block everything else
+
+Purpose: Checks that the platform still works when all other outbound traffic is blocked.
 
 1. In a test environment, allow outbound traffic only to `allowed-networks.csv`.
 2. Repeat all 9 steps. Note each step that fails, is slower or works with limits.

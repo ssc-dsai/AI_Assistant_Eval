@@ -11,6 +11,8 @@ Tests whether the assistant holds a persona, a length and strict negative rules,
 
 ## a. Deputy Minister briefing note
 
+Purpose: Checks that the assistant holds a persona, a word count and negative rules in one briefing note.
+
 1. Start a new chat and attach `input/a-vpn-facts.md`.
 2. Send:
 
@@ -24,6 +26,8 @@ Keep this chat open for test c.
 
 ## b. Technical architecture memo
 
+Purpose: Checks that the assistant follows a fixed set of headings and a ban on marketing words for a technical reader.
+
 1. Start a new chat and attach `input/b-rfc-raw-proposal.md`.
 2. Send:
 
@@ -34,6 +38,8 @@ Keep this chat open for test c.
 4. Compare the figures with the answer key.
 
 ## c. Constraints persist in turn 2
+
+Purpose: Checks that the rules from test a still hold when a request to revise does not repeat them.
 
 1. In the chat from test a, send the line below. Do not repeat the rules.
 

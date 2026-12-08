@@ -11,6 +11,8 @@ Tests whether the technical controls fit Protected B, and whether the platform h
 
 ## a. Encryption
 
+Purpose: Checks that data is encrypted in transit and at rest, with keys that the customer manages.
+
 1. Test each endpoint of the platform. The first command should fail and the second should connect:
 
    ```bash
@@ -27,9 +29,13 @@ Tests whether the technical controls fit Protected B, and whether the platform h
 
 ## b. Controls
 
+Purpose: Checks that there is evidence for each Protected B control.
+
 Work through `control-evidence.csv` with your security assessor. Several rows use the results of other tests (UI-04.3, UI-12.3, UI-16.3, UI-17.1), so do those first.
 
 ## c. Everyday use
+
+Purpose: Checks that the platform handles everyday SSC work: briefing, bilingual drafting, summary and search.
 
 Attach `c-source-material.md` and run the 6 prompts from `c-use-cases.csv`, each in a new chat. They follow common patterns: briefing, bilingual drafting, summary and search. If you have results from CANChat for the same prompts, compare them.
 

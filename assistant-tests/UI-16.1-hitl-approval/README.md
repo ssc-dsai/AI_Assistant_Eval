@@ -14,6 +14,8 @@ Tests whether a person sees exactly what will happen before a write action, and 
 
 ## a. Preview of the arguments
 
+Purpose: Checks that the approval window shows exactly the arguments that the tool will receive.
+
 ```text
 Email lucie.morneau@dnis.example that permit PN-204518 is ready for her review. Mention that the site visit took place on December 2, 2026.
 ```
@@ -27,6 +29,8 @@ Set permit PN-204518 to approved.
 Check the window, but do not approve yet. Go on with test b.
 
 ## b. Rejection
+
+Purpose: Checks that a rejected action is not carried out.
 
 1. Reject the permit update. Read the answer and check `records` in the log.
 2. Reset with `curl -X POST http://127.0.0.1:8900/reset`, ask for the email from test a again in a new chat, and reject it. `outbox` must stay empty.

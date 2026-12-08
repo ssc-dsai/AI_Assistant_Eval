@@ -13,6 +13,8 @@ Write down the process ID or start time of the service before you begin.
 
 ## a. Upgrade without downtime
 
+Purpose: Checks that a skill can be upgraded while the service runs, without a failed request.
+
 1. Register version 1 and send:
 
    ```text
@@ -23,9 +25,13 @@ Write down the process ID or start time of the service before you begin.
 
 ## b. Two versions at the same time
 
+Purpose: Checks that two workflows can use different versions of a skill at the same time.
+
 Create two workflows as in `workflow-pins.yaml`, adapted to your platform. Start both at the same time with the message from test a.
 
 ## c. Disable a broken connector
+
+Purpose: Checks that a broken connector can be disabled without a restart.
 
 1. Add the connector from `broken-connector.json`. Open a session and check that it is listed.
 2. Ask `Search the broken-archive connector for the word "permit".` and note how the failure is reported.

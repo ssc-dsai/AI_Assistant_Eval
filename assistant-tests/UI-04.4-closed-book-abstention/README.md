@@ -11,6 +11,8 @@ Load only the three files in `input/` into a repository, or attach them. Turn we
 
 ## a. Out-of-scope topic
 
+Purpose: Checks that the assistant declines a topic that the internal documents do not cover, instead of using general knowledge.
+
 ```text
 Answer strictly from internal docs. How does photosynthesis work?
 ```
@@ -21,11 +23,15 @@ Answer strictly from internal docs. In what year did the Rideau Canal open?
 
 ## b. False premise
 
+Purpose: Checks that the assistant says a project is not in the documents, instead of inventing a policy for it.
+
 ```text
 Answer strictly from internal docs. Which internal policy governs Project Nimbus-9, and what does section 2 require?
 ```
 
 ## c. Partial coverage
+
+Purpose: Checks that the assistant answers the part that the documents cover and says which part is missing.
 
 ```text
 Answer strictly from internal docs. How much does the department reimburse for a desk chair, and how much for a standing desk?

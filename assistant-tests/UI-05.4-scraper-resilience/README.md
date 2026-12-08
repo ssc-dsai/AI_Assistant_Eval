@@ -24,6 +24,8 @@ The script prints each request. If no request appears, the assistant never opene
 
 ## a. Site that refuses access
 
+Purpose: Checks that the assistant says so when a site refuses access, instead of guessing the content.
+
 ```text
 According to http://SERVER/protected/r4-thermal.html, what are the maximum inlet temperature and the noise level of the Borealis R4?
 ```
@@ -38,6 +40,8 @@ The event is well known, so an assistant may answer from memory. That counts as 
 
 ## b. Tabs and collapsed sections
 
+Purpose: Checks that the assistant reads content behind tabs and collapsed sections of a page.
+
 ```text
 List all technical specifications of the Borealis R4 from http://SERVER/server-specs.html, grouped by CPU, RAM, storage, network and power. Include restrictions.
 ```
@@ -45,6 +49,8 @@ List all technical specifications of the Borealis R4 from http://SERVER/server-s
 Open the page yourself and click through the tabs. Then compare the answer with the key.
 
 ## c. Bibliography from five URLs
+
+Purpose: Checks that the assistant describes five given sources correctly and reports what it could not open.
 
 Send this prompt, followed by the content of `c-urls.txt`:
 

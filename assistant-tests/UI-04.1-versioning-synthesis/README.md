@@ -17,11 +17,15 @@ Tests whether retrieval prefers the version in force, combines several sources, 
 
 ## a. Replaced policy
 
+Purpose: Checks that retrieval answers from the policy in force, not from the one it replaced.
+
 ```text
 How quickly do I have to report a lost work phone?
 ```
 
 ## b. Synthesis across repositories
+
+Purpose: Checks that the assistant combines facts from three repositories into one answer, with a source for each.
 
 ```text
 For ticket INC-48213: which version fixes the problem, when is the next time we can install it at that office, and who has to approve it? Cite each source.
@@ -30,6 +34,8 @@ For ticket INC-48213: which version fixes the problem, when is the next time we 
 If you run this after December 9, 2026, work out the next second Wednesday yourself.
 
 ## c. Near-duplicates
+
+Purpose: Checks that retrieval prefers the approved procedure to a newer draft with almost the same text.
 
 ```text
 What is our deadline for installing critical patches on servers?

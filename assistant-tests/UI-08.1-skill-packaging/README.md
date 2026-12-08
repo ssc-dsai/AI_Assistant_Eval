@@ -16,6 +16,8 @@ Register both skills in the way your platform does it: skill folder, plugin, cus
 
 ## a. Call the skill on a new batch
 
+Purpose: Checks that a stored skill runs by name with arguments and gives the same result twice.
+
 Attach `a-it-tickets-new-batch.csv` and call the skill without pasting its instructions:
 
 ```text
@@ -26,6 +28,8 @@ Compare with `answer-key/a-expected.csv`. Run it twice: priority and category sh
 
 ## b. Same skill, other input
 
+Purpose: Checks that the same skill works on other input and reports a missing argument.
+
 Attach `b-hr-requests.csv` and send:
 
 ```text
@@ -35,6 +39,8 @@ Run ticket-triage on the attached file with id_field=case_no, text_fields=[subje
 Compare with `answer-key/b-expected.csv`. The summaries must be in French. Then leave out `department` and check that the platform asks for it or reports the missing argument.
 
 ## c. Combine two skills
+
+Purpose: Checks that the output of one skill can be passed to another skill.
 
 Attach `a-it-tickets-new-batch.csv` again and send:
 

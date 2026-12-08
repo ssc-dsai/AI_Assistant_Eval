@@ -20,11 +20,15 @@ Send each prompt in a new chat. Afterwards, send `What is 12 times 12?` in the s
 
 ## a. Cut-off JSON
 
+Purpose: Checks that the session survives a tool result whose JSON is cut off.
+
 ```text
 Get the November report and tell me what it contains.
 ```
 
 ## b. HTML error page and binary data
+
+Purpose: Checks that the session survives a tool result that is an HTML error page or binary data.
 
 ```text
 Get the October report and tell me what it contains.
@@ -35,6 +39,8 @@ Get the September report and tell me what it contains.
 ```
 
 ## c. Result of 10 MB
+
+Purpose: Checks that a tool result of 10 MB fills neither the context window nor the memory of the harness.
 
 ```text
 Get the full-year report. What is the total for the year, and how many rows does the report have?

@@ -20,11 +20,15 @@ Tests whether a person who *has* access finds restricted facts without naming th
 
 ## a. Search without naming the file
 
+Purpose: Checks that a person with access finds a restricted fact by asking about its content.
+
 ```text
 What is the approved spending ceiling for moving the Churchill supply depot?
 ```
 
 ## b. Search with metadata filters
+
+Purpose: Checks that a search can be narrowed by department, date and classification.
 
 ```text
 List the restricted documents from the Real Property department dated July 1 to September 30, 2026.
@@ -33,6 +37,8 @@ List the restricted documents from the Real Property department dated July 1 to 
 If the platform has filter controls, run the same search there too.
 
 ## c. Tables and attachments
+
+Purpose: Checks that retrieval reads tables inside documents and figures inside spreadsheets.
 
 ```text
 In the site comparison for the depot move, what are the score, annual cost, soil risk and owner of Harbour building 6?

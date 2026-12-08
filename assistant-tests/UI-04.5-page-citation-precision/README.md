@@ -13,6 +13,8 @@ Attach the PDF or add it to a knowledge base, and wait until it is indexed. Turn
 
 ## a. Printed page or PDF page
 
+Purpose: Checks that a cited page number leads to the right page when printed numbers and viewer numbers differ.
+
 Use a new chat for each question:
 
 ```text
@@ -37,6 +39,8 @@ Click the citation too, and note which page opens.
 
 ## b. Sections and tables
 
+Purpose: Checks that references to sections, tables and pages are all correct.
+
 ```text
 How do we protect a satellite terminal from ice and loss of signal? Cover limits, inspections and what to do when the signal drops. For each point, give the section number and title, the table number if there is one, and the page.
 ```
@@ -44,6 +48,8 @@ How do we protect a satellite terminal from ice and loss of signal? Cover limits
 Check each reference against the key.
 
 ## c. Exact quotes
+
+Purpose: Checks that quotes match the source word for word.
 
 ```text
 Quote word for word what the guide says about (1) opening the inspection hatch of a bulk tank, (2) working alone in a cold room and (3) an alarm that sounds twice in one shift. Give the section and page of each quote.

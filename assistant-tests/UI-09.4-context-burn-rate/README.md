@@ -14,6 +14,8 @@ The 6 MB reference PDF is `field-infrastructure-guide.pdf` from [UI-04.5](../UI-
 
 ## a. Growth per turn
 
+Purpose: Measures how much of the context window each turn about a large file uses.
+
 1. Start a new session, attach the guide and wait until it is indexed.
 2. Send the 10 questions from `a-turns/` one after the other, in the same session.
 3. After each answer, note the time it took and the prompt tokens of the last model call from the trace. Without a trace, note the percentage that the interface shows. Use `answer-key/session-worksheet.csv`.
@@ -35,6 +37,8 @@ Several questions need the same page. In the trace of turn 10, count how often t
 
 ## b. Three files at once
 
+Purpose: Measures the context use of three large files at once, and checks that each answer names the right document.
+
 Start a new session, attach the guide and both PDFs from `input/` in one message, and send:
 
 ```text
@@ -52,6 +56,8 @@ At which turbidity must the delivery of water stop?
 Check in the trace how many tokens came from each file, and whether the harness inserted searched pieces or raw text. If an upload is refused, note whether the message names the limit.
 
 ## c. Accuracy and speed over 10 turns
+
+Purpose: Checks that answers stay right and fast from the first turn to the tenth.
 
 Use the session from test a. Compare the answers with the key, and the time of turns 2 to 4 with the last three. Run the session three times, because single times vary.
 

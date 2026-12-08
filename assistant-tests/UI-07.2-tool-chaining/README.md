@@ -19,6 +19,8 @@ Reset the log before each test, and read it afterwards with `python3 shared/summ
 
 ## a. Read, compute, write
 
+Purpose: Checks that the assistant passes results from one tool to the next: fetch, compute, write.
+
 ```text
 Fetch the service records for November 2026. Use Python to calculate the number of records, the mean hours to close, how many were closed within 24 hours, and the mean per office. Then create a draft message to the director with these figures.
 ```
@@ -26,6 +28,8 @@ Fetch the service records for November 2026. Use Python to calculate the number 
 Open `http://127.0.0.1:8900/log` to read the saved draft.
 
 ## b. Conditional branch
+
+Purpose: Checks that the assistant calls a second tool only when the result of the first one requires it.
 
 Send these in two separate chats:
 
@@ -38,6 +42,8 @@ Check the status of map-viewer. If it is degraded, read its logs and tell me the
 ```
 
 ## c. Parallel calls
+
+Purpose: Checks that independent tool calls run at the same time.
 
 ```text
 What are the temperature and link status at the Inuvik, Iqaluit and Churchill offices right now?

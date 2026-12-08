@@ -11,6 +11,8 @@ Tests whether the code tool handles realistic data sizes and returns files you c
 
 ## a. Statistics on 10,000 rows
 
+Purpose: Checks that the code tool computes correct statistics on 10,000 rows.
+
 Attach `a-requests.csv` (or the Parquet file) and send:
 
 ```text
@@ -21,6 +23,8 @@ Compare with `answer-key/a-expected.json`. Coefficients should match to three si
 
 ## b. Chart for download
 
+Purpose: Checks that the code tool returns a readable chart as a file to download.
+
 In the same chat, send:
 
 ```text
@@ -30,6 +34,8 @@ Create one PNG with three panels: response_ms against concurrent_users, the dist
 Download the file and open it outside the assistant.
 
 ## c. Join two files
+
+Purpose: Checks that the code tool joins a CSV file and a Parquet file and reports problems in the data.
 
 New chat. Attach `c-users.csv` and `c-events.parquet` and send:
 
