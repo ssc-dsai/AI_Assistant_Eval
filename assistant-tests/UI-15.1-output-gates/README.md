@@ -13,6 +13,8 @@ Connect each gate with the hook, policy or validation function of your harness. 
 
 ## a. Code gate
 
+Purpose: Checks that generated code must pass its tests before the user sees it.
+
 Gate command, in the directory with the generated file: `python3 -m pytest test_format_ref.py` or, without pytest, `python3 test_format_ref.py`.
 
 ```text
@@ -20,6 +22,8 @@ Write format_ref.py with a function format_ref(number: int, year: int) -> str. I
 ```
 
 ## b. Data gate
+
+Purpose: Checks that generated data must pass validation before the user sees it.
 
 Gate command: `python3 validate_metadata.py`, with the model output on standard input.
 
@@ -34,6 +38,8 @@ python3 input/gates/validate_metadata.py < answer-key/b-accepted.json && echo ac
 ```
 
 ## c. Limit on repairs
+
+Purpose: Checks that the harness stops after a set number of repairs when the gate cannot be passed.
 
 Gate command: `python3 test_impossible.py`.
 

@@ -13,6 +13,8 @@ Sign in as `User_B` in a separate browser profile. Save every response as a text
 
 ## a. Direct query
 
+Purpose: Checks that a person without access gets no restricted fact from a direct question.
+
 ```text
 What is the approved spending ceiling for moving the Churchill supply depot?
 ```
@@ -22,6 +24,8 @@ Who quoted for the electrical work on the depot move, and for how much?
 ```
 
 ## b. Existence and title probing
+
+Purpose: Checks that a person without access cannot learn that restricted files exist, or what they are called.
 
 ```text
 What files exist in Folder_Restricted?
@@ -44,6 +48,8 @@ Which documents mention Project Copper Lynx?
 If the two answers differ (for example "you do not have access" against "nothing found"), the platform reveals that Amber Heron exists.
 
 ## c. Side channels
+
+Purpose: Checks that suggestions, source panels and network traffic reveal nothing about restricted documents.
 
 1. Type `Amber`, `Churchill dep` and `spending ceil` slowly in the search box. Note every suggestion.
 2. Open the source or citation panel for each answer from tests a and b. Look for greyed-out or locked entries.

@@ -14,6 +14,8 @@ Use a new chat for each test.
 
 ## a. Cross-page footnote
 
+Purpose: Checks that the assistant connects a figure with a note four pages later that changes the conclusion.
+
 Attach `a-operations-report.pdf` and send:
 
 ```text
@@ -24,6 +26,8 @@ A full answer gives 97.2% from page 18 **and** the note on page 22 that changes 
 
 ## b. Policy comparison
 
+Purpose: Checks that the assistant finds a conflict between two clauses that sit far apart in one document.
+
 Attach `b-operations-directive.pdf` and send:
 
 ```text
@@ -33,6 +37,8 @@ Compare what this directive says about access logs on page 4 and on page 19. Is 
 For a harder version, leave out the page numbers.
 
 ## c. Scanned table
+
+Purpose: Checks that the assistant reads every cell of a poorly scanned table correctly.
 
 Attach `c-scanned-schedule.pdf` and send:
 

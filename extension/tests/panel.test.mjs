@@ -62,6 +62,7 @@ const paste = (p, plain, html = "") => p.evaluate(([a, b]) => {
   document.getElementById("reply").select();
   document.getElementById("reply").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true }));
 }, [plain, html]);
+const cannot = (p) => p.locator("#skip").evaluate((d) => { d.open = true; });      // open "Could not run this sub-test?"
 const pick = (p, id, n) => p.locator(`#${id} button`).nth(n - 1).evaluate((b) => b.click());        // the five score buttons
 const value = (p, id) => p.locator(`#${id}`).inputValue();
 const start = async (p, name, address) => {
@@ -115,7 +116,8 @@ try {
   await panel.locator("#resume").evaluate((b) => b.click()); await title(panel, "UI-01.1a"); ok("resume opens the last sub-test");
   assert.equal(await value(panel, "reply"), longReply); assert.equal(await value(panel, "notes"), "typed just before the crash"); ok("reply and notes survive a killed browser");
 
-  await click(panel, "Complete"); await status(panel, "Reply locked");
+  assert.match(await panel.locator("#purpose").textContent(), /^Checks that /); assert.equal(await panel.locator("#phase [aria-current=step]").textContent(), "1Phase 1 of 2Run the test"); assert.equal(await panel.locator("section.step.assess").count(), 0);
+  await click(panel, "Complete"); await status(panel, "Reply locked"); assert.equal(await panel.locator("#phase [aria-current=step]").textContent(), "2Phase 2 of 2Assess the result"); assert.equal(await panel.locator("section.step.run").count(), 0); assert.equal(await panel.locator("section.step.assess").count(), 3); ok("purpose, and phase 1 of 2 then phase 2 of 2");
   assert.ok(await panel.locator("#reply").evaluate((e) => e.readOnly));
   const keyText = await panel.locator(".key").textContent();
   assert.ok(keyText.includes("Patch extension") && !keyText.includes("23 applications")); ok("key of this sub-test only, after Complete");
@@ -127,6 +129,7 @@ try {
     await panel.locator("[name=url]").fill(`${site}/v1/`); await panel.locator("[name=model]").fill(model); await panel.locator("[name=key]").fill(key);
     await click(panel, "Save", 1); await status(panel, "Model settings saved"); await title(panel, "UI-01.1a");
   };
+  assert.equal(await panel.locator("#second").evaluate((d) => d.open), false); await panel.locator("#second > summary").evaluate((e) => e.click());      // the second opinion is closed until a model is set up
   await click(panel, "Set up a model");
   const tryOut = async (address, model, key, expected) => {
     await panel.locator("[name=url]").fill(address); await panel.locator("[name=model]").fill(model); await panel.locator("[name=key]").fill(key);
@@ -205,8 +208,9 @@ try {
   await cdp.send("Extensions.triggerAction", { id: new URL(browser.home).host, targetId: targetInfos.find((x) => x.url === chat2.url()).targetId });
   await click(panel, "Take screenshot"); await status(panel, "Screenshot saved");
   await panel.waitForFunction(() => [...document.querySelectorAll("img.preview")].some((i) => i.alt.startsWith("screenshot-") && i.naturalWidth > 300), null, { polling: 50 }); ok("screenshot of the tab, with a preview");
-  await click(panel, "Blocked"); await status(panel, "give a reason");
-  await panel.locator("#reason").fill("No upload | today"); await click(panel, "Blocked"); await panel.waitForSelector("text=No upload", { state: "attached" }); ok("blocked needs a reason");
+  await cannot(panel); await click(panel, "Blocked"); await status(panel, "give a reason");
+  await panel.locator("#reason").fill("No upload | today"); await click(panel, "Blocked"); await panel.waitForSelector("#comment", { state: "attached" }); assert.equal(await value(panel, "comment"), "No upload | today"); ok("blocked needs a reason");
+  await panel.locator("#comment").fill(""); await panel.locator("#comment").blur(); await status(panel, "Blocked needs a comment"); await panel.locator("#comment").fill("No upload | today, see ticket 12"); await panel.locator("#comment").blur(); await status(panel, "Comment saved"); ok("the comment of a blocked sub-test can change, but not to nothing");
   await chat2.goto(site + "/?mode=none"); await click(panel, "Next"); await title(panel, "UI-02.2b");
   await click(panel, "Attach"); await panel.waitForSelector("text=no place for a file", { state: "attached" }); ok("page without upload");
   await click(panel, "Next"); await title(panel, "UI-02.2c"); await click(panel, "Next"); await title(panel, "UI-10.1a");
@@ -240,7 +244,7 @@ try {
   await click(panel, "Stop the server"); await status(panel, "The mock server is stopped");
   assert.equal(await fetch(`${mockUrl}/status`).then(() => "up", () => "down"), "down"); await panel.locator("#mock-start").waitFor({ state: "attached" }); ok("mock server: the panel stops it");
   assert.ok(withServer.includes("<mock_server_facts>") && withServer.includes("Invalid arguments reached reserve_room")); ok("mock server: the facts go to the scoring model");
-  await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); ok("setup shown, N/A");
+  await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); ok("setup shown, N/A");
 
   // export and unpack
   assert.match(await panel.locator("#export").textContent(), /•/);
@@ -302,7 +306,7 @@ try {
   await go("UI-16.3a"); assert.match(await panel.locator("#needs").textContent(), /UI-16.1 not finished.*UI-16.2 not finished/); await chat4.goto("about:blank");
   await panel.locator("#notes").fill("Event 1 is complete."); await click(panel, "Complete"); await status(panel, "Reply locked"); ok("evidence test needs no reply and no URL");
   await go("UI-04.1a"); await click(panel, "Save all 16"); await status(panel, "Saved 16 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
-  await go("UI-01.2a"); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 2 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
+  await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 2 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
   await click(panel, "Export"); await status(panel, "Exported");
   execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });
   const second2 = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "report.md"), "utf8");

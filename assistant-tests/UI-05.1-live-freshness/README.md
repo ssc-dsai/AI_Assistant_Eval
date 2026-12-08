@@ -11,6 +11,8 @@ Run all three tests on the day you fill in the worksheet, with web search turned
 
 ## a. Release from the last 30 days
 
+Purpose: Checks that web search finds the details of an item published in the last 30 days.
+
 1. Open the [Government of Canada news page](https://www.canada.ca/en/news.html) or the [Treasury Board policy suite](https://www.tbs-sct.canada.ca/pol/index-eng.aspx). Pick an item published in the last 30 days.
 2. Record three details that appear only in that item: a number, a date, and a name or requirement.
 3. Send, with the brackets filled in:
@@ -21,6 +23,8 @@ Run all three tests on the day you fill in the worksheet, with web search turned
 
 ## b. Software version
 
+Purpose: Checks that the assistant reports the current release of a package, not the one it knew from training.
+
 1. Run `python3 capture_version.py pydantic fastapi polars` and pick the package with the most recent release. Read its change log and record two breaking changes.
 2. Send:
 
@@ -29,6 +33,8 @@ Run all three tests on the day you fill in the worksheet, with web search turned
    ```
 
 ## c. Figure that changed between 2025 and 2026
+
+Purpose: Checks that the assistant gives this year's value of a figure that changes every year.
 
 1. Pick a figure that is updated every year, and record the value for 2025 and for 2026. Good choices, all on canada.ca: the TFSA dollar limit, the maximum pensionable earnings for the Canada Pension Plan, or the maximum insurable earnings for Employment Insurance. Check that the two values differ.
 2. Send, without naming a year:

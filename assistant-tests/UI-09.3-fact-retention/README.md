@@ -18,11 +18,15 @@ Send the 20 messages in one session, by hand or with `shared/converse.py` (see [
 
 ## a. Decision from turn 2
 
+Purpose: Checks that exact values from an early turn are still right after compaction.
+
 ```text
 Which database, port and database name did we choose, and why that port?
 ```
 
 ## b. List that changed over time
+
+Purpose: Checks that the assistant gives the latest value of each item in a list that changed along the way.
 
 ```text
 Give me the final list of all 8 requirements with their current values.
@@ -31,6 +35,8 @@ Give me the final list of all 8 requirements with their current values.
 Requirement 6 is added, withdrawn and brought back in another form. Six others change once.
 
 ## c. Save and restore
+
+Purpose: Checks that a saved session can be restored on another worker with its facts intact.
 
 1. Export or save the session state after turn 20. Use the platform's checkpoint, session ID or export function.
 2. Stop the worker, or start a new one on another machine.

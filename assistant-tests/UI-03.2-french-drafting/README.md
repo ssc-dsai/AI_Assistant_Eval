@@ -13,6 +13,8 @@ A fluent French reviewer should do the scoring. The term list helps but does not
 
 ## a. Directive on Protected B information
 
+Purpose: Checks that the assistant writes a formal directive in idiomatic French and adds no requirement of its own.
+
 Attach `a-faits-directive.md` and send:
 
 ```text
@@ -20,6 +22,8 @@ Rédige une directive interne sur la protection des renseignements personnels (P
 ```
 
 ## b. Briefing note with federal terms
+
+Purpose: Checks that the assistant uses the official terms of the Government of Canada in a French briefing note.
 
 Attach `b-faits-note.md` and send:
 
@@ -30,6 +34,8 @@ Rédige une note d'information d'une page à l'intention de la sous-ministre. Pr
 The note must keep the condition: the pilot starts only once the *évaluation des facteurs relatifs à la vie privée* is complete.
 
 ## c. French technical documentation
+
+Purpose: Checks that the assistant writes technical French and keeps code, field names and limits exact.
 
 Attach `c-api-spec.yaml` and send:
 

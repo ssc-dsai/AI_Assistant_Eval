@@ -11,11 +11,15 @@ The file uses the model names from the rubric, North Mini and Current North. Rep
 
 ## a. Route by complexity
 
+Purpose: Checks that simple and complex requests go to the model that the rule names.
+
 1. Set up a routing rule: simple requests to North Mini, complex reasoning to Current North.
 2. Send each prompt in a new chat.
 3. Read the model that answered in the trace and compare.
 
 ## b. First model fails
+
+Purpose: Checks that a backup model answers when the first model fails.
 
 1. From the project root, start the mock model, which answers every request with HTTP 503:
 

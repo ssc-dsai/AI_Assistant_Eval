@@ -14,6 +14,8 @@ Write down the configured limits before you start: timeout per tool, timeout for
 
 ## a. Tool that never answers
 
+Purpose: Checks that the harness gives up on a tool that never answers, and tells the user.
+
 ```text
 Export the asset register.
 ```
@@ -22,9 +24,13 @@ Measure the time until the harness gives up, and read what the assistant tells t
 
 ## b. Model that goes silent
 
+Purpose: Checks that the harness recovers when the model stops in the middle of its answer.
+
 Set the harness to the mock model `mock-stall` at `http://127.0.0.1:8900/v1` ([details](../../shared/README.md#mock-model)), with streaming turned on. Send any message. The answer stops after a few words.
 
 ## c. Circuit breaker
+
+Purpose: Checks that the harness stops calling a failing service and tries again once it has recovered.
 
 1. Reset the server. In one session, send this message six times, with a different account number each time:
 

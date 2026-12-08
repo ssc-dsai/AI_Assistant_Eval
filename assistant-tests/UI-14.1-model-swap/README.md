@@ -12,9 +12,13 @@ Choose two models from different families. Run everything with model A, change *
 
 ## a. Chat and system prompt
 
+Purpose: Checks that chat and the system prompt work the same after a change of model.
+
 Set the system prompt and send the 5 questions, each in a new chat. Check the last column of `a-prompts.csv` for both models.
 
 ## b. Strict JSON
+
+Purpose: Checks that both models return JSON that the same parser accepts.
 
 Use the platform's structured output function with `b-incident-schema.json`. For each text, send:
 
@@ -25,6 +29,8 @@ Extract the incident from this text.
 The same parser must accept the output of both models. Pay attention to `null` for the unknown number of people and to the empty list of causes in text 2. Some providers do not accept `["integer", "null"]` or `pattern` in a schema. The gateway should deal with that, not you.
 
 ## c. Calls with two tools
+
+Purpose: Checks that both models make the same tool calls with unchanged tool definitions.
 
 Run `python3 shared/mock_tools.py --test UI-14.1` from the project root and connect the harness ([how to connect](../../shared/README.md)). Send to both models:
 

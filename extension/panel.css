@@ -1,4 +1,4 @@
-/* Side panel. One accent colour, soft surfaces, and a numbered card for each step of the work. */
+/* Side panel. Soft surfaces, and one colour for each phase of a sub-test: indigo while you run it, teal while you assess it. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f5f4f0, #17181b); --surface: light-dark(#fff, #212327); --soft: light-dark(#f0eee9, #2b2e34);
@@ -7,6 +7,7 @@
   --main: light-dark(#3a47b8, #a3adff); --main-hover: light-dark(#2d3895, #bfc6ff); --on-main: light-dark(#fff, #14183d); --main-soft: light-dark(#eceefb, #2a2f52);
   --good: light-dark(#17723f, #7fd4a3); --good-soft: light-dark(#e3f4ea, #1d3a2a);
   --warn: light-dark(#7d5000, #f0c46a); --warn-soft: light-dark(#fdf1d3, #40341a); --busy: light-dark(#d98e04, #e0b04c);
+  --assess: light-dark(#0c6a70, #7ed3d6); --on-assess: light-dark(#fff, #06282a); --assess-soft: light-dark(#dff0f0, #1b3638);
   --bad: light-dark(#b3261e, #f5a39d); --bad-soft: light-dark(#fce9e7, #47221f);
   --radius: 10px; --shadow: 0 1px 2px light-dark(rgb(20 20 40 / .06), rgb(0 0 0 / .35));
 }
@@ -59,11 +60,12 @@ details > summary { cursor: pointer; color: var(--main); font-weight: 500; paddi
 .gauge span { white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; } .gauge .done { fill: var(--good); } .gauge .busy { fill: var(--busy); }
 
 /* cards */
-.card, .step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; margin: 12px 0; }
+.card, .about { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; margin: 12px 0; }
+.step { background: var(--tint); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
 .card > :first-child { margin-top: 0; } .card > :last-child, .step > :last-child { margin-bottom: 0; } .card h2 { margin-top: 0; }
 .step-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; } .step-head h2 { margin: 2px 0 0; font-size: 15.5px; } .step-head .hint { margin: 2px 0 0; }
-.num { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--main-soft); color: var(--main); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
-.step.done .num { background: var(--good-soft); color: var(--good); }
+.num { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--tone); color: var(--on-tone); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+.step.done .num { background: var(--good); }
 .note, .info { border-radius: 8px; padding: 9px 12px; margin: 10px 0; font-size: 13.5px; } .note { background: var(--warn-soft); border-left: 3px solid var(--busy); } .info { background: var(--main-soft); border-left: 3px solid var(--main); }
 .note.stop { background: var(--bad-soft); border-left-color: var(--bad); } .note.fine { background: var(--good-soft); border-left-color: var(--good); }
 .note > strong:first-child, .info > strong:first-child { display: block; }
@@ -87,7 +89,20 @@ button.row .gauge { margin-top: 6px; }
 .domain > summary { color: inherit; padding: 11px 0; list-style-position: outside; margin-left: 16px; } .domain > summary .gauge { margin: 5px 0 0; } .domain[open] { padding-bottom: 8px; }
 .domain h2 { font-size: 13.5px; margin: 14px 0 2px; } .domain h2 + .hint { margin: 0 0 4px; }
 
-/* one sub-test */
+/* one sub-test: what it is for, the phase you are in, and a tinted section for each thing to do */
+.run { --tone: var(--main); --on-tone: var(--on-main); --tint: var(--main-soft); } .assess { --tone: var(--assess); --on-tone: var(--on-assess); --tint: var(--assess-soft); }
+.step.alt { background: color-mix(in srgb, var(--tint) 50%, var(--surface)); }
+.about { margin: 0; } .about h1 { margin-top: 0; } .about > :last-child { margin-bottom: 0; } #purpose { margin: 0 0 4px; }
+.phases { position: sticky; top: var(--bar, 0px); z-index: 1; display: flex; gap: 6px; padding: 10px 0 4px; background: var(--bg); }
+.phase { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 999px; background: var(--soft); color: var(--dim); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.phase .n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); font-weight: 700; font-variant-numeric: tabular-nums; }
+.phase.done { background: var(--tint); color: var(--tone); }
+.phase.now { flex: 1; background: var(--tone); color: var(--on-tone); font-size: 14px; } .phase.now .n { color: var(--tone); }
+.phase small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
+.step :is(pre, code, th, .file, .info, .key, .capture, .findings li, textarea:read-only) { background: var(--surface); } .step pre code { background: none; }
+.step :is(.prompt, .formatted, .key, .info) :is(pre, code, th) { background: var(--soft); } .step :is(.prompt, .formatted, .key, .info) pre code { background: none; }
+.step hr { border-color: color-mix(in srgb, var(--tone) 25%, transparent); }
+.close { margin: 14px 0 0; } .close details { margin-top: 8px; }
 .nav { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 0 0 10px; } .nav .dim { text-align: center; flex: 1; font-variant-numeric: tabular-nums; }
 .nav.end { margin: 16px 0 0; }
 .prompt { border: 1px solid var(--line); border-radius: var(--radius); margin: 8px 0; padding: 10px; background: var(--surface); } .prompt pre { margin: 0 0 8px; max-height: 200px; overflow: auto; }
@@ -111,7 +126,7 @@ button.row .gauge { margin-top: 6px; }
 /* score */
 .scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 6px; }
 .scores button { min-height: 44px; padding: 0; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.scores button[aria-checked=true] { background: var(--main); border-color: var(--main); color: var(--on-main); box-shadow: 0 0 0 3px var(--main-soft); }
+.scores button[aria-checked=true] { background: var(--tone); border-color: var(--tone); color: var(--on-tone); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 25%, transparent); }
 .scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); margin: -2px 2px 6px; }
 .meaning { min-height: 20px; margin: 6px 0; font-size: 13.5px; }
 

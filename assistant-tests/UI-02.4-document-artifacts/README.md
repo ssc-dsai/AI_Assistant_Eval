@@ -14,6 +14,8 @@ Switch on Document Mode, or the function of your platform that opens a document 
 
 ## a. Diagram to document
 
+Purpose: Checks that the assistant turns a process diagram into a complete, structured document to download.
+
 Attach `a-laptop-loan-procedure.pdf` and send:
 
 ```text
@@ -23,6 +25,8 @@ Create a structured document from this PDF that a new employee can follow. Inclu
 Download the file, open it outside the assistant and compare it with the key.
 
 ## b. Side panel without code
+
+Purpose: Checks that the document panel shows a formatted document, with no code or markup left over.
 
 1. Attach `b-content.txt` and send:
 
@@ -35,6 +39,8 @@ Download the file, open it outside the assistant and compare it with the key.
 5. Do steps 2 and 3 for the document from test a too. Make the window narrow and check that nothing is cut off.
 
 ## c. Chart at the first prompt
+
+Purpose: Checks that one prompt is enough to produce a correct, labelled chart.
 
 Attach `c-device-requests.csv` and send this prompt once:
 

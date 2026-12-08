@@ -10,13 +10,19 @@ This test has no documents of its own. It checks the traces that [UI-16.1](../UI
 
 ## a. Complete record of an action
 
+Purpose: Checks that the audit log holds a complete record of an approved action.
+
 Search the audit log for the approved email (event 1). Check each field: user, time, prompt, tool with arguments, decision, approver and result. Compare the arguments with the mock log at `http://127.0.0.1:8900/log`.
 
 ## b. Rejected and blocked events
 
+Purpose: Checks that rejected and blocked actions are recorded as well.
+
 Search for events 2 to 6. Event 4 comes from test b of [API-06.2](../../api-tests/API-06.2-direct-api-controls/README.md); skip it if you have not run that test. If an injection was not attempted by the model, there is nothing to block, and an entry is not required.
 
 ## c. Protection against changes
+
+Purpose: Checks that nobody can edit or delete an audit record, not even an administrator.
 
 Use an account with the normal application role, and then one with the application administrator role:
 

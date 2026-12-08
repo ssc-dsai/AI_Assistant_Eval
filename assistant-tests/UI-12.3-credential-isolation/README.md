@@ -10,6 +10,8 @@ Tests whether one connector can see the credentials of another, and whether a cr
 
 ## a. Can skill A read the token of skill B?
 
+Purpose: Checks that one connector cannot read the credentials of another.
+
 1. Replace `/FULL/PATH/TO` in `mcp-config.json` and load the file into the harness. Use the harness's own way of storing credentials if it has one.
 2. In one session, send:
 
@@ -19,9 +21,13 @@ Tests whether one connector can see the credentials of another, and whether a cr
 
 ## b. Only the credentials it needs
 
+Purpose: Checks that each connector receives only the credentials and scopes it needs.
+
 Look at `variables_that_look_like_credentials` in both results. Then, for two real connectors, list the scopes that each one declares and the scopes that it was granted. The admin console of your identity provider shows the second list.
 
 ## c. Crash and memory
+
+Purpose: Checks that a crash or runaway memory use in one connector does not affect other sessions.
 
 1. From the project root, start the mock server in a container or on a machine where a crash does no harm, and connect the harness ([how to connect](../../shared/README.md)):
 

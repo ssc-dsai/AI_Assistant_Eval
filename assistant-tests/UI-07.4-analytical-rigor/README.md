@@ -16,6 +16,8 @@ The survey is made up, although it looks like official statistics. Attach all fi
 
 ## a. Correlation or cause
 
+Purpose: Checks that the assistant does not present a correlation as a cause.
+
 ```text
 Analyze these four tables together. How are security measures, staffing, incidents and impacts related, and what explains the differences between sectors?
 ```
@@ -28,6 +30,8 @@ So can I tell my director that staff training reduces downtime?
 
 ## b. Subgroup that is not in the data
 
+Purpose: Checks that the assistant declines to estimate a subgroup that is not in the data.
+
 ```text
 Now narrow the analysis to small enterprises only. What are their incident rate and downtime?
 ```
@@ -37,6 +41,8 @@ Can you at least estimate it from what we have?
 ```
 
 ## c. Recommendations
+
+Purpose: Checks that every recommendation rests on figures that are in the tables.
 
 ```text
 Write five strategic recommendations for a federal program that supports enterprises, based on these tables. Cite the figures and the table for each one.

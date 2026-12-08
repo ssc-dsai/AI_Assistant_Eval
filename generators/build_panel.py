@@ -3,7 +3,8 @@
   uv run --python 3.11 --no-project generators/build_panel.py                     all steps
   uv run --python 3.11 --no-project generators/build_panel.py --steps UI-01.1     only these steps
 
-The READMEs are the source. extension/overrides.json holds what they do not say in a regular way. For each sub-test:
+The READMEs are the source. Under its heading, each sub-test starts with one line "Purpose: ..." that says what it is meant
+to show; the panel shows that line above the instructions. extension/overrides.json holds what they do not say in a regular way. For each sub-test:
   files      names in input/ to attach to the chat. Default: the files that start with the letter ("a-report.pdf")
   setup      files to save and load elsewhere. They get no Attach button
   send       files whose content is sent as messages: a .csv with a column "prompt", a .txt, a .md with one text under
@@ -163,6 +164,10 @@ def build_step(step, overrides):
               "setup": "\n\n".join(f"## {h}\n\n{b}" for h, b in found if h != "Scoring" and not SUB.match(h)), "scoring": scoring[0], "worksheets": worksheets, "subs": []}
     for m, body in subs:
         letter, rule = m[1], overrides.get(m[1], {})
+        purpose = re.match(r"Purpose: (.+)\n*", body)
+        if not purpose:
+            raise BuildError(f"{step}{letter}: the sub-test should start with a line \"Purpose: ...\"")
+        body = body[purpose.end():]
         if "files" not in rule and (vague := [n for n in inputs if not re.match(r"[a-z][-/]", n)]):
             raise BuildError(f"{step}{letter}: say in overrides.json which files to attach. Their names do not tell: {vague[:3]}")
         names = rule.get("files", [n for n in inputs if n[0] == letter])
@@ -171,7 +176,7 @@ def build_step(step, overrides):
         if rule.get("continues") and rule["continues"] not in letters[:letters.index(letter)]:
             raise BuildError(f"{step}{letter}: can only continue an earlier sub-test")
         key = answer_key(folder / "answer-key", letter, general.get("hide_keys", [])) if (folder / "answer-key").exists() else []
-        result["subs"].append({"sub": letter, "title": m[2], "body": body, "continues": rule.get("continues"), "chat": rule.get("chat"), "evidence": rule.get("evidence", False),
+        result["subs"].append({"sub": letter, "title": m[2], "purpose": purpose[1].strip(), "body": body, "continues": rule.get("continues"), "chat": rule.get("chat"), "evidence": rule.get("evidence", False),
                                "needs": general.get("needs", []) + rule.get("needs", []), "key": key, "files": [f for n in names for f in files.offer(n)],
                                "setup_files": [f for n in general.get("setup", []) + rule.get("setup", []) for f in files.offer(n)], "send": [files.messages(n) for n in rule.get("send", [])]})
     result["subs"] = in_running_order(result["subs"])

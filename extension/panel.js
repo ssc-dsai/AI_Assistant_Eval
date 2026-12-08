@@ -23,8 +23,8 @@ const button = (text, fn, props = {}) => h("button", { type: "button", onclick: 
 const hint = (...text) => h("p", { className: "hint" }, text);
 /** A form field: its name, the control, and a line that says what to enter. */
 const field = (text, control, help, optional = false) => h("label", {}, h("span", { className: "label" }, text, optional && h("small", {}, " (optional)")), control, help && h("span", { className: "hint" }, help));
-/** One numbered step of a page: what to do, why, and the controls for it. */
-const step = (n, title, help, ...children) => h("section", { className: "step" }, h("div", { className: "step-head" }, h("span", { className: "num", "aria-hidden": "true" }, n), h("div", {}, h("h2", {}, title), help && hint(help))), children);
+/** One numbered section of a phase: what to do, why, and the controls for it. The phase ("run" or "assess") gives it its colour. */
+const section = (phase) => (n, title, help, ...children) => h("section", { className: `step ${phase}${n % 2 ? "" : " alt"}` }, h("div", { className: "step-head" }, h("span", { className: "num", "aria-hidden": "true" }, n), h("div", {}, h("h2", {}, title), help && hint(help))), children);
 
 async function show(view, ...args) {
   await leave();
@@ -143,8 +143,8 @@ async function sessionsView() {
     h("div", { className: "info" }, h("strong", {}, "The browser will ask for access to this site."), "The panel uses it only to attach files and to record the address of each chat. If you refuse, the tests still work: you save the files and enter the addresses by hand."),
     h("button", { className: "main big" }, "Start session"));
   const how = h("ol", { className: "how" }, [["Start a session", "Name the assistant and give its web address. One session holds one full run of the tests."],
-    ["Run each sub-test", "The panel shows the prompt and the files. You send them in the assistant, and paste its reply back here."],
-    ["Score and export", "Compare each reply with its answer key and give a score from 1 to 5. Export the results to build the report."]].map(([a, b]) => h("li", {}, h("strong", {}, a), h("span", {}, b))));
+    ["Phase 1: run each sub-test", "The panel shows the prompt and the files. You send them in the assistant, and paste its reply back here."],
+    ["Phase 2: assess it", "Compare the reply with its answer key and give a score from 1 to 5. Export the results to build the report."]].map(([a, b]) => h("li", {}, h("strong", {}, a), h("span", {}, b))));
   const fresh = !rows.length;
   return [h("p", { className: "eyebrow" }, "Part A · assistant interface"), h("h1", {}, "Assistant evaluation"),
     h("p", { className: "lead" }, `A guide through the ${order().length} sub-tests of the acceptance rubric, beside the assistant you are testing. Replies, chat addresses and scores stay on this computer.`),
@@ -251,7 +251,7 @@ async function listView() {
     domains.map((d) => h("details", { className: "domain", open: d === (at?.[0].domain ?? domains[0]) }, h("summary", {}, h("strong", {}, d), gauge(order().filter(([t]) => t.domain === d).map((x) => state(...x)))),
       tests.steps.filter((t) => t.domain === d).map((t) => [h("h2", {}, h("span", { className: "code" }, t.step), t.title), t.also && hint(`Also needed: ${t.also}`), t.subs.map((s) => {
       const o = state(t, s);
-      return h("button", { type: "button", className: "row", onclick: act(() => show(testView, t, s)) }, h("span", {}, `${s.sub}. ${s.title}`, s.continues && h("span", { className: "dim" }, ` (continues ${s.continues})`)), chip(o));
+      return h("button", { type: "button", className: "row", onclick: act(() => show(testView, t, s)) }, h("span", { title: s.purpose }, `${s.sub}. ${s.title}`, s.continues && h("span", { className: "dim" }, ` (continues ${s.continues})`)), chip(o));
       })]))),
     h("div", { className: "card" }, h("h2", {}, "When you stop"), h("p", {}, h("strong", {}, "Save and pause"), " returns to the start page. Your work is saved as you go, so you can also just close the panel."),
       h("p", {}, h("strong", {}, "Export"), " saves one file with all sessions to your downloads folder. Do this after each session: the results live only in this browser profile. A dot on the button means there are results you have not exported."))];
@@ -269,12 +269,21 @@ async function testView(t, s, number) {
   const all = () => button("← All tests", () => show(listView), { className: "quiet" });
   await store.setMeta(`position:${session.id}`, `${t.step}${s.sub}`);
   await store.setMeta("last_session", session.id);
+  // Phase 1 runs the test and records the result. Phase 2 assesses a record that is complete.
+  const assessing = a?.status === "complete", strip = h("div", { id: "phase", className: "phases" });
+  const drawPhase = async () => {
+    const now = assessing ? 2 : 1, scored = assessing && (await states())(t, s).done;
+    const pill = (n, kind, name, short, done) => h("span", { className: `phase ${kind}${n === now ? " now" : ""}${done ? " done" : ""}`, "aria-current": n === now ? "step" : null },
+      h("span", { className: "n", "aria-hidden": "true" }, done ? "✓" : n), n === now ? h("span", {}, h("small", {}, `Phase ${n} of 2`), name) : short);
+    strip.replaceChildren(pill(1, "run", "Run the test", "Run", assessing), pill(2, "assess", "Assess the result", "Assess", scored));
+  };
+  await drawPhase();
   const common = [h("div", { className: "nav" }, all(), h("span", { className: "dim" }, `Sub-test ${index + 1} of ${order().length}`), next && button("Next →", () => show(testView, ...next), { title: label(...next) })),
-    h("h1", {}, h("span", { className: "code" }, `${t.step}${s.sub}`), " ", s.title), hint(`Part of ${t.step} ${t.title}`),
+    h("header", { className: "about" }, h("h1", {}, h("span", { className: "code" }, `${t.step}${s.sub}`), " ", s.title), h("p", { id: "purpose" }, s.purpose), hint(`Part of ${t.step} ${t.title}`),
     attempts.length > 1 && h("label", {}, h("span", { className: "label" }, "Attempt"), h("select", { className: "small", onchange: act((e) => show(testView, t, s, +e.target.value)) },
-      attempts.map((x) => h("option", { value: x.number, selected: x === a }, `${x.number} (${x.status === "na" ? "N/A" : x.status})`))), h("span", { className: "hint" }, "This sub-test has several attempts. Choose one to see what was recorded.")) ];
+      attempts.map((x) => h("option", { value: x.number, selected: x === a }, `${x.number} (${x.status === "na" ? "N/A" : x.status})`))), h("span", { className: "hint" }, "This sub-test has several attempts. Choose one to see what was recorded."))), strip];
   const end = h("div", { className: "nav end" }, all(), next ? button(finished ? "Next sub-test →" : "Next →", () => show(testView, ...next), { className: finished ? "main" : "", title: label(...next) }) : h("span", { className: "dim" }, "This is the last sub-test."));
-  return [common, finished ? await resultView(t, s, a, attempts) : await workView(t, s, a, attempts), end];
+  return [common, finished ? await resultView(t, s, a, attempts, drawPhase) : await workView(t, s, a, attempts), end];
 }
 
 // ---------------------------------------------------------------- mock server
@@ -291,7 +300,7 @@ async function captureList(attemptId, redraw) {
 }
 
 /**
- * The mock tool server of a step that needs one. Step 1 shows whether it runs and clears it; step 3 saves what reached it.
+ * The mock tool server of a step that needs one. Section 1 shows whether it runs and clears it; section 3 saves what reached it.
  * The panel contacts the server only after the assessor has connected it once.
  */
 async function mockServer(t, current, attempt) {
@@ -358,7 +367,7 @@ async function mockServer(t, current, attempt) {
   }
 
   record.append(h("span", { className: "label" }, "What reached the mock server"),
-    hint("Saves the calls that the server logged, and the facts that follow from them, with this attempt. The panel also does this when you choose Complete and score."),
+    hint("Saves the calls that the server logged, and the facts that follow from them, with this attempt. The panel also does this when you complete phase 1."),
     h("div", { className: "buttons" }, button("Capture the log", async () => { const c = await capture(true); await check(); say(`Captured ${c.log.length} call(s) from the mock server.`); }, { id: "capture" })), log);
   await check(); await drawLog();
   /** For Complete: save what is new. Returns a remark if the server could not be read. */
@@ -492,10 +501,10 @@ async function workView(t, s, existing, attempts) {
     await store.change("UPDATE attempts SET status = ?, reason = ?, finished_at = ?::TIMESTAMP WHERE id = ?", newStatus, reason, store.now(), a.id);
     if (newStatus === "complete") await store.change("DELETE FROM final_scores WHERE session_id = ? AND step = ? AND sub = ?", session.id, t.step, s.sub);
     await show(testView, t, s);
-    say(newStatus === "complete" ? `Reply locked. Now score it.${remark}` : "Saved.");
+    say(newStatus === "complete" ? `Reply locked. Phase 2: assess it.${remark}` : "Saved.");
   }
-  const reason = h("input", { id: "reason", placeholder: "For example: uploads are switched off" });
-  const blocked = () => { if (!reason.value.trim()) { reason.focus(); throw new Error("give a reason for Blocked"); } return finish("blocked", reason.value.trim()); };
+  const reason = h("textarea", { id: "reason", placeholder: "For example: uploads are switched off" });
+  const blocked = () => { if (!reason.value.trim()) { reason.closest("details").open = true; reason.focus(); throw new Error("give a reason for Blocked in the comment"); } return finish("blocked", reason.value.trim()); };
 
   const before = s.continues && (await attemptsOf(t.step, s.continues)).filter((x) => x.final_url).at(-1);
   const needs = await Promise.all(s.needs.map((n) => needed(n)));
@@ -510,32 +519,31 @@ async function workView(t, s, existing, attempts) {
     t.setup && h("details", { open: true }, h("summary", {}, "Setup"), render(t.setup, prompt)),
     server?.prepare,
     fileSet("Files to load before the test", "Load these where the setup says, such as a document repository. Do not attach them to the chat.", t.step, s.setup_files),
-    fileSet("Worksheets", "Forms to fill in during the test. Add the finished file in step 4.", t.step, t.worksheets)];
+    fileSet("Worksheets", "Forms to fill in during the test. Add the finished file in step 3.", t.step, t.worksheets)];
+  const step = section("run");
   recorded = step(3, `Record ${what}`, s.evidence ? "The result of this sub-test comes from logs, settings or the interface. Describe it, or paste the log or trace."
     : `Copy ${several ? "each reply" : "the reply"} with the assistant's own Copy button and paste ${several ? "them" : "it"} here. That keeps headings and lists; text selected by hand loses them.`,
     reply, converted,
     field(s.evidence ? "Address of the page or chat" : "Address of the chat", url, s.evidence ? "Lets a reviewer open the same page later. You can leave it empty." : "Lets a reviewer open the same chat later. The panel reads it from the tab in front when you paste.", s.evidence),
     h("div", { className: "buttons" }, button("Use the current tab", () => readUrl(true), { title: "Read the address again from the tab in front" })),
-    h("label", { className: "check" }, noUrl, "Not available: this assistant has no address for each chat"), warning, chats, server?.record);
+    h("label", { className: "check" }, noUrl, "Not available: this assistant has no address for each chat"), warning, chats, server?.record,
+    field("Notes", notes, "", !s.evidence),
+    h("div", { className: "drop", ...drop }, h("span", { className: "label" }, "Screenshots and output files ", h("small", {}, "(optional)")),
+      h("div", { className: "buttons" }, button("Take screenshot", screenshot, { id: "screenshot" }),
+        h("label", { className: "button" }, "Add files", h("input", { type: "file", id: "add-files", className: "sr", multiple: true, onchange: act(async (e) => { await addFiles([...e.target.files]); e.target.value = ""; }) }))),
+      hint("The screenshot shows the visible part of the tab in front. You can also drop files here, or paste an image into the notes."), files));
   mark();
   return [step(1, "Prepare", "Get the assistant ready before you send anything.", prepare),
-    step(2, "Run the test", "Do this in the assistant. The panel never sends anything itself: you copy, paste and send.",
+    step(2, "Follow the instructions", "Do this in the assistant. The panel never sends anything itself: you copy, paste and send.",
       h("div", { id: "script-hint", className: "hint" }, "Where an instruction says to save the reply and run a script, paste the reply in step 3 instead. The scripts run later, on the export."),
       instructions(render(s.body, prompt), s.files, (f) => inputFile(f, attempt)), sends),
     recorded,
-    step(4, "Add notes and evidence", "Optional. Notes and files go into the report with the reply.",
-      field("Notes", notes),
-      h("div", { className: "drop", ...drop }, h("span", { className: "label" }, "Screenshots and output files"),
-        h("div", { className: "buttons" }, button("Take screenshot", screenshot, { id: "screenshot" }),
-          h("label", { className: "button" }, "Add files", h("input", { type: "file", id: "add-files", className: "sr", multiple: true, onchange: act(async (e) => { await addFiles([...e.target.files]); e.target.value = ""; }) }))),
-        hint("The screenshot shows the visible part of the tab in front. You can also drop files here, or paste an image into the notes."), files)),
-    step(5, "Finish", "When everything above is recorded, lock it and move on to the score.",
-      button("Complete and score", () => finish("complete"), { className: "main big" }),
-      hint(`Locks ${what} so that nothing can change afterwards, then shows the answer key and the scoring table.`),
-      h("hr"), h("h3", {}, "Could not run this sub-test?"),
-      field("Reason", reason, "Required for Blocked, useful for N/A."),
-      h("div", { className: "choice" }, button("N/A", () => finish("na", reason.value.trim() || null)), hint("The assistant does not have this feature. The sub-test is left out of the score.")),
-      h("div", { className: "choice" }, button("Blocked", blocked), hint("Something prevented the test, such as missing access or an outage. It stays unfinished until you try again.")))];
+    h("section", { className: "close" }, button("Complete phase 1 and assess →", () => finish("complete"), { className: "main big" }),
+      hint(`Locks ${what} so that nothing can change afterwards. Phase 2 shows the answer key and the scoring table.`),
+      h("details", { id: "skip" }, h("summary", {}, "Could not run this sub-test?"),
+        field("Comment", reason, "Why the sub-test could not run. Required for Blocked, optional for N/A. It goes into the report, and you can change it later."),
+        h("div", { className: "choice" }, button("N/A", () => finish("na", reason.value.trim() || null)), hint("The assistant does not have this feature. The sub-test is left out of the score.")),
+        h("div", { className: "choice" }, button("Blocked", blocked), hint("Something prevented the test, such as missing access or an outage. It stays unfinished until you try again."))))];
 }
 
 /** Put the buttons of each file under the instruction that says to attach it. Files that no instruction mentions come first. */
@@ -655,7 +663,7 @@ function scorePicker(id, name, value, save, meaning) {
   return h("div", {}, h("span", { className: "label" }, name), group, h("div", { className: "scale", "aria-hidden": "true" }, h("span", {}, "weakest"), h("span", {}, "strongest")), says);
 }
 
-async function resultView(t, s, a, attempts) {
+async function resultView(t, s, a, attempts, scored) {
   const complete = attempts.filter((x) => x.status === "complete");
   const [final] = await store.all("SELECT score FROM final_scores WHERE session_id = ? AND step = ? AND sub = ?", session.id, t.step, s.sub);
   const meaning = meanings(t.scoring);
@@ -670,18 +678,26 @@ async function resultView(t, s, a, attempts) {
     h("p", {}, h("strong", {}, "Chat: "), a.final_url ? link(a.final_url) : "no URL"), await chatList(a.id), a.notes && h("p", {}, h("strong", {}, "Notes: "), a.notes), await savedFiles(a.id)];
   const captures = await captureList(a.id);
   if (captures.length) saved.push(h("h3", {}, "What reached the mock server"), hint("Measured by the mock tool server during the test. Compare it with the scoring table."), captures);
+  // the comment of an attempt that could not run can still change; Blocked keeps one
+  const comment = h("textarea", { id: "comment", value: a.reason ?? "", placeholder: "For example: uploads are switched off", onchange: act(async () => {
+    const text = comment.value.trim();
+    if (!text && a.status === "blocked") { comment.value = a.reason; throw new Error("Blocked needs a comment"); }
+    await store.change("UPDATE attempts SET reason = ? WHERE id = ?", text || null, a.id); a.reason = text || null;
+    say("Comment saved.");
+  }) });
   if (a.status !== "complete") return [h("div", { className: a.status === "na" ? "info" : "note stop" }, h("strong", {}, a.status === "na" ? "Marked N/A" : "Blocked"),
-      a.status === "na" ? "This sub-test is left out of the score and counts as finished." : "This sub-test stays unfinished, and its step has no score, until an attempt is completed.", a.reason && h("p", {}, `Reason: ${a.reason}`)),
+      a.status === "na" ? "This sub-test is left out of the score and counts as finished." : "This sub-test stays unfinished, and its step has no score, until an attempt is completed."),
+    h("div", { className: "card" }, field("Comment", comment, a.status === "na" ? "Why the sub-test does not apply. It goes into the report. Changes are saved when you leave the box." : "What prevented the test. It goes into the report. Changes are saved when you leave the box.")),
     h("div", { className: "card" }, h("h2", {}, "What was recorded"), saved), repeat && h("div", { className: "card" }, repeat)];
-  return [h("div", { className: "note fine" }, h("strong", {}, "The record is locked"), a.score || final ? "This sub-test has a score. You can still change it below." : "Now score it: compare it with the answer key, then choose a score in step 4."),
-    step(1, "Read the record", "This is what you saved. It can no longer change.", saved),
+  const step = section("assess"), j = await judge.settings();
+  return [step(1, "Read the record", "What you saved in phase 1. It can no longer change.", saved),
     step(2, "Compare with the answer key", "The expected result, for you only. Never show it to the assistant.",
       s.key.length ? s.key.map((k) => h("div", { className: "key" }, h("span", { className: "dim" }, k.name), k.markdown ? render(k.text) : h("pre", {}, k.text))) : h("p", {}, "This test has no answer key.")),
-    step(3, "Ask for a second opinion", "Optional. Skip this step if you have no model set up, or do not need one.", await recommendation(t, s, a)),
-    step(4, "Give your score", "Find the row of the table that fits best. The rubric describes 1, 3 and 5: use 2 and 4 for results between two rows.", render(t.scoring),
-      scorePicker("score", attempts.length > 1 ? `Score of attempt ${a.number}` : "Your score", a.score, (n) => store.change("UPDATE attempts SET score = ? WHERE id = ?", n, a.id), meaning),
+    step(3, "Give your score", "Find the row of the table that fits best. The rubric describes 1, 3 and 5: use 2 and 4 for results between two rows.", render(t.scoring),
+      scorePicker("score", attempts.length > 1 ? `Score of attempt ${a.number}` : "Your score", a.score, async (n) => { await store.change("UPDATE attempts SET score = ? WHERE id = ?", n, a.id); await scored(); }, meaning),
       complete.length > 1 && [h("hr"), hint(`This sub-test has ${complete.length} completed attempts (${complete.map((x) => `${x.number}: ${x.score ?? "no score"}`).join(", ")}). Decide which score stands for all of them.`),
-        scorePicker("final", "Final score of this sub-test", final?.score, (n) => store.change("INSERT INTO final_scores VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET score = excluded.score", session.id, t.step, s.sub, n), meaning)],
+        scorePicker("final", "Final score of this sub-test", final?.score, async (n) => { await store.change("INSERT INTO final_scores VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET score = excluded.score", session.id, t.step, s.sub, n); await scored(); }, meaning)],
+      h("details", { id: "second", open: !!(j.url && j.model) }, h("summary", {}, "Second opinion (optional)"), await recommendation(t, s, a)),
       repeat && [h("hr"), repeat])];
 }
 
@@ -692,6 +708,7 @@ try {
   if (!response?.ok) throw new Error("The test data is missing. Run \"npm run build\" in the extension directory, then reload the extension.");
   tests = await response.json();
   await store.open();
+  new ResizeObserver(() => document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`)).observe(bar);       // the phase of a sub-test sticks below the bar
   navigator.storage.persist();
   await show(sessionsView);
 } catch (e) {

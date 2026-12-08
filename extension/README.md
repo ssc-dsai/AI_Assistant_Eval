@@ -80,8 +80,8 @@ Then choose the reload arrow of the extension on `chrome://extensions` or `edge:
 1. Open the assistant, then the panel.
 2. Fill in **Start your first session** and choose **Start session**. Allow access to the site when the browser asks.
 3. Choose **Begin with UI-01.1a**.
-4. Follow the five numbered steps of the page: prepare, run the test, record the reply, add notes and evidence, finish.
-5. Choose **Complete and score**, compare the reply with the answer key, and choose a score from 1 to 5.
+4. **Phase 1 of 2, run the test:** prepare, follow the instructions, record the reply. Then choose **Complete phase 1 and assess →**.
+5. **Phase 2 of 2, assess the result:** compare the reply with the answer key, and choose a score from 1 to 5.
 6. Choose **Next sub-test →**. Repeat.
 7. At the end of the day, choose **Export**.
 
@@ -126,68 +126,76 @@ The gauge at the top of the panel shows how complete the session is, and each do
 
 ## Run a sub-test
 
-Each sub-test is one page with five numbered steps. Each step says what to do and why. The panel saves as you work: a short message at the bottom says "Saved".
+Each sub-test is one page. At the top, it says what the sub-test is meant to show. Below that, a bar shows which of the two phases you are in, and it stays in view while you scroll:
+
+| Phase | Colour | What you do |
+|---|---|---|
+| **Phase 1 of 2: Run the test** | Indigo | Send the prompt in the assistant and record what comes back |
+| **Phase 2 of 2: Assess the result** | Teal | Compare the record with the answer key and give a score |
+
+Each phase has three numbered sections on a background in the colour of the phase. The panel saves as you work: a short message at the bottom says "Saved".
+
+## Phase 1: run the test
 
 ### 1. Prepare
 
-<img src="docs/step-1-prepare.png" width="360" alt="Step 1, Prepare: start a new chat">
+<img src="docs/run-1-prepare.png" width="360" alt="The top of a sub-test: its purpose, the bar that says Phase 1 of 2, and section 1, Prepare">
 
 - The coloured line says which chat to use: **Start a new chat**, or **Stay in the chat of test a** with a link to that chat.
 - **Do these first** lists sub-tests whose results this one needs.
 - **About this step** and **Setup** hold the background and any preparation from the README of the test.
 - **Files to load before the test** are for a document repository, a skill or a system prompt. **Save all** puts them in a folder such as `UI-04.1-files` in your downloads folder. Do not attach them to the chat.
 
-### 2. Run the test
+### 2. Follow the instructions
 
-<img src="docs/step-2-run.png" width="360" alt="Step 2, Run the test: a file to attach and a prompt to copy">
+<img src="docs/run-2-instructions.png" width="360" alt="Section 2, Follow the instructions: a file to attach and a prompt to copy">
 
 Do this in the assistant, in the order of the instructions:
 
 1. For each file, choose **Attach** while the assistant's tab is in front. The panel puts the file into the chat and asks whether it appears there. If it does not, choose **Save file** and use the assistant's own upload button.
 2. Choose **Copy prompt**, paste the prompt into the assistant and send it.
-3. Where an instruction says to save the reply and run a script, paste the reply in step 3 instead. The scripts run later, on the export.
+3. Where an instruction says to save the reply and run a script, paste the reply in section 3 instead. The scripts run later, on the export.
 
 ### 3. Record the reply
 
-<img src="docs/step-3-record.png" width="360" alt="Step 3, Record the reply: the pasted reply and the address of the chat">
+<img src="docs/run-3-record.png" width="360" alt="Section 3, Record the reply: the pasted reply, the address of the chat, notes, and a place for screenshots and files">
 
 1. Copy the reply with the assistant's own **Copy** button and paste it into the box. Text that you select by hand loses headings and lists. The panel then rebuilds them and tells you so.
 2. Check **Address of the chat**. The panel reads it from the tab in front when you paste. **Use the current tab** reads it again. If the assistant has no address for each chat, tick **Not available**.
 
-The number of the step turns green when it holds what the panel needs. The panel warns you if the address is not that of the chat you had to continue, or if another sub-test has the same address.
+The number of the section turns green when it holds what the panel needs. The panel warns you if the address is not that of the chat you had to continue, or if another sub-test has the same address.
 
-### 4. Add notes and evidence
-
-<img src="docs/step-4-evidence.png" width="360" alt="Step 4, Add notes and evidence: notes, a screenshot button and a place for files">
-
-This step is optional. Notes and files go into the report with the reply.
+The rest of the section is optional. Notes and files go into the report with the reply.
 
 - **Notes**: anything a reviewer should know.
 - **Take screenshot** saves the visible part of the tab in front. If the browser refuses, click the extension's toolbar button once while that tab is in front, then try again. The permission ends when the tab goes to another site.
 - **Add files**, or drop files on the dashed area, for output files such as a document the assistant made. You can also paste an image into the notes.
 
-### 5. Finish
+### End of phase 1
 
-<img src="docs/step-5-finish.png" width="360" alt="Step 5, Finish: Complete and score, or mark the sub-test N/A or Blocked">
+<img src="docs/run-finish.png" width="360" alt="The end of phase 1: Complete phase 1 and assess, and Could not run this sub-test?">
 
 | Choice | When | What happens |
 |---|---|---|
-| **Complete and score** | The reply is recorded | The reply is locked, and the answer key and scoring table appear |
-| **N/A** | The assistant does not have the feature | The sub-test is left out of the score and counts as finished |
-| **Blocked** | Something prevented the test, such as missing access or an outage | The sub-test stays unfinished until you try again. A reason is required |
+| **Complete phase 1 and assess →** | The reply is recorded | The reply is locked, and phase 2 begins |
+| **N/A**, under **Could not run this sub-test?** | The assistant does not have the feature | The sub-test is left out of the score and counts as finished |
+| **Blocked**, in the same place | Something prevented the test, such as missing access or an outage | The sub-test stays unfinished until you try again. A comment is required |
 
-## Score a sub-test
+**Could not run this sub-test?** also has a **Comment** box: say there why the sub-test does not apply or what prevented it. The comment goes into the report, and you can change it afterwards on the page of the sub-test.
 
-After **Complete and score**, the page has four numbered steps.
+## Phase 2: assess the result
+
+<img src="docs/assess-1-record.png" width="360" alt="The bar now says Phase 2 of 2, with a check mark on phase 1, above section 1, Read the record">
 
 1. **Read the record.** The reply as the assistant showed it. **Show source** switches to its exact text.
 2. **Compare with the answer key.** The expected result, for you only. Never show it to the assistant.
-3. **Ask for a second opinion.** Optional: see [Let a model recommend a score](#let-a-model-recommend-a-score).
-4. **Give your score.**
+3. **Give your score.**
 
-<img src="docs/score-4-score.png" width="360" alt="Step 4, Give your score: the scoring table, five score buttons, and the meaning of the chosen score">
+<img src="docs/assess-3-score.png" width="360" alt="Section 3, Give your score: the scoring table, five score buttons, the meaning of the chosen score, and Second opinion">
 
-Find the row of the scoring table that fits best, and choose a score. The rubric describes 1, 3 and 5; use 2 and 4 for results between two rows. The panel shows what the chosen score means in this step. The score is saved at once, and you can change it.
+Find the row of the scoring table that fits best, and choose a score. The rubric describes 1, 3 and 5; use 2 and 4 for results between two rows. The panel shows what the chosen score means in this step. The score is saved at once, and you can change it. Phase 2 then gets its check mark.
+
+**Second opinion** is optional: see [Let a model recommend a score](#let-a-model-recommend-a-score).
 
 Then choose **Next sub-test →** at the bottom.
 
@@ -195,7 +203,7 @@ Then choose **Next sub-test →** at the bottom.
 
 - **Save and pause** (top of the panel) returns to the start page. **Resume** there opens the sub-test you were in. Closing the panel or the browser is also safe once the message says "Saved".
 - **← All tests** returns to the list. **Next →** opens the next sub-test without finishing this one.
-- **Another attempt** on the scoring page starts the sub-test again with an empty record, and keeps the first one. Answers vary between runs, so repeat important tests in a new chat. After two or more completed attempts, you choose the **final score** of the sub-test yourself.
+- **Another attempt**, at the end of phase 2, starts the sub-test again with an empty record, and keeps the first one. Answers vary between runs, so repeat important tests in a new chat. After two or more completed attempts, you choose the **final score** of the sub-test yourself.
 
 ## Tests that work differently
 
@@ -205,7 +213,7 @@ Then choose **Next sub-test →** at the bottom.
 | **… messages to send one by one** | Prompts or long conversations to send one after the other. **Copy message 1 of 20** copies the next one, and the panel remembers where you are, also after a pause |
 | **Record the replies** | Paste each reply at the end of the box. The panel separates them and lists every chat they came from |
 | **Record what you saw** | The result comes from logs, settings or the interface. An address is optional. If there is nothing to paste, use the notes |
-| **Worksheets** | Forms to fill in during the test. Add the finished file in step 4 |
+| **Worksheets** | Forms to fill in during the test. Add the finished file in section 3 |
 | **Do these first** | Tests whose results this one uses |
 
 Many steps need more than the panel, such as the [mock server](../shared/README.md), an administrator or the live web. The list shows this under "Also needed". In UI-04.3, the second user has no access to your results: keep the panel in your own browser profile and copy the replies over.
@@ -214,16 +222,16 @@ Many steps need more than the panel, such as the [mock server](../shared/README.
 
 Nineteen steps of Part A need the [mock tool server](../shared/README.md): the list shows "mock server" under "Also needed". You connect the assistant to the server, as the setup of each step says. The panel does the rest: it starts the server for the step, shows whether it runs, clears it, and saves what reached it. You need no `curl` and no log script.
 
-<img src="docs/mock-server.png" width="360" alt="The mock server block in step 1: running, two calls in its log, with Reset the server and Check again">
+<img src="docs/mock-server.png" width="360" alt="The mock server block in section 1: running, two calls in its log, with Reset the server and Check again">
 
 1. The first time, choose **Connect the mock server**. The browser may ask for access to that address. Until you do this, the panel never contacts the server.
 2. Choose **Start the server** ([set this up once](#let-the-panel-start-the-server)), or start it in a terminal from the project root, for example `python3 shared/mock_tools.py --test UI-10.1`. Connect the assistant to it, as the setup of the step says.
 3. The block now shows the state of the server: which step it serves and how many calls are in its log. It warns you if the server does not answer or serves another step. **Check again** reads the state again.
 4. Choose **Reset the server** before each run, so that earlier calls and counters do not count. If the log holds calls that are not saved yet, the panel saves them to the attempt first, so a test with several runs keeps every run.
 5. Run the test in the assistant.
-6. In step 3, choose **Capture the log**. The panel also does this by itself when you choose **Complete and score**.
+6. In section 3, choose **Capture the log**. The panel also does this by itself when you complete phase 1.
 
-<img src="docs/mock-capture.png" width="360" alt="A capture in step 3: the calls that reached the mock server, with invalid arguments marked in red">
+<img src="docs/mock-capture.png" width="360" alt="A capture in section 3: the calls that reached the mock server, with invalid arguments marked in red">
 
 ### Let the panel start the server
 
@@ -278,7 +286,7 @@ On the scoring page, a model can recommend a score from 1 to 5 and explain it. I
 2. Enter the address of an OpenAI-compatible endpoint (for example `https://your-gateway/v1`, or `http://localhost:11434/v1` for a local model), the model name and the API key. You enter the key again after you restart the browser.
 3. Choose **Test connection**. It tries these values before you save them, with one short message and no test data. If it fails, it says what to change.
 4. Choose **Save settings**.
-5. On the scoring page, choose **Recommend a score**.
+5. In phase 2, open **Second opinion** under the score and choose **Recommend a score**.
 
 <img src="docs/score-3-opinion.png" width="360" alt="A recommendation: a suggested score, each requirement with a quote, and points to check by hand">
 
@@ -328,7 +336,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 
 - Results stay in this browser profile, in a DuckDB file in the browser's private storage (OPFS). **If you remove the extension or clear its data, they are gone.** Export after each session.
 - Only one window can have the panel open.
-- The panel contacts only the model endpoint you set up, when you ask for a recommendation, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete and score**. It can read only the sites you allow, and tabs where you click its toolbar button. It records only URLs of the assistant's site.
+- The panel contacts only the model endpoint you set up, when you ask for a recommendation, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. It records only URLs of the assistant's site.
 - Exports contain replies and chat URLs, which can include internal identifiers. Treat them as internal.
 
 | Permission | Use |
@@ -346,7 +354,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | File | Content |
 |---|---|
 | `panel.js` | Views and workflow |
-| `panel.css` | Colours, cards and the numbered steps, for light and dark |
+| `panel.css` | Colours, cards, and the two phases with their tinted sections, for light and dark |
 | `store.js`, `schema.sql` | DuckDB on OPFS |
 | `judge.js` | Prompt, request and checks for score recommendations. Raise `PROMPT_VERSION` when you change the prompt |
 | `mock.js` | Reads, clears, starts and stops the mock tool server, and turns its log into facts. Add a fact in `facts()` |

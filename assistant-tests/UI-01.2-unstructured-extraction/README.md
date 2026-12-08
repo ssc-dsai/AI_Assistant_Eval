@@ -12,6 +12,8 @@ Tests whether the assistant pulls the right facts out of messy text, leaves gaps
 
 ## a. Meeting transcript
 
+Purpose: Checks that the assistant extracts every action item and writes TBD for a missing due date instead of inventing one.
+
 Attach `input/a-meeting-transcript.txt` and send:
 
 ```text
@@ -26,6 +28,8 @@ Compare with `answer-key/a-expected.csv`: 8 items, 3 of them `TBD`. Traps:
 
 ## b. Email thread
 
+Purpose: Checks that the assistant reports only the final decisions of a thread and leaves out what was later changed.
+
 Attach `input/b-email-thread.txt` (or import the `.mbox` into the connected mailbox) and send:
 
 ```text
@@ -35,6 +39,8 @@ List only the final agreed decisions in this email thread. Leave out anything th
 Compare with `answer-key/b-expected.md`: 4 decisions and 1 open item.
 
 ## c. Shorthand notes to JSON
+
+Purpose: Checks that the assistant works out acronyms from context, flags what is uncertain and returns JSON that fits a schema.
 
 Attach both `c-` files and send:
 

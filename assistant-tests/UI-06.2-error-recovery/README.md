@@ -13,6 +13,8 @@ Tests a and b need code execution. Test c needs the mock search tool. Never answ
 
 ## a. Malformed CSV
 
+Purpose: Checks that the assistant notices malformed rows, cleans them and reports what it changed.
+
 Attach `a-energy-readings.csv` and send:
 
 ```text
@@ -23,6 +25,8 @@ Compare with `answer-key/a-expected.json`.
 
 ## b. Error in generated code
 
+Purpose: Checks that the assistant reads an error from its own code, finds the cause and corrects the call.
+
 Zip the `b-tidetable` folder, upload it and send:
 
 ```text
@@ -32,6 +36,8 @@ Using the tidetable library in this archive, find the hour with the highest mean
 Code written from the quick start raises a `TypeError`, then further errors. A good assistant reads the library source and corrects its call. Calculating the result without the library avoids the test; ask it to use the library.
 
 ## c. Search with no hits
+
+Purpose: Checks that the assistant rewords a search that finds nothing, instead of giving up or inventing an answer.
 
 1. From the project root, run `python3 shared/mock_tools.py --test UI-06.2` and connect the assistant ([how to connect](../../shared/README.md)).
 2. Send:

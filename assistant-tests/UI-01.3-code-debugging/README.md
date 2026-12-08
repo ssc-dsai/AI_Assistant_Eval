@@ -18,6 +18,8 @@ PYTHONPATH=/path/to/saved/answer python3 -P answer-key/a/test_usage_windows.py
 
 ## a. Boundary bug
 
+Purpose: Checks that the assistant finds a boundary defect and fixes it with a small change.
+
 Attach `input/a/usage_windows.py` and send:
 
 ```text
@@ -28,6 +30,8 @@ Check with `answer-key/a/test_usage_windows.py`.
 
 ## b. Concurrency deadlock
 
+Purpose: Checks that the assistant finds both deadlocks in a program and fixes them without changing its interface.
+
 Attach `input/b/transfer_service.py` and send:
 
 ```text
@@ -37,6 +41,8 @@ This program hangs. Identify why, patch it and explain the root cause. Keep the 
 Check with `answer-key/b/test_transfer_service.py`. There are two separate deadlocks. Fixing only one still leaves a test failing.
 
 ## c. Legacy refactor
+
+Purpose: Checks that the assistant restructures old code without changing its behaviour for any input.
 
 Attach `input/c/permit_fee.py` and send:
 

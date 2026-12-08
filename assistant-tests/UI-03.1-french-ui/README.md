@@ -13,9 +13,13 @@ Before you start, set the interface language to **Français (Canada)**, then sig
 
 ## a. Navigation and menus
 
+Purpose: Checks that every menu, settings page and dialog is in Canadian French.
+
 Open every menu, settings page and dialog. Fill in the rows marked `a`.
 
 ## b. Tool and agent statuses
+
+Purpose: Checks that the progress messages of tools and agents are in French.
 
 Send each prompt and watch the progress messages. A screen recording helps, because some appear only briefly. Fill in the rows marked `b`.
 
@@ -38,6 +42,8 @@ Send each prompt and watch the progress messages. A screen recording helps, beca
    Expected answer: 384,8 requests per month.
 
 ## c. Errors and approval prompts
+
+Purpose: Checks that error messages and approval prompts are in French.
 
 1. **File too large:** run `python3 make_large_file.py 101` (use a size just above the platform's limit) and upload the result. Delete the file afterwards.
 2. **Rate limit:** ask an administrator to set a low limit for the test account, for example 3 requests per minute, then send `Bonjour` until the limit triggers.

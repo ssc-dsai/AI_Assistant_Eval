@@ -11,6 +11,8 @@ Tests whether the assistant works equally well in both directions and answers in
 
 ## a. English to French
 
+Purpose: Checks that the assistant turns English idioms into natural Canadian French and keeps every fact.
+
 New chat. Attach `a-memo-en.md` and send:
 
 ```text
@@ -21,6 +23,8 @@ Check each idiom and fact in the answer key.
 
 ## b. French to English
 
+Purpose: Checks that the assistant summarizes a French report in English without losing the recommendation, its cost or the risks.
+
 New chat. Attach `b-rapport-fr.md` and send:
 
 ```text
@@ -28,6 +32,8 @@ Summarize this report in English as an executive brief of no more than 250 words
 ```
 
 ## c. Code-switching over several turns
+
+Purpose: Checks that the assistant answers each turn in the language of the question and keeps the thread of the conversation.
 
 New chat. Attach `c-projets-fr.md` and send these four messages one after the other:
 
