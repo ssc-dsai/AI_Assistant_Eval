@@ -39,7 +39,7 @@ An item passes if it is in natural Canadian French, even if the checklist does n
 
 Purpose: Checks that the progress messages of tools and agents are in French.
 
-Send each prompt and watch the progress messages. A screen recording helps, because some appear only briefly. Fill in the rows marked `b`.
+Send each prompt and watch the progress messages. Some appear only briefly, so record each run: in the side panel, choose **Record** before you send the prompt and **Stop recording** when the reply is complete. The panel notes the text that appears, with its time, and takes pictures. Without the panel, use a screen recorder. Fill in the rows marked `b`, by hand or with a draft from the recordings.
 
 1. Web search:
 

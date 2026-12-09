@@ -20,6 +20,7 @@ The panel gives you the prompt and the files of each sub-test. You send them in 
 - [Tests that work differently](#tests-that-work-differently)
 - [Tests with the mock server](#tests-with-the-mock-server)
 - [Fill in a checklist from screenshots](#fill-in-a-checklist-from-screenshots)
+- [Record messages that appear briefly](#record-messages-that-appear-briefly)
 - [Let a model recommend a score](#let-a-model-recommend-a-score)
 - [Export and report](#export-and-report)
 - [If something goes wrong](#if-something-goes-wrong)
@@ -311,9 +312,29 @@ UI-03.1 checks the interface of the assistant against a checklist. The panel sho
 - **Your entries stay.** A draft never replaces a row that you filled in or confirmed. To let the model fill in such a row again, set it to "not checked" and empty its wording.
 - **What the panel checks itself:** a result counts only with its wording and a picture that was sent, and wording that the checklist rejects always fails. The model never says "not present": only you can.
 - **What is sent:** the pictures you chose, at most 20 and reduced to 2000 pixels, with the instructions and the checklist rows of the sub-test.
-- **Limits:** a model can misread small text, and an icon has no wording to read. The panel takes single pictures, not video, so messages that appear only briefly (UI-03.1b) are easy to miss: use a screen recorder, and add pictures from the recording.
+- **Limits:** a model can misread small text, and an icon has no wording to read. For messages that appear only briefly, as in UI-03.1b, [record the run](#record-messages-that-appear-briefly).
 
 The checklist is part of the locked record and goes to the scoring model as text. The report shows each row, its picture, and whether the model or you filled it in. The export also gives you the filled-in `checklist.csv`.
+
+## Record messages that appear briefly
+
+In UI-03.1b, progress messages such as "Recherche sur le Web en cours" can show for less than a second. **Record**, in section 3, catches them.
+
+1. Bring the assistant's tab to the front. For pictures, click the extension's toolbar button once in that tab, as for **Take screenshot**. Without that, the panel records text only and says so.
+2. Choose **Record**, then send the prompt in the assistant.
+3. Watch the panel: it lists the text as it appears. Choose **Stop recording** when the reply is complete. Complete, and leaving the sub-test, also stop it.
+4. Repeat for each prompt. Each run becomes **Recording 1**, **Recording 2** and so on, under the files.
+
+<img src="docs/recording.png" width="360" alt="A saved recording: a text log with the time of each message and of each picture, and the pictures below it">
+
+What a recording holds:
+
+- **A text log**, `recording-1.txt`: each short piece of text (up to 100 characters) that appeared in the page, once it stood still for 0.3 s, disappeared or was replaced, with the seconds since the start. Text that you type, and text that was there before you chose Record, are left out. Longer text, such as the reply itself, is left out too.
+- **Pictures**: one as soon as new text appears, at most two a second and 20 in one recording. The log says when each was taken. A message that shows for a very short time can be in the log without a picture.
+
+**Draft from the recordings** sends the text logs and pictures that you choose to the model, as for screenshots. A row drafted from a log counts only if its wording is in that log, and the row says which log. The recordings are part of the record and of the export.
+
+While it records, the panel reads the text of the assistant's page. It reads nothing at other times, and only on the site you allowed.
 
 ## Let a model recommend a score
 
@@ -377,7 +398,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 
 - Results stay in this browser profile, in a DuckDB file in the browser's private storage (OPFS). **If you remove the extension or clear its data, they are gone.** Export after each session.
 - Only one window can have the panel open.
-- The panel contacts only the model endpoint you set up, when you test the connection, ask for a recommendation or send pictures for a checklist, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. While a timer runs, it notes when the assistant's page last changed and when you last clicked or pressed Enter there, not what was typed or shown. It records only URLs of the assistant's site.
+- The panel contacts only the model endpoint you set up, when you test the connection, ask for a recommendation or send pictures for a checklist, and the mock server, after you have connected it. It reads the mock server when you open a sub-test that needs it, and on **Check again**, **Reset the server**, **Capture the log** and **Complete phase 1 and assess →**. It can read only the sites you allow, and tabs where you click its toolbar button. While a timer runs, it notes when the assistant's page last changed and when you last clicked or pressed Enter there, not what was typed or shown. While you [record](#record-messages-that-appear-briefly), it notes the short pieces of text that the page shows, but not what you type. It records only URLs of the assistant's site.
 - Exports contain replies and chat URLs, which can include internal identifiers. Treat them as internal.
 
 | Permission | Use |
@@ -385,7 +406,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `sidePanel` | Show the panel |
 | `webRequest` | See when the assistant's page has no open request left, so that the timer knows the reply has ended. Only on the site you allowed; the panel reads no content |
 | `storage` | Keep the API key of the scoring model in this browser profile, apart from the results |
-| `activeTab` | Take a screenshot of a tab where you clicked the toolbar button |
+| `activeTab` | Take a screenshot, or pictures while recording, of a tab where you clicked the toolbar button |
 | `unlimitedStorage` | Keep the results |
 | `downloads` | Export, and Save file |
 | `nativeMessaging` (optional, asked on **Start the server**) | Start and stop the mock server through `shared/panel_launcher.py` |
@@ -399,6 +420,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 | `panel.css` | Colours, cards, and the two phases with their tinted sections, for light and dark |
 | `timer.js` | Times a run: watches the page of the assistant and its requests, and decides when the reply has ended |
 | `store.js`, `schema.sql` | DuckDB on OPFS |
+| `recorder.js` | **Record**: notes the short text that appears in the assistant's page, and takes pictures |
 | `checklist.js` | The checklist of a sub-test: rows, choice of pictures, and confirmation of a draft |
 | `judge.js` | Prompts, requests and checks for score recommendations and checklist drafts. Raise `PROMPT_VERSION` or `DRAFT_VERSION` when you change a prompt |
 | `mock.js` | Reads, clears, starts and stops the mock tool server, and turns its log into facts. Add a fact in `facts()` |

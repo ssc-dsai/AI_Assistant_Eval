@@ -4,6 +4,7 @@ import { h, link } from "./dom.js";
 import * as judge from "./judge.js";
 import { fromClipboard, render } from "./markdown.js";
 import * as mock from "./mock.js";
+import * as recorder from "./recorder.js";
 import * as store from "./store.js";
 import * as timing from "./timer.js";
 
@@ -378,7 +379,7 @@ async function mockServer(t, current, attempt) {
 }
 
 async function workView(t, s, existing, attempts) {
-  let a = existing, creating, timer, dirty = false, list = null;
+  let a = existing, creating, timer, dirty = false, list = null, rec = null;
   const files = h("div"), warning = h("div"), converted = h("div");
   const prompts = (s.body.match(/```text/g) ?? []).length, several = prompts > 1 || s.send.length > 0 || !!s.chat;        // more than one reply to paste
   const chats = h("div");
@@ -409,7 +410,7 @@ async function workView(t, s, existing, attempts) {
     } catch (e) { dirty = true; throw new Error(`NOT SAVED. ${e.message}`); }
   }
   const touch = () => { dirty = true; mark(); say("Saving…"); clearTimeout(timer); timer = setTimeout(act(save), 500); };
-  leave = async () => { watch?.dispose(); await list?.flush(); await save(); };
+  leave = async () => { watch?.dispose(); await rec?.stop(); await list?.flush(); await save(); };
 
   async function checkUrl() {
     const others = await store.all("SELECT step, sub, final_url FROM attempts WHERE session_id = ? AND id <> ? AND final_url IS NOT NULL", session.id, a?.id ?? "");
@@ -500,6 +501,7 @@ async function workView(t, s, existing, attempts) {
       if (!url.value || url.value === a?.start_url) await readUrl();               // some assistants assign the address late
       if (!url.value.trim() && !noUrl.checked && !s.evidence) throw new Error("enter the URL of the chat, or tick \"not available\"");
     }
+    await rec?.stop();
     dirty = true;
     await list?.flush();
     await save();
@@ -521,8 +523,9 @@ async function workView(t, s, existing, attempts) {
   await drawFiles(); await drawChats(); await checkUrl(); showConverted();
   const drop = { ondragover: (e) => e.preventDefault(), ondrop: act((e) => { e.preventDefault(); return addFiles([...e.dataTransfer.files]); }) };
   const what = s.evidence ? "what you saw" : several ? "the replies" : "the reply";
+  if (s.record) rec = await recorder.recorder({ current: () => a, attempt, tab: assistantTab, access: hasAccess, saved: drawFiles, button, say, act });
   if (s.checklist.length) list = await checks.checklist({ list: s.checklist, current: () => a, attempt, changed: mark, button, say,
-    host: async () => { const j = await judge.settings(); return j.url && j.model ? new URL(j.url).host : null; }, draft: (pictures) => judge.draftChecklist(s, pictures), setUp: () => show(settingsView, () => show(testView, t, s)),
+    host: async () => { const j = await judge.settings(); return j.url && j.model ? new URL(j.url).host : null; }, draft: (pictures, logs) => judge.draftChecklist(s, pictures, logs), setUp: () => show(settingsView, () => show(testView, t, s)),
     add: (lines) => { const fresh = lines.filter((x) => !reply.value.includes(x)); if (fresh.length) { reply.value = [reply.value.trimEnd(), ...fresh].filter(Boolean).join("\n"); touch(); } else say("These are in the record already."); } });
   const server = t.also.includes("mock server") ? await mockServer(t, () => a, attempt) : null;
   const prepare = [needs.length > 0 && h("div", { className: "note", id: "needs" }, h("strong", {}, "Do these first: "), needs, hint("This sub-test uses their results.")),
@@ -536,8 +539,8 @@ async function workView(t, s, existing, attempts) {
   const shots = h("div", { className: "drop", ...drop }, h("span", { className: "label" }, "Screenshots and output files ", !list && h("small", {}, "(optional)")),
     h("div", { className: "buttons" }, button("Take screenshot", screenshot, { id: "screenshot" }),
       h("label", { className: "button" }, "Add files", h("input", { type: "file", id: "add-files", className: "sr", multiple: true, onchange: act(async (e) => { await addFiles([...e.target.files]); e.target.value = ""; }) }))),
-    hint("The screenshot shows the visible part of the tab in front. You can also drop files here, or paste an image into the notes."), files);
-  recorded = step(3, `Record ${what}`, list ? "Take a screenshot of each menu, page or message that the checklist asks about. Then fill in the checklist, or let a model draft it from the screenshots." : s.evidence ? "The result of this sub-test comes from logs, settings or the interface. Describe it, or paste the log or trace."
+    hint("The screenshot shows the visible part of the tab in front. You can also drop files here, or paste an image into the notes."), rec?.box, files);
+  recorded = step(3, `Record ${what}`, list ? `${rec ? "Choose Record before you send each prompt, or take" : "Take"} a screenshot of each menu, page or message that the checklist asks about. Then fill in the checklist, or let a model draft it from them.` : s.evidence ? "The result of this sub-test comes from logs, settings or the interface. Describe it, or paste the log or trace."
     : `Copy ${several ? "each reply" : "the reply"} with the assistant's own Copy button and paste ${several ? "them" : "it"} here. That keeps headings and lists; text selected by hand loses them.`,
     list && [shots, list.box], list ? field(s.evidence ? "What else you saw" : "Replies", reply, "", s.evidence) : reply, converted,
     field(s.evidence ? "Address of the page or chat" : "Address of the chat", url, s.evidence ? "Lets a reviewer open the same page later. You can leave it empty." : "Lets a reviewer open the same chat later. The panel reads it from the tab in front when you paste.", s.evidence),
@@ -667,8 +670,12 @@ function preview(f) {
 }
 
 async function savedFiles(attemptId, redraw) {
-  const rows = await store.all("SELECT id, name, type, octet_length(data)::INTEGER AS size, CASE WHEN type LIKE 'image/%' THEN data END AS image FROM files WHERE attempt_id = ? AND name NOT LIKE ? ORDER BY added_at", attemptId, `${mock.PREFIX}%`);
-  return rows.map((f) => h("div", { className: "file" }, h("span", { className: "name" }, f.name), h("span", { className: "dim" }, ` · ${size(f.size)} `), f.image && preview(f), redraw && button("Remove", async () => { await store.change("DELETE FROM files WHERE id = ?", f.id); await redraw(); })));
+  const rows = await store.all("SELECT id, name, type, octet_length(data)::INTEGER AS size, CASE WHEN type LIKE 'image/%' THEN data END AS image, CASE WHEN name LIKE 'recording-%.txt' THEN data END AS text FROM files WHERE attempt_id = ? AND name NOT LIKE ? ORDER BY added_at", attemptId, `${mock.PREFIX}%`);
+  const recordings = recorder.groups(rows), grouped = new Set(recordings.flatMap((g) => g.ids));
+  return [...recordings.map((g) => h("details", { className: "file recording" }, h("summary", {}, h("span", { className: "name" }, `Recording ${g.n}`), h("span", { className: "dim" }, ` · ${g.pictures.length} ${g.pictures.length === 1 ? "picture" : "pictures"}`)),
+    g.log && h("pre", { className: "log" }, new TextDecoder().decode(g.log.text)), g.pictures.length > 0 && h("div", { className: "frames" }, g.pictures.map((f) => h("figure", {}, preview(f), h("figcaption", { className: "dim" }, f.name)))),
+    redraw && button("Remove recording", async () => { for (const id of g.ids) await store.change("DELETE FROM files WHERE id = ?", id); await redraw(); }, { className: "quiet" }))),
+  ...rows.filter((f) => !grouped.has(f.id)).map((f) => h("div", { className: "file" }, h("span", { className: "name" }, f.name), h("span", { className: "dim" }, ` · ${size(f.size)} `), f.image && preview(f), redraw && button("Remove", async () => { await store.change("DELETE FROM files WHERE id = ?", f.id); await redraw(); })))];
 }
 
 /** What each score means in this step, from the rows of its scoring table. The rubric describes 1, 3 and 5; 2 and 4 lie between. */

@@ -102,7 +102,7 @@ def checklist(db, attempt, test, place, names):
         return []
     with source.open(newline="", encoding="utf-8") as fh:
         sheet = [(i, r) for i, r in enumerate(csv.DictReader(fh), 1) if r["sub_test"] == attempt["sub"]]
-    out = ["", f"**Checklist** ([checklist.csv]({place.parent.name}/{place.name}/checklist.csv)): {sum(r['result'] == 'pass' for r in found.values())} of {len(sheet)} rows pass", "", "| Row | Result | Wording seen | Picture | Filled in by |", "|---|---|---|---|---|"]
+    out = ["", f"**Checklist** ([checklist.csv]({place.parent.name}/{place.name}/checklist.csv)): {sum(r['result'] == 'pass' for r in found.values())} of {len(sheet)} rows pass", "", "| Row | Result | Wording seen | Source | Filled in by |", "|---|---|---|---|---|"]
     for i, r in sheet:
         c = found.get(i, {})
         draft = json.loads(c["drafted"]) if c.get("drafted") else None

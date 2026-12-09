@@ -8,7 +8,7 @@
   "UI-03.1": {
     "step": { "checklist": "ui-checklist.csv" },
     "a": { "files": [], "evidence": true, "chat": "This test looks at the interface. It needs no chat." },
-    "b": { "files": ["guide-teletravail.md", "demandes-mensuelles.csv"] },
+    "b": { "files": ["guide-teletravail.md", "demandes-mensuelles.csv"], "record": true },
     "c": { "files": [], "evidence": true }
   },
   "UI-04.1": { "step": { "setup": ["sharepoint/", "wiki/", "tickets/"] }, "a": { "files": [] }, "b": { "files": [] }, "c": { "files": [] } },

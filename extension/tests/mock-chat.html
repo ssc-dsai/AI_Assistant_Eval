@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- A chat page for the browser test. ?mode=input has an upload field, ?mode=drop only a drop area, ?mode=none neither. -->
+<!-- A chat page for the browser test. ?mode=input has an upload field, ?mode=drop only a drop area, ?mode=none neither.
+     With ?status, a message shows for 0.4 s after Enter, before the reply, and "Terminé" at the end. -->
 <meta charset="utf-8"><title>Mock chat</title>
 <div id="app"></div>
 <script>
@@ -19,6 +20,7 @@
   }
   // Enter in the box "sends": a reply then arrives word by word for about a second, as from a model that streams
   const log = document.body.appendChild(document.createElement("div"));
-  document.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.target.id !== "box") return; e.preventDefault(); let n = 0; const t = setInterval(() => { log.append("word "); if (++n === 6) clearInterval(t); }, 150); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.target.id !== "box") return; e.preventDefault(); let n = 0;
+    if (new URLSearchParams(location.search).has("status")) { const s = Object.assign(document.createElement("div"), { id: "status" }); s.innerHTML = "Recherche sur le <b>Web</b> en cours"; log.append(s); setTimeout(() => s.remove(), 400); setTimeout(() => log.append(Object.assign(document.createElement("p"), { textContent: "Terminé" })), 1300); } const t = setInterval(() => { log.append("word "); if (++n === 6) clearInterval(t); }, 150); });
   window.send = (id) => history.pushState({}, "", `/chat/${id}`);   // like many assistants: the address appears after the first message
 </script>

@@ -12,6 +12,7 @@ to show; the panel shows that line above the instructions. extension/overrides.j
   continues  the sub-test whose chat goes on here. This one then runs directly after it
   chat       text to show instead of "Start a new chat"
   evidence   true if the result comes from logs, settings or the interface, so there may be no reply and no chat
+  record     true to offer Record: the panel notes the text that appears in the assistant's page, and takes pictures
   needs      steps or sub-tests to do first
 "step" holds setup and needs for all sub-tests, "worksheets" (files in answer-key/ to fill in during the test),
 "checklist" (a .csv in answer-key/ that the panel shows as a form; its rows belong to the sub-test in the column "sub_test") and
@@ -33,7 +34,7 @@ from common import ROOT, UI, test_dir
 
 OUT = ROOT / "extension" / "data"
 SUB = re.compile(r"([a-z])\. (.+)")
-RULES = {"files", "setup", "send", "continues", "chat", "evidence", "needs"}
+RULES = {"files", "setup", "send", "continues", "chat", "evidence", "needs", "record"}
 STEP_RULES = {"setup", "needs", "worksheets", "checklist", "hide_keys"}
 
 
@@ -189,7 +190,7 @@ def build_step(step, overrides):
         if rule.get("continues") and rule["continues"] not in letters[:letters.index(letter)]:
             raise BuildError(f"{step}{letter}: can only continue an earlier sub-test")
         key = answer_key(folder / "answer-key", letter, general.get("hide_keys", [])) if (folder / "answer-key").exists() else []
-        result["subs"].append({"sub": letter, "title": m[2], "purpose": purpose[1].strip(), "body": body, "continues": rule.get("continues"), "chat": rule.get("chat"), "evidence": rule.get("evidence", False), "checklist": checks.get(letter, []),
+        result["subs"].append({"sub": letter, "title": m[2], "purpose": purpose[1].strip(), "body": body, "continues": rule.get("continues"), "chat": rule.get("chat"), "evidence": rule.get("evidence", False), "record": rule.get("record", False), "checklist": checks.get(letter, []),
                                "needs": general.get("needs", []) + rule.get("needs", []), "key": key, "files": [f for n in names for f in files.offer(n)],
                                "setup_files": [f for n in general.get("setup", []) + rule.get("setup", []) for f in files.offer(n)], "send": [files.messages(n) for n in rule.get("send", [])]})
     result["subs"] = in_running_order(result["subs"])

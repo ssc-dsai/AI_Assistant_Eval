@@ -14,7 +14,7 @@ const tmp = mkdtempSync(join(tmpdir(), "panel-test-"));
 const asked = [];                        // requests to the mock model
 const answer = { score: 4, confidence: "high", explanation: "Five of six rules hold.", findings: [{ requirement: "No bullets", verdict: "not met", quote: "line with ? marks", comment: "It has a list." }, { requirement: "Persona", verdict: "met", quote: "words that nobody wrote", comment: "" }], check: ["Count the mitigations"] };
 // a draft of the checklist of UI-03.1a: row 1 is wrong on purpose, row 3 has no picture, row 4 names a picture that was not sent
-const draft = { rows: [{ item: 1, result: "pass", seen: "Nouveau chat", picture: 1 }, { item: 2, result: "pass", seen: "Paramètres", picture: 2 }, { item: 3, result: "pass", seen: "Rechercher", picture: null }, { item: 4, result: "pass", seen: "Historique", picture: 9 }, { item: 5, result: "pass", seen: "Envoyer", picture: 1 }, { item: 6, result: "not seen", seen: "", picture: null }, { item: 14, result: "pass", seen: "Row of b", picture: 1 }], other: [{ picture: 2, text: "Upgrade plan" }] };
+let draft = { rows: [{ item: 1, result: "pass", seen: "Nouveau chat", picture: 1 }, { item: 2, result: "pass", seen: "Paramètres", picture: 2 }, { item: 3, result: "pass", seen: "Rechercher", picture: null }, { item: 4, result: "pass", seen: "Historique", picture: 9 }, { item: 5, result: "pass", seen: "Envoyer", picture: 1 }, { item: 6, result: "not seen", seen: "", picture: null }, { item: 14, result: "pass", seen: "Row of b", picture: 1 }], other: [{ picture: 2, text: "Upgrade plan" }] };
 let hold = false, release = () => {};   // lets a test act while the model is reading
 const server = createServer(async (req, res) => {
   if (!req.url.startsWith("/v1/")) return res.setHeader("Content-Type", "text/html").end(readFileSync(join(source, "tests/mock-chat.html")));
@@ -355,15 +355,38 @@ try {
   assert.match(await panel.locator("#checked").textContent(), /1 of 13 rows pass, 3 fail, 1 not present, 8 not checked/); assert.equal(await panel.locator("#checked select").count(), 0); ok("checklist: part of the locked record, with the text typed a moment before");
   const judged = await panel.evaluate(async () => { const j = await import("./judge.js"), s = await import("./store.js"), t = (await (await fetch("data/tests.json")).json()).steps.find((x) => x.step === "UI-03.1"); const [a] = await s.all("SELECT * FROM attempts WHERE step = 'UI-03.1'"); return (await j.buildMessages(t, t.subs[0], a))[1].content; });
   assert.ok(typeof judged === "string" && judged.includes('- Navigation, New chat: fail; wording seen: "Nouveau chat" (menu.png)')); ok("checklist: goes to the scoring model as text, without pictures");
+
+  // UI-03.1b: Record notes text that shows for a moment, takes pictures, and the draft may use the text
+  await chat4.goto(`${site}/chat/3?status`); await chat4.bringToFront(); await go("UI-03.1b");
+  const cdp4 = await browser.context.browser().newBrowserCDPSession(), tabs4 = (await cdp4.send("Target.getTargets", { filter: [{ type: "tab" }] })).targetInfos;
+  await cdp4.send("Extensions.triggerAction", { id: new URL(browser.home).host, targetId: tabs4.find((x) => x.url === chat4.url()).targetId });
+  await chat4.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<p>Shown before the recording</p>"));
+  await click(panel, "Record"); await status(panel, "Recording. Send the prompt");
+  await chat4.locator("#box").fill("Cherche sur le Web"); await chat4.locator("#box").press("Enter");
+  await panel.waitForFunction(() => /Terminé/.test(document.getElementById("recording-lines")?.textContent), null, { polling: 100, timeout: 10000 });
+  await click(panel, "Stop recording"); await status(panel, "Recording saved");
+  const log = await panel.locator("details.recording pre").textContent();
+  assert.match(log, /\d\.\d s  Recherche sur le Web en cours\n/); assert.match(log, /\d\.\d s  \[picture recording-1-01\.jpg\]/); assert.ok(log.includes("Terminé") && !log.includes("Shown before") && !log.includes("Cherche sur le Web"), log);
+  assert.ok(await panel.locator("details.recording img").count() >= 1); ok("record: text that shows for 0.4 s is noted with a picture; typed text and older text are not");
+  draft = { rows: [{ item: 14, result: "pass", seen: "Recherche sur le Web en cours", picture: null, log: 1 }, { item: 18, result: "pass", seen: "Terminé", picture: null, log: 1 }, { item: 15, result: "pass", seen: "Consultation des documents", picture: null, log: 1 }], other: [] };
+  asked.length = 0; await click(panel, "Draft from the recordings"); await panel.waitForSelector("#choose pre.log", { state: "attached" });
+  await panel.locator("#choose input").evaluateAll((l) => l.forEach((e, i) => { if (i < l.length - 1 && e.checked) e.click(); }));
+  assert.equal(await panel.locator("#send-pictures").textContent(), `Send 1 text log to ${new URL(site).host}`); await click(panel, "Send 1 text log"); await status(panel, "2 rows drafted");
+  assert.equal(asked[0].messages[1].content.filter((c) => c.type === "image_url").length, 0); assert.ok(asked[0].messages[1].content[0].text.includes('<text_log number="1">'));
+  assert.deepEqual(await panel.locator(".check-row").evaluateAll((l) => l.map((e) => [e.querySelector("select").value, e.querySelector("input").value])), [["pass", "Recherche sur le Web en cours"], ["", ""], ["", ""], ["", ""], ["pass", "Terminé"], ["", ""]]);
+  assert.match(await panel.locator(".check-row").first().textContent(), /in recording-1\.txt/); ok("record: a draft may use the text log, but only for wording that is in it");
+  await click(panel, "Confirm 2 rows"); await status(panel, "Checklist confirmed");
   await go("UI-03.1c"); assert.equal(await panel.locator(".check-row").count(), 5);
   await go("UI-04.1a"); await click(panel, "Save all 16"); await status(panel, "Saved 16 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
-  await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 3 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
+  await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 4 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
   await click(panel, "Export"); await status(panel, "Exported");
   execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });
   const second2 = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "report.md"), "utf8");
   for (const x of ["**2 of 157 sub-tests finished (1%).**", `- Also used: <${site}/chat/1>`, "- Messages copied from turns-32k: 2", "| UI-16.3 | a: needs score, b: not started, c: not started | unfinished |"]) assert.ok(second2.includes(x), x + second2.slice(0, 1500)); ok("report shows completeness, chats and messages");
   for (const x of ["| Navigation: New chat | fail | Nouveau chat | 1-menu.png | model, confirmed |", "| Navigation: Settings | fail | Settings |  | assessor |", "from 1-menu.png, 3-settings.png"]) assert.ok(second2.includes(x), x + second2.slice(second2.indexOf("**Checklist**"), second2.indexOf("**Checklist**") + 1500));
   const filledIn = readFileSync(join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "UI-03.1/a-attempt-1/checklist.csv"), "utf8"); assert.ok(filledIn.includes("New chat; Nouveau chat,fail,Nouveau chat; 1-menu.png")); ok("report has the checklist, and the worksheet is filled in");
+  const exported = join(tmp, "results-all", readdirSync(join(tmp, "results-all"))[0], "UI-03.1/b-attempt-1");
+  const logFile = readdirSync(exported).find((f) => f.endsWith("-recording-1.txt")); assert.ok(logFile && readFileSync(join(exported, logFile), "utf8").includes("Recherche sur le Web en cours") && readdirSync(exported).some((f) => f.endsWith("-recording-1-01.jpg")), readdirSync(exported).join()); ok("record: the text log and pictures are in the export");
   assert.deepEqual(outside, ["http://127.0.0.1:9/v1/chat/completions"]); ok("no request to other addresses, apart from the dead one in the connection test");
   console.log("all passed");
 } finally {
