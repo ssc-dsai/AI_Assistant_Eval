@@ -40,9 +40,25 @@ The screenshots below show made-up data.
 | [uv](https://docs.astral.sh/uv/) | To build the test data and, later, the report. It fetches Python 3.11 by itself |
 | This repository | The extension reads the tests from `assistant-tests/` when you build it |
 
+With [mise](https://mise.jdx.dev), you need to install only mise: [`mise.toml`](../mise.toml) at the project root sets the versions of Node.js, Python and uv for this folder.
+
 ### Build
 
-From this directory (`extension/`):
+With mise, from anywhere in the project. The first two commands are needed only once:
+
+```bash
+mise trust
+```
+
+```bash
+mise install
+```
+
+```bash
+mise run build
+```
+
+Without mise, from this directory (`extension/`):
 
 ```bash
 npm ci
@@ -69,7 +85,7 @@ Open the assistant in a tab and sign in as usual. Then click the extension's but
 
 ### Update
 
-After you pull a new version or change a test, build again and reload:
+After you pull a new version or change a test, build again and reload, with `mise run build` or, in this directory:
 
 ```bash
 npm run build
@@ -433,7 +449,7 @@ You can also query the export with DuckDB. The tables are in [schema.sql](schema
 
 Keep DuckDB-Wasm at 1.32.0 unless the tests pass with a newer version. Version 1.33.1-dev57.0, which npm calls `latest`, loses all data when the panel closes. The panel checks for this fault when it starts.
 
-Run the tests after `npm run build`:
+With mise, `mise run test` builds the extension, installs the browser for the tests and runs them. Without mise, run the tests after `npm run build`:
 
 ```bash
 npx playwright install chromium

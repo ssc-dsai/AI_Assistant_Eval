@@ -1,0 +1,28 @@
+# Tools and tasks for this project. With mise (https://mise.jdx.dev):
+#   mise trust && mise install      once: install the tools below for this folder
+#   mise run build                  build the side panel extension
+#   mise tasks                      list all tasks
+
+[tools]
+node = "26"         # the side panel: esbuild, and Playwright for its tests
+python = "3.11"     # the checkers, mock_tools.py and the launcher; the scripts need 3.11 or later
+uv = "0.11"         # runs build_panel.py and unpack_results.py with their Python and packages
+
+[tasks.build]
+description = "Build the side panel extension: DuckDB-Wasm into vendor/, the test data into data/"
+dir = "{{config_root}}/extension"
+run = ["npm ci", "npm run build"]
+
+[tasks.test]
+description = "Build the extension, then run its browser tests"
+depends = ["build"]
+dir = "{{config_root}}/extension"
+run = ["npx playwright install chromium", "npm test"]
+
+[tasks.mock]
+description = "Start the mock tool server, for all steps or one: mise run mock -- --test UI-10.1"
+run = "python3 shared/mock_tools.py"
+
+[tasks.unpack]
+description = "Turn an export of the side panel into folders and a report: mise run unpack -- ~/Downloads/assistant-eval-….duckdb"
+run = "uv run shared/unpack_results.py"

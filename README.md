@@ -43,6 +43,19 @@ A [browser extension](extension/README.md) for Chrome and Edge shows each test b
 
 The [extension's README](extension/README.md) explains how to install it and walks through a sub-test with screenshots.
 
+## Tools
+
+With [mise](https://mise.jdx.dev), [`mise.toml`](mise.toml) sets Node.js 26, Python 3.11 and uv for this folder. Run `mise trust` and `mise install` once. `mise tasks` lists the tasks:
+
+| Task | What it does |
+|---|---|
+| `mise run build` | Builds the side panel extension |
+| `mise run test` | Builds the extension and runs its browser tests |
+| `mise run mock -- --test UI-10.1` | Starts the [mock tool server](shared/README.md) for one step, or without `--test` for all |
+| `mise run unpack -- export.duckdb` | Turns an export of the side panel into folders and a report |
+
+Without mise, install Python 3.11 or later, and for the extension also Node.js and uv.
+
 ## Part A: assistant interface
 
 1. UI-01 to UI-06 need little setup and quickly show the quality of the model. Only UI-03.1, UI-05.4 and UI-06.2 need a local server.
