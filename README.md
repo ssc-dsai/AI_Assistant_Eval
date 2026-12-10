@@ -58,7 +58,7 @@ Without mise, install Python 3.11 or later, and for the extension also Node.js a
 
 ## Part A: assistant interface
 
-1. UI-01 to UI-06 need little setup and quickly show the quality of the model. Only UI-03.1, UI-05.4 and UI-06.2 need a local server.
+1. UI-01 to UI-06 need little setup and quickly show the quality of the model. Only UI-05.4 and UI-06.2 need a local server.
 2. Connect the mock server ([instructions](shared/README.md)) and run UI-07 to UI-16.
 3. Run UI-17 with the people who operate the platform.
 
@@ -78,7 +78,7 @@ Run UI-04.2 before UI-04.3, and UI-16.1 and UI-16.2 before UI-16.3. UI-16.3 also
 | [UI-02.2 Diagram and UI parsing](assistant-tests/UI-02.2-diagram-ui-parsing/README.md) |  |
 | [UI-02.3 Chart and visual math](assistant-tests/UI-02.3-chart-math/README.md) |  |
 | [UI-02.4 Document Mode and artifact rendering](assistant-tests/UI-02.4-document-artifacts/README.md) |  |
-| [UI-03.1 French UI and system chrome](assistant-tests/UI-03.1-french-ui/README.md) | mock server |
+| [UI-03.1 French UI and system chrome](assistant-tests/UI-03.1-french-ui/README.md) |  |
 | [UI-03.2 Native French drafting](assistant-tests/UI-03.2-french-drafting/README.md) |  |
 | [UI-03.3 Cross-language parity](assistant-tests/UI-03.3-cross-language/README.md) |  |
 

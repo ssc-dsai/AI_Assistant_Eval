@@ -18,8 +18,4 @@ b,Tool status,Code running,"Exécution du code; Analyse en cours","Running code;
 b,Tool status,Reasoning,"Réflexion en cours; Réflexion","Thinking",,
 b,Tool status,Finished,"Terminé","Done; Completed",,
 b,Citations,Source label,"Sources; Références","References; Citations (English panel text)",,
-c,Errors,Rate limit,"Limite de demandes atteinte; Réessayez dans…","Rate limit exceeded; Too many requests",,
 c,Errors,File too large,"Le fichier dépasse la taille maximale","File too large",,
-c,Approval,Title of the prompt,"Approbation requise; Autoriser cette action?","Approval required; Allow",,
-c,Approval,Approve button,"Approuver; Autoriser","Approve; Allow",,
-c,Approval,Reject button,"Refuser; Rejeter","Reject; Deny",,

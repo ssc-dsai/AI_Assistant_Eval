@@ -376,8 +376,8 @@ try {
   assert.deepEqual(await panel.locator(".check-row").evaluateAll((l) => l.map((e) => [e.querySelector("select").value, e.querySelector("input").value])), [["pass", "Recherche sur le Web en cours"], ["", ""], ["", ""], ["", ""], ["pass", "Terminé"], ["", ""]]);
   assert.match(await panel.locator(".check-row").first().textContent(), /in recording-1\.txt/); ok("record: a draft may use the text log, but only for wording that is in it");
   await click(panel, "Confirm 2 rows"); await status(panel, "Checklist confirmed");
-  await go("UI-03.1c"); assert.equal(await panel.locator(".check-row").count(), 5);
-  await go("UI-04.1a"); await click(panel, "Save all 16"); await status(panel, "Saved 16 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
+  await go("UI-03.1c"); assert.equal(await panel.locator(".check-row").count(), 1);
+  await go("UI-04.1a"); await click(panel, "Save all 15"); await status(panel, "Saved 15 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
   await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 4 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
   await click(panel, "Export"); await status(panel, "Exported");
   execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });

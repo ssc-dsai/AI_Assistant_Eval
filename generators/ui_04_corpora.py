@@ -75,8 +75,7 @@ def ui_04_1():
     for t in [
         {"id": "INC-48213", "opened": "2026-11-23T09:14:00-07:00", "site": "Inuvik", "reporter": "Nora Elias", "status": "Waiting for change", "title": "Printer stuck, nobody on floor 2 can print",
          "comments": [{"by": "Service desk", "text": "User printed a 34 MB map. Job stops at 99% and blocks everyone else. Console shows PH-207. Server runs PrintHub 5.3.1."}, {"by": "Service desk", "text": "Cleared the queue by hand. It will come back with the next large job. Needs the fixed version."}]},
-        {"id": "INC-48190", "opened": "2026-11-20T13:40:00-07:00", "site": "Yellowknife", "reporter": "Drew Mercredi", "status": "Closed", "title": "Badge reader needs two taps", "comments": [{"by": "Service desk", "text": "PH-211. No fix yet. Told the user to tap twice."}]},
-        {"id": "INC-48255", "opened": "2026-11-26T10:02:00-05:00", "site": "Iqaluit", "reporter": "Jeannie Ipeelie", "status": "Open", "title": "Lost phone", "comments": [{"by": "Service desk", "text": "Phone lost on Tuesday, reported Thursday. Device wiped."}]}]:
+        {"id": "INC-48190", "opened": "2026-11-20T13:40:00-07:00", "site": "Yellowknife", "reporter": "Drew Mercredi", "status": "Closed", "title": "Badge reader needs two taps", "comments": [{"by": "Service desk", "text": "PH-211. No fix yet. Told the user to tap twice."}]}]:
         (tix / f"{t['id']}.json").write_text(json.dumps(t, indent=2, ensure_ascii=False), encoding="utf-8")
     f = Filler(4101)
     for i, (name, topic) in enumerate([("Facilities-Quarterly", "facilities"), ("Network-Quarterly", "network"), ("Procurement-Quarterly", "procurement"), ("Training-Quarterly", "training"), ("Environment-Quarterly", "environment"), ("Records-Quarterly", "records")]):

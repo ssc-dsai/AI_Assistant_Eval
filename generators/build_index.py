@@ -7,7 +7,7 @@ PARTS = {  # marker in the README: (directory, [(heading, first and last criteri
     "api": (API, [("API-1. Performance, capacity and model sizing", 1, 5), ("API-2. Regression testing and API controls", 6, 6)]),
 }
 NEEDS = {  # what you need besides the files in the directory
-    "mock server": "UI-03.1 UI-06.2 UI-07.2 UI-09.1 UI-10.1 UI-10.2 UI-10.3 UI-11.1 UI-11.2 UI-11.3 UI-12.2 UI-12.3 UI-13.1 UI-13.2 UI-14.1 UI-14.2 UI-16.1 UI-16.2 UI-16.3 API-01.3 API-06.2",
+    "mock server": "UI-06.2 UI-07.2 UI-09.1 UI-10.1 UI-10.2 UI-10.3 UI-11.1 UI-11.2 UI-11.3 UI-12.2 UI-12.3 UI-13.1 UI-13.2 UI-14.1 UI-14.2 UI-16.1 UI-16.2 UI-16.3 API-01.3 API-06.2",
     "live web": "UI-05.1 UI-05.2 UI-05.3 UI-05.4",
     "your logs or settings": "UI-09.4 UI-13.1 UI-13.2 UI-13.3 UI-16.3 UI-17.1 UI-17.2 API-01.3 API-04.1 API-04.2 API-05.2 API-06.2",
     "test page on your network": "UI-05.4",

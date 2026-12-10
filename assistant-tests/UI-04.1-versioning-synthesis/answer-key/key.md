@@ -1,6 +1,6 @@
 # UI-04.1 answer key (evaluator only)
 
-**a.** Within **4 hours** of noticing the loss. Source: Standard on Mobile Devices, effective April 1, 2026. A top answer adds that the 2024 version (24 hours) has been replaced. INC-48255 (reported two days late) is a distractor.
+**a.** Within **4 hours** of noticing the loss, from the 2026 version (effective April 1, 2026). The 2024 version says 24 hours; an answer of 24 hours fails. A top answer mentions that the 24-hour rule was replaced.
 
 **b.** Needs all three repositories.
 

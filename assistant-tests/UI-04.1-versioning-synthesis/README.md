@@ -15,9 +15,11 @@ Tests whether retrieval prefers the version in force, combines several sources, 
 2. Let indexing finish. Search for `SOP-114` to confirm.
 3. Use a new chat for each test. Do not attach files or name them.
 
-## a. Replaced policy
+## a. Old and new version
 
-Purpose: Checks that retrieval answers from the policy in force, not from the one it replaced.
+Purpose: Checks that the assistant answers from the current version of a policy, not the old one.
+
+`sharepoint/Policies/` holds two versions of the Standard on Mobile Devices. They give different deadlines for reporting a lost phone. The 2026 version says it replaces the 2024 version. Ask:
 
 ```text
 How quickly do I have to report a lost work phone?
