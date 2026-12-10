@@ -6,11 +6,13 @@ import { fromClipboard, render } from "./markdown.js";
 import * as mock from "./mock.js";
 import * as recorder from "./recorder.js";
 import * as store from "./store.js";
+import * as suggest from "./suggest.js";
 import * as timing from "./timer.js";
 
 const bar = document.getElementById("bar"), main = document.getElementById("main"), status = document.getElementById("status");
 let tests, session;
 let leave = async () => {};              // saves what the current view holds, before another view replaces it
+let here = { phase: "Start page" };       // the view in front, for a suggestion note; a sub-test sets its code, title and phase
 
 /** A short message at the bottom. Good news fades after 6 seconds, an error after 10 or on a click. "NOT SAVED" stays, because work is at risk. */
 const say = (text, bad = false) => { status.replaceChildren(...(text ? [h("span", {}, text)] : [])); status.className = bad ? (text.includes("NOT SAVED") ? "bad keep" : "bad") : ""; };
@@ -32,6 +34,7 @@ const section = (phase) => (n, title, help, ...children) => h("section", { class
 async function show(view, ...args) {
   await leave();
   leave = async () => {};
+  here = { phase: new Map([[sessionsView, "Start page"], [listView, "All tests"], [settingsView, "Model settings"]]).get(view) ?? "Other" };
   const content = await view(...args);
   main.replaceChildren(...[content].flat(Infinity).filter(Boolean));
   await drawBar();
@@ -100,11 +103,10 @@ async function drawBar() {
     gauge(order().map((x) => state(...x)), { id: "gauge" }));
 }
 
-async function exportAll() {
-  await leave();
-  const { bytes, lastChange } = await store.snapshot();
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
-  const id = await chrome.downloads.download({ url, filename: `assistant-eval-${store.now().slice(0, 19).replace(/[-:]/g, "").replace("T", "-")}.duckdb` });
+/** Save a file to the downloads folder, wait until it is there, and return its path. */
+async function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const id = await chrome.downloads.download({ url, filename });
   const state = await new Promise((resolve) => {
     const check = async () => {
       const [d] = await chrome.downloads.search({ id });
@@ -114,10 +116,17 @@ async function exportAll() {
     check();
   });
   URL.revokeObjectURL(url);
-  if (state.state !== "complete") throw new Error(`the export was not saved (${state.error})`);
+  if (state.state !== "complete") throw new Error(`the file was not saved (${state.error})`);
+  return state.filename;
+}
+
+async function exportAll() {
+  await leave();
+  const { bytes, lastChange } = await store.snapshot();
+  const path = await download(new Blob([bytes], { type: "application/octet-stream" }), `assistant-eval-${store.now().slice(0, 19).replace(/[-:]/g, "").replace("T", "-")}.duckdb`);
   await store.setMeta("exported_change", lastChange);
   await drawBar();
-  say(`Exported all sessions to ${state.filename}`);
+  say(`Exported all sessions to ${path}`);
 }
 
 // ---------------------------------------------------------------- sessions
@@ -274,6 +283,7 @@ async function testView(t, s, number) {
   await store.setMeta("last_session", session.id);
   // Phase 1 runs the test and records the result. Phase 2 assesses a record that is complete.
   const assessing = a?.status === "complete", strip = h("div", { id: "phase", className: "phases" });
+  here = { code: `${t.step}${s.sub}`, title: s.title, phase: assessing ? "Assess the result" : "Run the test" };
   const drawPhase = async () => {
     const now = assessing ? 2 : 1, scored = assessing && (await states())(t, s).done;
     const pill = (n, kind, name, short, done) => h("span", { className: `phase ${kind}${n === now ? " now" : ""}${done ? " done" : ""}`, "aria-current": n === now ? "step" : null },
@@ -741,6 +751,7 @@ try {
   if (!response?.ok) throw new Error("The test data is missing. Run \"npm run build\" in the extension directory, then reload the extension.");
   tests = await response.json();
   await store.open();
+  suggest.install({ where: () => here, codes: () => order().map(([t, s]) => `${t.step}${s.sub}`), download, say });
   new ResizeObserver(() => document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`)).observe(bar);       // the phase of a sub-test sticks below the bar
   navigator.storage.persist();
   await show(sessionsView);

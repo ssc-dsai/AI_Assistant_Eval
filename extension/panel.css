@@ -156,5 +156,9 @@ label.secs { display: flex; align-items: center; gap: 6px; margin: 0; color: var
 #status span { max-width: 100%; padding: 7px 14px; border-radius: 999px; background: light-dark(#26262c, #ececf0); color: light-dark(#fff, #17181b); font-size: 13px; box-shadow: 0 4px 16px rgb(0 0 0 / .22); overflow-wrap: anywhere; animation: fade 6s forwards; }
 #status.bad span { background: var(--bad); color: light-dark(#fff, #2a0d0b); border-radius: 12px; animation-duration: 10s; pointer-events: auto; cursor: pointer; }
 #status.bad.keep span { animation: none; }
+/* the hidden box for suggestion notes (suggest.js) */
+#suggest { width: min(520px, calc(100vw - 32px)); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 8px 32px rgb(0 0 0 / .25); }
+#suggest::backdrop { background: rgb(0 0 0 / .35); }
+#suggest h2 { margin: 0 0 2px; font-size: 15px; } #suggest-where { margin: 0 0 8px; } #suggest .buttons { margin-bottom: 0; } #suggest .quiet { margin-left: auto; }
 @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

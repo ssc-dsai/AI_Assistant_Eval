@@ -378,6 +378,18 @@ try {
   await click(panel, "Confirm 2 rows"); await status(panel, "Checklist confirmed");
   await go("UI-03.1c"); assert.equal(await panel.locator(".check-row").count(), 1);
   await go("UI-04.1a"); await click(panel, "Save all 15"); await status(panel, "Saved 15 file(s)"); assert.equal(await panel.locator("button", { hasText: "Attach" }).count(), 0); ok("setup files are saved, never attached");
+  // hidden notes for the next version: Alt+Shift+N adds one about the view in front, Alt+Shift+D downloads them all
+  await panel.keyboard.press("Alt+Shift+KeyD"); await status(panel, "There are no suggestion notes yet");
+  await panel.keyboard.press("Alt+Shift+KeyN"); await panel.waitForSelector("#suggest[open]"); assert.equal(await panel.locator("#suggest-where").textContent(), "UI-04.1a Old and new version · Run the test");
+  await panel.locator("#suggest-text").fill("Name the repository in the prompt."); await panel.keyboard.press("Control+Enter"); await status(panel, "Note saved (1 in all)");
+  await click(panel, "All tests"); await panel.waitForSelector("details.domain", { state: "attached" });
+  await panel.keyboard.press("Alt+Shift+KeyN"); await panel.waitForSelector("#suggest[open]"); await panel.locator("#suggest-text").fill("Show the step numbers."); await click(panel, "Save note"); await status(panel, "Note saved (2 in all)");
+  await panel.keyboard.press("Alt+Shift+KeyD"); await status(panel, "Saved 2 notes to ");
+  const notes = readFileSync((await panel.locator("#status").textContent()).replace("Saved 2 notes to ", ""), "utf8");
+  assert.match(notes, /^# Suggestions for the next version \(2 notes, /); assert.match(notes, /## UI-04\.1a Old and new version\n- \*\*Run the test\*\*, \d{4}-\d\d-\d\d \d\d:\d\d: Name the repository in the prompt\.\n\n## General\n- \*\*All tests\*\*, .*: Show the step numbers\./);
+  ok("suggestion notes: a secret key notes the sub-test and phase, another downloads them as Markdown");
+  await panel.evaluate(() => chrome.storage.local.remove("suggestions"));
+  await panel.locator("main button.row").first().evaluate((b) => b.click()); await panel.waitForSelector("#phase", { state: "attached" });
   await go("UI-01.2a"); await cannot(panel); await click(panel, "N/A"); await panel.waitForSelector("text=Marked N/A", { state: "attached" }); assert.match(await panel.locator("#gauge").textContent(), /2 of 157 finished \(1%\), 4 in progress/); ok("gauge counts N/A as finished, missing scores as in progress");
   await click(panel, "Export"); await status(panel, "Exported");
   execFileSync("uv", ["run", join(root, "shared/unpack_results.py"), (await panel.locator("#status").textContent()).replace("Exported all sessions to ", ""), "--out", join(tmp, "results-all")], { stdio: ["ignore", "ignore", "inherit"] });
